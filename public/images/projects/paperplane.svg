@@ -1,0 +1,152 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" role="img" aria-label="Abstract research copilot artwork with a paper plane and citation cards">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0d0b26"/>
+      <stop offset="0.5" stop-color="#141033"/>
+      <stop offset="1" stop-color="#0a0c1e"/>
+    </linearGradient>
+    <radialGradient id="violet" cx="0.42" cy="0.38" r="0.62">
+      <stop offset="0" stop-color="#a187ff" stop-opacity="0.46"/>
+      <stop offset="0.5" stop-color="#7e6bff" stop-opacity="0.14"/>
+      <stop offset="1" stop-color="#7e6bff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="gold" cx="0.82" cy="0.74" r="0.5">
+      <stop offset="0" stop-color="#ffc86b" stop-opacity="0.36"/>
+      <stop offset="1" stop-color="#ffc86b" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="cyan" cx="0.14" cy="0.8" r="0.44">
+      <stop offset="0" stop-color="#63e6ff" stop-opacity="0.24"/>
+      <stop offset="1" stop-color="#63e6ff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="wingTop" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff8ea"/>
+      <stop offset="0.55" stop-color="#e7dcff"/>
+      <stop offset="1" stop-color="#b49cff"/>
+    </linearGradient>
+    <linearGradient id="wingLeft" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#d9ccff"/>
+      <stop offset="1" stop-color="#7d6ae6"/>
+    </linearGradient>
+    <linearGradient id="wingRight" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffd58c"/>
+      <stop offset="1" stop-color="#ff9c6b"/>
+    </linearGradient>
+    <linearGradient id="trail" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#ffc86b" stop-opacity="0"/>
+      <stop offset="0.55" stop-color="#ffc86b" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#fff3d6" stop-opacity="0.9"/>
+    </linearGradient>
+    <filter id="glow" x="-80%" y="-80%" width="260%" height="260%">
+      <feGaussianBlur stdDeviation="22"/>
+    </filter>
+    <pattern id="dots" width="36" height="36" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.2" fill="#d8ccff" fill-opacity="0.16"/>
+    </pattern>
+  </defs>
+
+  <rect width="1200" height="800" fill="url(#bg)"/>
+  <rect width="1200" height="800" fill="url(#dots)"/>
+  <rect width="1200" height="800" fill="url(#violet)"/>
+  <rect width="1200" height="800" fill="url(#gold)"/>
+  <rect width="1200" height="800" fill="url(#cyan)"/>
+
+  <!-- Citation orbit rings -->
+  <g fill="none" transform="translate(610 380)">
+    <circle r="320" stroke="#b9a5ff" stroke-opacity="0.14" stroke-width="2" stroke-dasharray="3 14"/>
+    <circle r="236" stroke="#ffd28a" stroke-opacity="0.2" stroke-width="2" stroke-dasharray="80 26 12 26"/>
+    <ellipse rx="410" ry="150" stroke="#a995ff" stroke-opacity="0.18" stroke-width="2" transform="rotate(-20)"/>
+  </g>
+
+  <!-- Curved paper trail -->
+  <path d="M118 706 C250 690 270 560 380 532 C470 508 478 414 556 380" fill="none" stroke="url(#trail)" stroke-width="3" stroke-dasharray="2 14" stroke-linecap="round"/>
+  <path d="M140 666 C240 642 260 560 356 540" fill="none" stroke="#ffc86b" stroke-opacity="0.3" stroke-width="2"/>
+
+  <!-- Glow behind plane -->
+  <ellipse cx="660" cy="310" rx="230" ry="150" fill="#ffd9a1" opacity="0.26" filter="url(#glow)"/>
+
+  <!-- Origami paper plane -->
+  <g transform="translate(590 350) rotate(-14)">
+    <!-- main upper wing -->
+    <polygon points="0,-152 330,44 86,40" fill="url(#wingTop)"/>
+    <!-- left wing -->
+    <polygon points="0,-152 -206,118 86,40" fill="url(#wingLeft)"/>
+    <!-- right lower fold -->
+    <polygon points="86,40 330,44 160,158" fill="url(#wingRight)"/>
+    <!-- inner keel shadow -->
+    <polygon points="0,-152 86,40 38,96" fill="#5b49b8" opacity="0.5"/>
+    <polygon points="86,40 160,158 38,96" fill="#c96f50" opacity="0.55"/>
+    <!-- crease highlights -->
+    <path d="M0 -152 L86 40 L330 44" fill="none" stroke="#ffffff" stroke-opacity="0.75" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M0 -152 L-206 118 L86 40" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M0 -152 L38 96 L86 40" fill="none" stroke="#ffffff" stroke-opacity="0.35" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M38 96 L160 158 L86 40" fill="none" stroke="#ffe4c4" stroke-opacity="0.45" stroke-width="2" stroke-linejoin="round"/>
+  </g>
+
+  <!-- Sparkles around plane -->
+  <g fill="#fff3d6">
+    <circle cx="976" cy="228" r="4"/>
+    <circle cx="1012" cy="280" r="2.5" opacity="0.7"/>
+    <circle cx="884" cy="486" r="3.5" fill="#ffc86b"/>
+    <circle cx="420" cy="184" r="3" fill="#c6b7ff"/>
+    <circle cx="322" cy="240" r="2.5" opacity="0.65"/>
+    <circle cx="792" cy="164" r="2.5" opacity="0.6"/>
+  </g>
+
+  <!-- Evidence cards left -->
+  <g>
+    <rect x="64" y="120" width="268" height="148" rx="24" fill="#110e2b" fill-opacity="0.86" stroke="#c6b7ff" stroke-opacity="0.24" stroke-width="1.5"/>
+    <rect x="92" y="148" width="32" height="32" rx="10" fill="#a187ff" fill-opacity="0.2" stroke="#c8b9ff" stroke-opacity="0.55"/>
+    <path d="M100 158 H116 M100 165 H116 M100 172 H111" stroke="#dcd3ff" stroke-width="2.2" stroke-linecap="round"/>
+    <rect x="140" y="152" width="108" height="9" rx="4.5" fill="#e4dcff" fill-opacity="0.78"/>
+    <rect x="140" y="170" width="152" height="6" rx="3" fill="#b5a9ea" fill-opacity="0.32"/>
+    <rect x="92" y="204" width="190" height="6" rx="3" fill="#b5a9ea" fill-opacity="0.3"/>
+    <rect x="92" y="220" width="148" height="6" rx="3" fill="#b5a9ea" fill-opacity="0.3"/>
+    <rect x="92" y="238" width="78" height="16" rx="8" fill="#a187ff" fill-opacity="0.28"/>
+    <text x="104" y="250" font-family="Arial, sans-serif" font-size="10" fill="#e3dbff" letter-spacing="1.4">SOURCE 01</text>
+  </g>
+
+  <!-- Evidence card bottom-left -->
+  <g>
+    <rect x="84" y="560" width="246" height="128" rx="24" fill="#110e2b" fill-opacity="0.84" stroke="#c6b7ff" stroke-opacity="0.2" stroke-width="1.5"/>
+    <circle cx="120" cy="596" r="12" fill="none" stroke="#63e6ff" stroke-opacity="0.7" stroke-width="2.5"/>
+    <path d="M114 596 L119 601 L127 591" fill="none" stroke="#b8f6ff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="144" y="590" width="102" height="8" rx="4" fill="#d5f7ff" fill-opacity="0.72"/>
+    <rect x="110" y="624" width="184" height="6" rx="3" fill="#a9b6e8" fill-opacity="0.3"/>
+    <rect x="110" y="640" width="142" height="6" rx="3" fill="#a9b6e8" fill-opacity="0.3"/>
+    <rect x="110" y="656" width="86" height="6" rx="3" fill="#63e6ff" fill-opacity="0.55"/>
+  </g>
+
+  <!-- Brief panel bottom-right -->
+  <g>
+    <rect x="858" y="578" width="278" height="140" rx="24" fill="#110e2b" fill-opacity="0.88" stroke="#ffd28a" stroke-opacity="0.26" stroke-width="1.5"/>
+    <rect x="886" y="602" width="76" height="8" rx="4" fill="#ffd28a" fill-opacity="0.8"/>
+    <rect x="886" y="624" width="212" height="6" rx="3" fill="#cbb8a1" fill-opacity="0.3"/>
+    <rect x="886" y="640" width="176" height="6" rx="3" fill="#cbb8a1" fill-opacity="0.3"/>
+    <rect x="886" y="656" width="196" height="6" rx="3" fill="#cbb8a1" fill-opacity="0.3"/>
+    <rect x="886" y="684" width="112" height="18" rx="9" fill="#ffc86b" fill-opacity="0.9"/>
+    <path d="M898 693 H928 M934 693 L940 689 V697 Z" fill="none" stroke="#2a1e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="1012" y="686" width="76" height="14" rx="7" fill="#ffc86b" fill-opacity="0.16"/>
+  </g>
+
+  <!-- Top-right confidence badge -->
+  <g>
+    <rect x="928" y="104" width="208" height="92" rx="22" fill="#110e2b" fill-opacity="0.86" stroke="#ffd28a" stroke-opacity="0.24" stroke-width="1.5"/>
+    <text x="956" y="140" font-family="Arial, sans-serif" font-size="11" fill="#ffd28a" letter-spacing="2">EVIDENCE FIRST</text>
+    <rect x="956" y="156" width="150" height="7" rx="3.5" fill="#e9dcff" fill-opacity="0.55"/>
+    <rect x="956" y="172" width="96" height="7" rx="3.5" fill="#e9dcff" fill-opacity="0.28"/>
+  </g>
+
+  <!-- Fine connector lines from plane to cards -->
+  <g fill="none" stroke="#d3c5ff" stroke-opacity="0.3" stroke-width="1.5" stroke-dasharray="4 9">
+    <path d="M452 244 C400 208 372 196 334 192"/>
+    <path d="M864 388 C900 430 920 500 904 578"/>
+    <path d="M338 592 C390 590 430 600 478 626"/>
+  </g>
+
+  <g stroke="#e7dcff" stroke-opacity="0.5" stroke-width="2" fill="none">
+    <path d="M48 84V48H84"/>
+    <path d="M1152 84V48H1116"/>
+    <path d="M48 716V752H84"/>
+    <path d="M1152 716V752H1116"/>
+  </g>
+</svg>

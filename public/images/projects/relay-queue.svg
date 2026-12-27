@@ -1,0 +1,165 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" role="img" aria-label="Abstract background job pipeline artwork with queued tasks and a dashboard">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#061419"/>
+      <stop offset="0.5" stop-color="#071b21"/>
+      <stop offset="1" stop-color="#060c19"/>
+    </linearGradient>
+    <radialGradient id="mint" cx="0.28" cy="0.35" r="0.58">
+      <stop offset="0" stop-color="#4ff0c0" stop-opacity="0.4"/>
+      <stop offset="0.45" stop-color="#2ec7b0" stop-opacity="0.13"/>
+      <stop offset="1" stop-color="#2ec7b0" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="blue" cx="0.8" cy="0.76" r="0.52">
+      <stop offset="0" stop-color="#4a8cff" stop-opacity="0.4"/>
+      <stop offset="1" stop-color="#4a8cff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="pipe" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#63e6ff" stop-opacity="0.2"/>
+      <stop offset="0.5" stop-color="#5ff0c2" stop-opacity="0.85"/>
+      <stop offset="1" stop-color="#9b8cff" stop-opacity="0.35"/>
+    </linearGradient>
+    <linearGradient id="card" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#10282f" stop-opacity="0.92"/>
+      <stop offset="1" stop-color="#0a121d" stop-opacity="0.92"/>
+    </linearGradient>
+    <linearGradient id="cardHi" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#18424a" stop-opacity="0.95"/>
+      <stop offset="1" stop-color="#0c1924" stop-opacity="0.95"/>
+    </linearGradient>
+    <pattern id="grid" width="64" height="64" patternUnits="userSpaceOnUse">
+      <path d="M64 0H0V64" fill="none" stroke="#9ff0e2" stroke-opacity="0.08" stroke-width="1"/>
+    </pattern>
+    <filter id="glow" x="-80%" y="-80%" width="260%" height="260%">
+      <feGaussianBlur stdDeviation="16"/>
+    </filter>
+  </defs>
+
+  <rect width="1200" height="800" fill="url(#bg)"/>
+  <rect width="1200" height="800" fill="url(#grid)"/>
+  <rect width="1200" height="800" fill="url(#mint)"/>
+  <rect width="1200" height="800" fill="url(#blue)"/>
+
+  <!-- Isometric pipeline rails -->
+  <g fill="none" stroke-linecap="round">
+    <path d="M80 520 L410 330 L840 574 L1120 412" stroke="#0e2c34" stroke-width="46" stroke-linejoin="round"/>
+    <path d="M80 520 L410 330 L840 574 L1120 412" stroke="#173f49" stroke-width="34" stroke-linejoin="round"/>
+    <path d="M80 520 L410 330 L840 574 L1120 412" stroke="url(#pipe)" stroke-width="8" stroke-dasharray="22 22" stroke-linejoin="round"/>
+    <path d="M80 520 L410 330 L840 574 L1120 412" stroke="#7ff5df" stroke-opacity="0.18" stroke-width="2"/>
+  </g>
+
+  <!-- Vertical connector down to dead letter bin -->
+  <path d="M840 574 L840 690" stroke="#16313e" stroke-width="22" stroke-linecap="round"/>
+  <path d="M840 574 L840 690" stroke="#ffc86b" stroke-opacity="0.6" stroke-width="4" stroke-dasharray="8 14" stroke-linecap="round"/>
+
+  <!-- Isometric job cards on pipeline -->
+  <g transform="translate(230 420) rotate(-30)">
+    <rect x="-62" y="-40" width="124" height="80" rx="16" fill="url(#card)" stroke="#5ff0c2" stroke-opacity="0.55" stroke-width="2"/>
+    <circle cx="-38" cy="-14" r="8" fill="#5ff0c2" fill-opacity="0.2" stroke="#8af7d6" stroke-width="2"/>
+    <path d="M-42 -14 L-39 -11 L-34 -18" fill="none" stroke="#c8ffef" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="-22" y="-19" width="60" height="7" rx="3.5" fill="#c8ffef" fill-opacity="0.75"/>
+    <rect x="-50" y="6" width="88" height="5" rx="2.5" fill="#8fdcd0" fill-opacity="0.3"/>
+    <rect x="-50" y="18" width="58" height="5" rx="2.5" fill="#8fdcd0" fill-opacity="0.3"/>
+  </g>
+
+  <g transform="translate(470 350) rotate(30)">
+    <rect x="-66" y="-42" width="132" height="84" rx="16" fill="url(#cardHi)" stroke="#7ff3ff" stroke-opacity="0.65" stroke-width="2"/>
+    <circle cx="-42" cy="-16" r="8" fill="none" stroke="#7ff3ff" stroke-opacity="0.7" stroke-width="2"/>
+    <path d="M-42 -20 V-12 M-46 -14 H-38" stroke="#b8fbff" stroke-width="2" stroke-linecap="round"/>
+    <rect x="-24" y="-20" width="64" height="7" rx="3.5" fill="#d5fdff" fill-opacity="0.8"/>
+    <rect x="-54" y="6" width="82" height="5" rx="2.5" fill="#9ce9ec" fill-opacity="0.3"/>
+    <rect x="-54" y="18" width="106" height="5" rx="2.5" fill="#9ce9ec" fill-opacity="0.3"/>
+  </g>
+
+  <g transform="translate(650 474) rotate(30)">
+    <rect x="-60" y="-38" width="120" height="76" rx="16" fill="url(#card)" stroke="#9b8cff" stroke-opacity="0.6" stroke-width="2"/>
+    <circle cx="-36" cy="-14" r="8" fill="#9b8cff" fill-opacity="0.22" stroke="#c8beff" stroke-width="2"/>
+    <path d="M-40 -14 H-32 M-36 -18 V-10" stroke="#e2dcff" stroke-width="2" stroke-linecap="round"/>
+    <rect x="-20" y="-18" width="56" height="7" rx="3.5" fill="#e2dcff" fill-opacity="0.75"/>
+    <rect x="-46" y="6" width="68" height="5" rx="2.5" fill="#b6acec" fill-opacity="0.3"/>
+    <rect x="-46" y="18" width="84" height="5" rx="2.5" fill="#b6acec" fill-opacity="0.3"/>
+  </g>
+
+  <g transform="translate(980 462) rotate(-30)">
+    <rect x="-56" y="-36" width="112" height="72" rx="16" fill="url(#card)" fill-opacity="0.72" stroke="#5fe4ff" stroke-opacity="0.45" stroke-width="2" stroke-dasharray="7 7"/>
+    <circle cx="-30" cy="-12" r="8" fill="#5fe4ff" fill-opacity="0.15" stroke="#9ff1ff" stroke-opacity="0.6" stroke-width="2"/>
+    <rect x="-14" y="-16" width="48" height="7" rx="3.5" fill="#a9edff" fill-opacity="0.65"/>
+    <rect x="-40" y="8" width="70" height="5" rx="2.5" fill="#93dcef" fill-opacity="0.28"/>
+  </g>
+
+  <!-- Glowing task orbs along the pipeline -->
+  <g>
+    <circle cx="160" cy="474" r="26" fill="#5ff0c2" opacity="0.5" filter="url(#glow)"/>
+    <circle cx="160" cy="474" r="11" fill="#0b2026" stroke="#a8ffe7" stroke-width="3"/>
+    <circle cx="160" cy="474" r="4" fill="#ffffff"/>
+
+    <circle cx="356" cy="360" r="22" fill="#63e6ff" opacity="0.45" filter="url(#glow)"/>
+    <circle cx="356" cy="360" r="10" fill="#0b2026" stroke="#a9f3ff" stroke-width="3"/>
+    <circle cx="356" cy="360" r="3.5" fill="#ffffff"/>
+
+    <circle cx="566" cy="420" r="24" fill="#9b8cff" opacity="0.45" filter="url(#glow)"/>
+    <circle cx="566" cy="420" r="10" fill="#141330" stroke="#d1c7ff" stroke-width="3"/>
+    <circle cx="566" cy="420" r="3.5" fill="#ffffff"/>
+
+    <circle cx="760" cy="526" r="22" fill="#63e6ff" opacity="0.4" filter="url(#glow)"/>
+    <circle cx="760" cy="526" r="9" fill="#0b2026" stroke="#a9f3ff" stroke-width="3"/>
+
+    <circle cx="1040" cy="456" r="20" fill="#5ff0c2" opacity="0.38" filter="url(#glow)"/>
+    <circle cx="1040" cy="456" r="8" fill="#0b2026" stroke="#a8ffe7" stroke-width="3"/>
+  </g>
+
+  <!-- Dead-letter bin -->
+  <g transform="translate(840 710)">
+    <ellipse cx="0" cy="34" rx="88" ry="22" fill="#03090d" opacity="0.7"/>
+    <path d="M-62 -20 L62 -20 L50 34 L-50 34 Z" fill="#0d1a25" stroke="#ffc86b" stroke-opacity="0.55" stroke-width="2"/>
+    <path d="M-40 -8 L40 -8 M-36 10 L36 10" stroke="#ffc86b" stroke-opacity="0.35" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="0" cy="-34" r="22" fill="#ffc86b" opacity="0.3" filter="url(#glow)"/>
+    <circle cx="0" cy="-34" r="13" fill="#20180b" stroke="#ffd592" stroke-width="3"/>
+    <path d="M0 -40 V-32 M0 -27 V-26" stroke="#ffe2ad" stroke-width="2.5" stroke-linecap="round"/>
+  </g>
+
+  <!-- Terminal / dashboard panel top-left -->
+  <g>
+    <rect x="68" y="64" width="360" height="196" rx="24" fill="#07121d" fill-opacity="0.88" stroke="#9ff0e2" stroke-opacity="0.24" stroke-width="1.5"/>
+    <circle cx="98" cy="94" r="5" fill="#ff7d8f"/>
+    <circle cx="116" cy="94" r="5" fill="#ffc86b"/>
+    <circle cx="134" cy="94" r="5" fill="#5ff0c2"/>
+    <rect x="164" y="88" width="120" height="12" rx="6" fill="#5ff0c2" fill-opacity="0.14" stroke="#5ff0c2" stroke-opacity="0.35"/>
+    <path d="M96 136 H388 M96 136 V214" stroke="#7ff5df" stroke-opacity="0.15" stroke-width="1.5"/>
+    <g fill="#8ff5e2" fill-opacity="0.8">
+      <rect x="112" y="164" width="6" height="50" rx="3"/>
+      <rect x="128" y="148" width="6" height="66" rx="3"/>
+      <rect x="144" y="174" width="6" height="40" rx="3"/>
+      <rect x="160" y="138" width="6" height="76" rx="3" fill="#5ff0c2"/>
+      <rect x="176" y="158" width="6" height="56" rx="3"/>
+      <rect x="192" y="126" width="6" height="88" rx="3"/>
+      <rect x="208" y="150" width="6" height="64" rx="3"/>
+      <rect x="224" y="168" width="6" height="46" rx="3"/>
+      <rect x="240" y="142" width="6" height="72" rx="3" fill="#63e6ff"/>
+      <rect x="256" y="160" width="6" height="54" rx="3"/>
+    </g>
+    <rect x="288" y="132" width="118" height="76" rx="16" fill="#0d1f2b" stroke="#9ff0e2" stroke-opacity="0.2"/>
+    <circle cx="316" cy="170" r="18" fill="none" stroke="#26424b" stroke-width="5"/>
+    <circle cx="316" cy="170" r="18" fill="none" stroke="#5ff0c2" stroke-width="5" stroke-dasharray="86 27" stroke-linecap="round" transform="rotate(-90 316 170)"/>
+    <rect x="346" y="152" width="42" height="7" rx="3.5" fill="#bcf9ef" fill-opacity="0.7"/>
+    <rect x="346" y="168" width="30" height="6" rx="3" fill="#8fdcd0" fill-opacity="0.32"/>
+    <rect x="346" y="182" width="38" height="6" rx="3" fill="#8fdcd0" fill-opacity="0.32"/>
+  </g>
+
+  <!-- Small retry pill top-right -->
+  <g>
+    <rect x="910" y="102" width="226" height="74" rx="20" fill="#07121d" fill-opacity="0.86" stroke="#9ff0e2" stroke-opacity="0.22"/>
+    <circle cx="950" cy="139" r="17" fill="#5ff0c2" fill-opacity="0.12" stroke="#5ff0c2" stroke-opacity="0.6" stroke-width="2"/>
+    <path d="M943 139 A7 7 0 1 1 947 145" fill="none" stroke="#b6ffec" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M939 132 L943 139 L950 137" fill="none" stroke="#b6ffec" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="982" y="124" width="92" height="8" rx="4" fill="#c8ffef" fill-opacity="0.72"/>
+    <rect x="982" y="144" width="126" height="6" rx="3" fill="#8fdcd0" fill-opacity="0.3"/>
+  </g>
+
+  <g stroke="#c1fff1" stroke-opacity="0.5" stroke-width="2" fill="none">
+    <path d="M48 84V48H84"/>
+    <path d="M1152 84V48H1116"/>
+    <path d="M48 716V752H84"/>
+    <path d="M1152 716V752H1116"/>
+  </g>
+</svg>
