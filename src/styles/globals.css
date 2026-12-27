@@ -534,6 +534,41 @@
   }
 }
 
+/* Short landscape viewports (e.g. 1366×768 laptops with browser chrome):
+   tighten the vertical rhythm so the primary CTAs stay above the fold. */
+@media (min-aspect-ratio: 23/20) and (max-height: 760px) {
+  .hero-shell {
+    padding-top: 5.5rem;
+    padding-bottom: 1.5rem;
+  }
+
+  .hero-copy > .hero-in.mt-7 {
+    margin-top: 1.1rem;
+  }
+
+  .hero-copy > .hero-in.mt-6 {
+    margin-top: 0.9rem;
+  }
+
+  .hero-copy > .hero-in.mt-8 {
+    margin-top: 1.25rem;
+  }
+
+  .hero-copy > .hero-in.mt-10 {
+    margin-top: 1.4rem;
+  }
+
+  .hero-copy .scroll-cue {
+    display: none;
+  }
+
+  .hero-copy .hero-in:has(.scroll-cue) {
+    margin-top: 0;
+    height: 0;
+    overflow: hidden;
+  }
+}
+
 .section-title {
   font-family: var(--font-display-family);
   font-size: clamp(2.1rem, 4.4vw, 3.65rem);

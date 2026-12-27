@@ -88,8 +88,8 @@ export function Projects() {
                     className={cn(
                       "inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-medium transition-[color,background-color,border-color,box-shadow,transform] duration-300 outline-none focus-visible:ring-2 focus-visible:ring-primary/70",
                       active
-                        ? "border-primary/45 bg-primary/[0.12] text-foreground shadow-[0_0_28px_-12px_rgba(99,230,255,0.8)]"
-                        : "border-white/10 bg-white/[0.03] text-muted-foreground hover:-translate-y-0.5 hover:border-white/20 hover:text-foreground",
+                        ? "border-primary/45 bg-[#081426]/85 text-foreground shadow-[0_0_28px_-12px_rgba(99,230,255,0.8)] backdrop-blur-md"
+                        : "border-white/10 bg-[#070b18]/75 text-muted-foreground backdrop-blur-md hover:-translate-y-0.5 hover:border-white/20 hover:text-foreground",
                     )}
                   >
                     {category}
@@ -106,7 +106,7 @@ export function Projects() {
               })}
             </div>
             <p
-              className="font-mono text-[0.62rem] tracking-[0.18em] text-muted-foreground/60 uppercase"
+              className="w-fit rounded-full bg-[#050812]/60 px-3 py-1 font-mono text-[0.62rem] tracking-[0.18em] text-muted-foreground/80 uppercase backdrop-blur-sm"
               aria-live="polite"
             >
               Showing {filteredProjects.length} of {projects.length} missions
