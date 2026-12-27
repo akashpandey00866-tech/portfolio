@@ -80,7 +80,8 @@ export async function generateMetadata({
  * Every project in `generateStaticParams` is prerendered at build time. Slugs
  * outside that list still resolve on request in Cache Components mode, so the
  * page blocks (opting out of instant-navigation validation, which flags
- * `params` reads outside Suspense) and calls `notFound()` for a real 404.
+ * `params` reads outside Suspense) and calls `notFound()`. `proxy.ts` rejects
+ * unknown slugs before render so they also get a real HTTP 404 status.
  */
 export const instant = false;
 
