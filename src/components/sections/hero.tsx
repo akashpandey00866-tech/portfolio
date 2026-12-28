@@ -48,7 +48,7 @@ export function Hero() {
               className="hero-in mt-4 max-w-xl text-[0.95rem] leading-relaxed text-muted-foreground sm:text-base"
               style={delay(310)}
             >
-              I’m Akash Pandey, a second-year B.Tech student at AKTU in Ghaziabad. Explore the galaxy or browse my projects below.
+              I’m Akash Pandey, a second-year B.Tech student at AKTU in Ghaziabad. Choose Explore orbit to visit each section, or scroll down to see my projects.
             </p>
 
             <div
@@ -63,7 +63,7 @@ export function Hero() {
               </Button>
               <Button asChild size="lg" variant="secondary">
                 <a href="#contact">
-                  Start a conversation
+                  Contact me
                   <ArrowUpRight aria-hidden="true" />
                 </a>
               </Button>

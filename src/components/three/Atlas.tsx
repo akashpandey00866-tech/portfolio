@@ -224,14 +224,17 @@ function Asteroid({ body, motion }: { body: Body; motion: boolean }) {
 
 // Slow renderers keep the lightweight animated sky and render the 3D scene on interaction.
 function AdaptiveRendering({ moving }: { moving: boolean }) {
-  const {setDpr, setFrameloop, gl} = useThree();
+  const {setDpr, setFrameloop, gl, invalidate} = useThree();
   useEffect(() => {
     const context = gl.getContext();
     const info = context.getExtension("WEBGL_debug_renderer_info");
     const software = info && /swiftshader|llvmpipe|software/i.test(context.getParameter(info.UNMASKED_RENDERER_WEBGL));
-    if (software) setDpr(0.6);
-    setFrameloop(moving && !software ? "always" : "demand");
-  }, [moving, gl, setDpr, setFrameloop]);
+    if (software) setDpr(0.5);
+    setFrameloop("demand");
+    if(!moving)return;
+    const timer=window.setInterval(()=>{if(!document.hidden)invalidate()},software?160:33);
+    return ()=>window.clearInterval(timer);
+  }, [moving, gl, setDpr, setFrameloop, invalidate]);
   return null;
 }
 
@@ -336,7 +339,7 @@ function System({
       <directionalLight position={[-4, 3, 1]} color="#adffe5" intensity={2.1} />
       <directionalLight position={[5, 2, -1]} color="#ffcf84" intensity={5} />
       <directionalLight position={[3, 1, -2]} color="#00D9A3" intensity={4} />
-      <NebulaLayer motion={motion} />
+      {gl.getPixelRatio()>0.6 && <NebulaLayer motion={motion} />}
       <CosmicDust count={wide ? 160 : 70} motion={motion} />
       <Starfield count={hero ? (wide ? 1450 : 720) : 550} />
       <BirthBurst active={!!intro && motion} />
@@ -367,7 +370,7 @@ function System({
           </group>
         ))
       )}
-      {hero && motion && wide && (intro || blackHole) && <SceneEffects />}
+      {hero && motion && wide && gl.getPixelRatio()>0.6 && (intro || blackHole) && <SceneEffects />}
     </>
   );
 }
@@ -375,7 +378,7 @@ export default function Atlas(props: Props) {
   return (
     <Canvas
       dpr={[0.75, 1.15]}
-      frameloop={props.motion ? "always" : "demand"}
+      frameloop="demand"
       camera={{ position: [0, 0, props.hero ? 6.4 : 7.8], fov: 44 }}
       gl={{ alpha: true, antialias: true }}
     >

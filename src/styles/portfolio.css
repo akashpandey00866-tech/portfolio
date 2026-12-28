@@ -330,7 +330,7 @@ body {
   height: auto;
   aspect-ratio: auto;
 }
-.space:has([role="status"]) + .controls {
+.stage .space:has([role="status"]) + .controls button:not(:first-child) {
   display: none;
 }
 .stage:has([role="status"]) .space {
@@ -446,3 +446,27 @@ body {
 }
 @media(min-width:900px){main.console.signin-panel {margin-inline: 9vw auto; padding:2.3rem}}
 .signin-panel h1 {font-size:clamp(1.6rem,3vw,2.1rem)}
+
+.universe .stage.exploring {
+ position:relative;inset:auto;transform:none;display:flex;flex-direction:column;width:100%;padding:7.75rem 0 1rem;
+}
+.stage.exploring + #home {display:none}
+.stage.exploring .controls {order:-1;justify-content:center;margin-block:.25rem .75rem}
+@media(max-width:850px){.universe .stage.exploring {padding-top:9.5rem}}
+
+.star-chart {cursor:grab;touch-action:pan-y;user-select:none}
+.star-chart button {cursor:pointer}
+.star-chart:active {cursor:grabbing}
+.hero-planet:not(:has(canvas, [role=status])) {
+ background:url("/images/emerald-planet.jpg") center 52%/cover no-repeat !important;
+ mask-image:radial-gradient(ellipse,#000 48%,transparent 73%);
+}
+@media (prefers-reduced-motion:no-preference){
+ html:not(.motion-off) .signin-sky::after{
+  position:absolute;content:"";inset:-5%;pointer-events:none;
+  background:radial-gradient(1.5px at 30% 60%,#fff,transparent),radial-gradient(2px at 75% 15%,#ffe6a3,transparent);
+  background-size:151px 167px,198px 241px;
+  animation:login-stars 24s ease-in-out alternate infinite;
+ }
+}
+@keyframes login-stars {to {transform:translate3d(4%,3%,0)}}

@@ -14,6 +14,7 @@ export function SiteFooter() {
             <Logo />
             <p className="mt-5 text-sm leading-relaxed text-muted-foreground">
               {siteConfig.tagline}
+              <small className="mt-3 block">Planet maps adapted from <a href="https://www.solarsystemscope.com/textures/" className="underline">Solar System Scope</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></small>
             </p>
             <div className="mt-6 flex items-center gap-2.5">
               {siteConfig.socials.map((social) => (

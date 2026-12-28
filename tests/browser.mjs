@@ -93,10 +93,10 @@ try {
   await p.getByRole("dialog").waitFor();
   await p.keyboard.press("Escape");
   await p.getByText("Explore orbit", { exact: true }).click();
-  await p.getByText("Titan · Projects").focus();
+  await p.getByRole("link", {name:/Projects.*Saturn/}).focus();
   await wait(650);
   await shot("orbit");
-  await p.getByText("Reset camera", { exact: true }).click();
+  await p.getByText("Reset view", { exact: true }).click();
   await p.getByLabel("Pause ambient motion").first().click();
   await p.getByLabel("Enable ambient motion").first().waitFor();
   await p.waitForFunction(() => document.documentElement.classList.contains("motion-off"));
@@ -240,7 +240,7 @@ try {
   await off.fill("[name=name]", "Isolated QA");
   await off.fill("[name=email]", "qa@example.org");
   await off.fill("[name=message]", "private test content");
-  await off.click("button:has-text('Send inquiry')");
+  await off.click("button:has-text('Send message')");
   await off.waitForURL(/inquiry=unavailable/);
   assert.ok(!off.url().includes("qa") && !off.url().includes("private"));
   const fallback = await browser.newPage({ reducedMotion: "reduce" });

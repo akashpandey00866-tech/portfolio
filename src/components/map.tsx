@@ -1,4 +1,5 @@
 "use client";
+import { SolarMap } from "./solar";
 import Image from "next/image";
 import { track } from "@/lib/analytics";
 import { useState, useEffect, useMemo, useSyncExternalStore } from "react";
@@ -8,21 +9,6 @@ import { getAudioPreference, playTone, setAudioPreference } from "@/lib/sound";
 import { useProfessional } from "./mode";
 import { useExperience } from "./providers/experience-provider";
 import type { Project } from "@/data/portfolio";
-const destinations = [
-  ["Genesis", "About", "about"],
-  ["Titan", "Projects", "missions"],
-  ["Nexus", "Skills", "expertise"],
-  ["Chronos", "Experience", "journey"],
-  ["Orion", "Services", "services"],
-  ["Quantum", "Innovation", "innovation"],
-  ["Atlas", "Resume", "resume"],
-  ["Horizon", "Contact", "contact"],
-];
-const planets = destinations.map(([id, title]) => ({
-  id,
-  title,
-  settings: planetFor(id),
-}));
 const core = [
   {
     id: "Nexora",
@@ -40,7 +26,7 @@ const core = [
 ];
 export function MapStage() {
   const [map, setMap] = useState(false),
-    [focus, setFocus] = useState(-1),
+
     [intro, play] = useState(false),
     [blackHole, setBlackHole] = useState(false),
     [resetKey, setResetKey] = useState(0);
@@ -65,46 +51,49 @@ export function MapStage() {
     }, 3400);
     return () => clearTimeout(t);
   }, [intro]);
+  useEffect(()=>{
+    if(!map)return;
+    document.getElementById("universe")?.scrollIntoView({block:"start",behavior:"instant"});
+    const close=(event:KeyboardEvent)=>{if(event.key==="Escape")setMap(false)};
+    window.addEventListener("keydown",close);
+    return ()=>window.removeEventListener("keydown",close);
+  },[map]);
   if (professional) return null;
   return (
-    <div className="stage" id="universe">
+    <div className={map ? "stage exploring" : "stage"} id="universe">
       {intro && motionEnabled && (
         <div className="arrival" aria-hidden="true">
           NEXORA
         </div>
       )}
-      <div className="space">
+      {map ? <SolarMap/> : <div className="space hero-planet" title="Drag to rotate">
         <UniverseCanvas
           hero
-          center={map ? core[0] : undefined}
-          bodies={map ? planets : core}
+          bodies={core}
           blackHole={blackHole}
           resetKey={resetKey}
-          select={(i) => {
+          select={() => {
             track("planet", "Navigation");
             playTone("select");
-            if (map) setFocus(i);
-            else {
-              setBlackHole(false);
-              setMap(true);
-            }
+            setBlackHole(false);
+            setMap(true);
           }}
-          focus={focus}
+          focus={-1}
           intro={intro}
         />
-      </div>
+      </div>}
       <div className="controls">
         <button
           onClick={() => {
             playTone("toggle");
             setBlackHole(false);
-            setFocus(-1);
+
             setResetKey((k) => k + 1);
             setMap(!map);
             play(false);
           }}
         >
-          {map ? "Return to core" : "Explore orbit"}
+          {map ? "Back to home" : "Explore orbit"}
         </button>
         {!map && (
           <button
@@ -141,10 +130,10 @@ export function MapStage() {
         >
           {audioSaved ? "Sound on" : "Sound off"}
         </button>
-        {(map || blackHole) && (
+        {blackHole && (
           <button
             onClick={() => {
-              setFocus(-1);
+
               setResetKey((k) => k + 1);
             }}
           >
@@ -152,25 +141,7 @@ export function MapStage() {
           </button>
         )}
       </div>
-      {map && (
-        <div className="destinations">
-          {destinations.map(([name, label, id], i) => (
-            <a
-              key={id}
-              onClick={()=>track("planet","Navigation")} onFocus={() => setFocus(i)}
-              onMouseEnter={() => setFocus(i)}
-              href={"#" + id}
-            >
-              {name} · {label}
-            </a>
-          ))}
-        </div>
-      )}
-      {map && focus >= 0 && (
-        <a className="destination" href={"#" + destinations[focus][2]}>
-          Open {destinations[focus][1]} →
-        </a>
-      )}
+
     </div>
   );
 }
@@ -206,7 +177,7 @@ export function Galaxy({ projects }: { projects: Project[] }) {
       </div>
       <div>
         <div className="controls">
-          <p className="w-full text-sm text-slate-300">Select a space object or project name to see its interface and case study.</p>
+          <p className="w-full text-sm text-slate-300">Pick a planet or project name to see the design and read how it was built.</p>
           {bodies.map((b, i) => (
             <button
               key={b.id}
@@ -235,7 +206,7 @@ export function Galaxy({ projects }: { projects: Project[] }) {
                 set(-1);
               }}
             >
-              Next cluster
+              More projects
             </button>
           )}
         </div>

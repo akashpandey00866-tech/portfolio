@@ -88,7 +88,7 @@ export const catalog = cache(async () => {
   if (!configured)
     return { sample, content, projects: sample ? await localProjects() : ([] as Project[]) };
   const db = visitor();
-  await Promise.all(
+  const chapters = Promise.all(
     [
       "profiles",
       "experiences",
@@ -105,13 +105,14 @@ export const catalog = cache(async () => {
       content[t] = data;
     }),
   );
-  const { data, error } = await db
+  const projectQuery = db
     .from("projects")
     .select(
       "*,project_categories(*),project_media(path,title),project_features(title),project_technologies(technologies(title)),architecture_nodes(id,title),architecture_connections(source,target),planet_configurations(settings)",
     )
     .order("featured", { ascending: false })
     .order("title");
+  const [{data,error}] = await Promise.all([projectQuery, chapters]);
   if (error) throw Error("Project catalog unavailable");
   return {
     sample,

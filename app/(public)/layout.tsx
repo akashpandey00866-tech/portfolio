@@ -25,8 +25,7 @@ export default async function PublicLayout({
       >
         {sample && (
           <p className="sample">
-            Concept portfolio · Projects, clients and results are fictional
-            examples
+            Sample projects · Clients and results are fictional
           </p>
         )}
         {children}

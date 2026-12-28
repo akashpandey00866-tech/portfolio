@@ -1,7 +1,7 @@
 "use client";
 import {track} from "@/lib/analytics"
 import Link from "next/link";
-import { useState } from "react";
+import { useState, useRef } from "react";
 import type { Project } from "@/data/portfolio";
 import { useProfessional } from "./mode";
 const stars = [
@@ -24,20 +24,33 @@ export function Constellation({
   choose: (t: string) => void;
 }) {
   const [page, setPage] = useState(0);
+  const [turn,rotate] = useState(0);
+  const start = useRef(0);
   const professional = useProfessional();
   const visible = tools.slice(page * 8, page * 8 + 8);
   const coords = (i: number) => ({
-    x: 50 + 36 * Math.cos((i * Math.PI) / 4),
-    y: 50 + 39 * Math.sin((i * Math.PI) / 4),
+    x: 50 + 36 * Math.cos((i * Math.PI) / 4 + turn),
+    y: 50 + 39 * Math.sin((i * Math.PI) / 4 + turn),
   });
   const matches = projects.filter((p) => p.stack.includes(tech));
   return (
     <section id="expertise" className="chapter">
       <h2>Technology constellation</h2>
-      {!!tools.length && <p className="mb-5">Choose a star to see projects built with its technology.</p>}
+      {!!tools.length && <p className="mb-5">Select a skill to see where I used it.{!professional && " Drag the chart to turn the stars."}</p>}
       {!tools.length && <p>No published technologies yet.</p>}
       {!professional && !!visible.length && (
-        <div className="star-chart">
+        <div className="star-chart"
+          onPointerDown={e=>{
+            if((e.target as Element).closest("button"))return;
+            start.current=e.clientX;
+            e.currentTarget.setPointerCapture(e.pointerId);
+          }}
+          onPointerMove={e=>{
+            if(!e.currentTarget.hasPointerCapture(e.pointerId))return;
+            const delta=e.clientX-start.current;
+            start.current=e.clientX;
+            rotate(t=>t+delta/160);
+          }}>
           <svg
             aria-hidden="true"
             viewBox="0 0 100 100"

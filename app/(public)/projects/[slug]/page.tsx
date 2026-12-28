@@ -201,7 +201,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
             <Reveal delay={250}>
               <ul
                 className="mt-7 flex flex-wrap gap-2"
-                aria-label="Technology stack"
+                aria-label="Tools used"
               >
                 {project.stack.map((tool) => (
                   <li
@@ -328,7 +328,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
                   id="overview-heading"
                   className="mt-4 font-display text-[clamp(1.8rem,3.2vw,2.6rem)] leading-[1.05] font-semibold tracking-[-0.035em] text-foreground"
                 >
-                  What we set out to build.
+                  The goal
                 </h2>
               </Reveal>
               <Reveal delay={80}>
@@ -385,7 +385,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
                   id="approach-heading"
                   className="mt-4 font-display text-[clamp(1.8rem,3.2vw,2.6rem)] leading-[1.05] font-semibold tracking-[-0.035em] text-foreground"
                 >
-                  How the mission came together.
+                  How it was built
                 </h2>
               </Reveal>
 
@@ -433,7 +433,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
                   id="outcome-heading"
                   className="mt-4 font-display text-[clamp(1.8rem,3.2vw,2.6rem)] leading-[1.05] font-semibold tracking-[-0.035em] text-foreground"
                 >
-                  What changed in the real world.
+                  Results
                 </h2>
               </Reveal>
 
@@ -487,7 +487,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
                         rel="noopener noreferrer"
                         className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline"
                       >
-                        Open authorized demo video
+                        Watch demo
                         <ArrowUpRight className="size-4" aria-hidden="true" />
                       </a>
                     </section>
@@ -637,7 +637,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
               <Reveal delay={180}>
                 <div className="glass-soft rounded-[1.6rem] p-6">
                   <p className="font-mono text-[0.6rem] tracking-[0.22em] text-primary/75 uppercase">
-                    Have a similar mission?
+                    Have a similar project?
                   </p>
                   <p className="mt-2.5 font-display text-lg leading-snug font-medium tracking-[-0.02em] text-foreground">
                     Let&apos;s talk about what you&apos;re building and where
@@ -645,7 +645,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
                   </p>
                   <Button asChild className="mt-5 w-full">
                     <Link href="/#contact">
-                      Start a conversation
+                      Contact me
                       <ArrowUpRight aria-hidden="true" />
                     </Link>
                   </Button>
@@ -656,7 +656,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
         </div>
 
         <nav
-          aria-label="More missions"
+          aria-label="More projects"
           className="mt-20 border-t border-white/[0.08] pt-8"
         >
           <p className="font-mono text-[0.6rem] tracking-[0.22em] text-muted-foreground/60 uppercase">
@@ -673,7 +673,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
                     className="size-3 transition-transform duration-300 group-hover:-translate-x-1"
                     aria-hidden="true"
                   />
-                  Previous mission
+                  Previous project
                 </span>
                 <p className="mt-3 font-display text-2xl font-semibold tracking-[-0.03em] text-foreground transition-colors group-hover:text-primary">
                   {previous.title}
@@ -699,7 +699,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
                 )}
               >
                 <span className="inline-flex items-center gap-1.5 font-mono text-[0.58rem] tracking-[0.2em] text-muted-foreground/60 uppercase">
-                  Next mission
+                  Next project
                   <ArrowRight
                     className="size-3 transition-transform duration-300 group-hover:translate-x-1"
                     aria-hidden="true"
@@ -726,12 +726,12 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
             <Button asChild variant="secondary">
               <Link href="/#missions">
                 <ArrowLeft aria-hidden="true" />
-                All missions
+                All projects
               </Link>
             </Button>
             <Button asChild variant="ghost">
               <Link href="/">
-                Back to the universe
+                Back to home
                 <ArrowUpRight aria-hidden="true" />
               </Link>
             </Button>

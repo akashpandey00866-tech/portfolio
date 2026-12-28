@@ -1,4 +1,4 @@
-import Image from "next/image";
+import {ProfileOrbit} from "@/components/solar";
 import { siteConfig } from "@/data/portfolio";
 import { Hero } from "@/components/sections/hero";
 import { Projects } from "@/components/sections/projects";
@@ -20,11 +20,16 @@ export default async function HomePage({
   searchParams: Promise<{ inquiry?: string }>;
 }) {
   const { content, projects } = await catalog();
+  const profileLinks = [
+    ...siteConfig.socials,
+    {label:"School portal",href:"https://github.com/akashpandey00866-tech/schoolportal"},
+    ...(content.profiles ?? []).flatMap(x=>x.url && link.safeParse(x.url).success ? [{label:x.title,href:x.url}] : []),
+  ].filter((item,i,links)=>links.findIndex(x=>x.href===item.href)===i);
   function chapter(id: string, title: string, key: string) {
     const items = content[key]?.filter((x) => x.title !== "SEO");
     return (
       <section className="chapter flow-root" id={id}>
-        {key === "profiles" && <Image src="/images/emerald-planet.jpg" alt="Emerald planet with golden rings" width={857} height={1200} className="mb-5 aspect-[5/3] w-full rounded-2xl object-cover sm:float-right sm:ml-8 sm:w-2/5" />}
+        {key === "profiles" && <ProfileOrbit links={profileLinks} />}
         <h2>{title}</h2>
         {items?.length ? (
           items.map((x) => (
@@ -45,14 +50,14 @@ export default async function HomePage({
           <article>
             <h3>{siteConfig.name}</h3>
             <p>{siteConfig.role} · {siteConfig.location}</p>
-            <p>My work includes a school management and result portal built with React, Node.js, Express and Cloud Firestore.</p>
+            <p>I built a school portal where teachers manage records and students check results. I used React, Node.js, Express and Cloud Firestore.</p>
             <div className="controls">
-              <a className="destination" href="https://github.com/akashpandey00866-tech/schoolportal">School portal source ↗</a>
+              <a className="destination" href="https://github.com/akashpandey00866-tech/schoolportal">School portal code ↗</a>
               {siteConfig.socials.map(s => <a className="destination" key={s.kind} href={s.href}>{s.label} ↗</a>)}
             </div>
           </article>
         ) : (
-          <p>No published {title.toLowerCase()} yet.</p>
+          <p>No {title.toLowerCase()} to show yet.</p>
         )}
       </section>
     );
@@ -63,14 +68,14 @@ export default async function HomePage({
         <MapStage />
         <Hero />
       </div>
-      {chapter("about", "Profile", "profiles")}
+      {chapter("about", "About me", "profiles")}
       <Projects
         projects={projects}
         skills={content.technologies?.map((t) => t.title) ?? []}
       />
       {chapter("journey", "Experience", "experiences")}
       {chapter("services", "Services", "services")}
-      {chapter("innovation", "Innovation", "site_settings")}
+      {chapter("innovation", "Ideas", "site_settings")}
       {chapter("resume", "Resume", "resumes")}
       <ContactForm status={(await searchParams).inquiry} />
     </>

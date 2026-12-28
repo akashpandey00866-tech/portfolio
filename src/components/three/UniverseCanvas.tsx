@@ -62,12 +62,14 @@ export function UniverseCanvas(props: SceneProps) {
   );
   const [lost, setLost] = useState(false);
   const host = useRef<HTMLDivElement>(null);
-  const [visible, setVisible] = useState(true);
+  const [visible, setVisible] = useState(false);
+  const [mounted, setMounted] = useState(false);
   useEffect(() => {
     if (!ready || !ok || professional || !host.current) return;
-    const observer = new IntersectionObserver(([entry]) =>
-      setVisible(entry.isIntersecting),
-    );
+    const observer = new IntersectionObserver(([entry]) => {
+      setVisible(entry.isIntersecting);
+      if (entry.isIntersecting) setMounted(true);
+    });
     observer.observe(host.current);
     return () => observer.disconnect();
   }, [ready, ok, professional]);
@@ -75,18 +77,18 @@ export function UniverseCanvas(props: SceneProps) {
   if (!ok || lost)
     return (
       <p role="status" className="p-6 text-center">
-        3D unavailable · Use the project index
+        3D unavailable · Use the links below
       </p>
     );
   return (
     <div ref={host} className="size-full">
-      <Boundary>
+      {mounted && <Boundary>
         <Scene
           {...props}
           motion={motionEnabled && visible}
           onLoss={() => setLost(true)}
         />
-      </Boundary>
+      </Boundary>}
     </div>
   );
 }

@@ -99,11 +99,11 @@ export const siteConfig = {
   brand: "NEXORA UNIVERSE",
   shortBrand: "NEXORA",
   role: "Second-year B.Tech student at AKTU",
-  tagline: "Explore the project archive.",
+  tagline: "See what I’ve built and how it works.",
   email: "",
   location: "Ghaziabad, India",
   timezone: "",
-  availability: "Project archive",
+  availability: "My portfolio",
   responseTime: "",
   url: process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3300",
   description: "Akash Pandey’s software projects and case studies. Second-year B.Tech student at AKTU, based in Ghaziabad.",
@@ -121,8 +121,8 @@ export const navItems: NavItem[] = [
 ];
 
 export const heroStats = [
-  { value: "08", label: "Destinations" },
-  { value: "02", label: "Viewing modes" },
+  { value: "08", label: "Sections" },
+  { value: "02", label: "Ways to browse" },
 ];
 // Fictional example content only.
 export const principles = [

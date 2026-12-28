@@ -1,5 +1,5 @@
 import "server-only";
-import { readFile, rename, writeFile } from "node:fs/promises";
+import { readdir, readFile, rename, writeFile } from "node:fs/promises";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { projects, type Project } from "@/data/portfolio";
@@ -18,7 +18,9 @@ const schema=z.object({
 });
 export async function localProjects():Promise<Project[]>{
   if(!await localEnabled()) return projects;
+  const files = new Set(await readdir(".nexora-local"));
   return Promise.all(projects.map(async p=>{
+    if (!files.has(p.slug + ".json")) return p;
     const saved=await readFile(".nexora-local/"+p.slug+".json","utf8").catch(()=>null);
     if(!saved) return p;
     const {image,symbol,...data}=schema.parse(JSON.parse(saved));

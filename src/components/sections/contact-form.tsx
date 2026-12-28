@@ -1,15 +1,15 @@
 const feedback: Record<string, string> = {
-  received: "Your inquiry was saved.",
+  received: "Your message was saved.",
   name: "Enter a name of 2–100 characters.",
   email: "Enter a valid email address.",
-  message: "Enter a brief of 10–2000 characters.",
+  message: "Enter a message of 10–2000 characters.",
   unavailable: "Your message could not be confirmed. Please try again later.",
   invalid: "Check the fields and try again.",
 };
 export function ContactForm({ status }: { status?: string }) {
   return (
     <section id="contact" className="chapter">
-      <h2>Start a conversation</h2>
+      <h2>Contact me</h2>
       <form method="post" action="/inquiry" className="fields">
         {status && (
           <p id="feedback" role={status === "received" ? "status" : "alert"}>
@@ -45,7 +45,7 @@ export function ContactForm({ status }: { status?: string }) {
           <input name="website" tabIndex={-1} autoComplete="off" />
         </label>
         <label>
-          Project brief
+          Message
           <textarea
             name="message"
             rows={5}
@@ -55,7 +55,7 @@ export function ContactForm({ status }: { status?: string }) {
             aria-invalid={status === "message"}
           />
         </label>
-        <button>Send inquiry</button>
+        <button>Send message</button>
       </form>
     </section>
   );

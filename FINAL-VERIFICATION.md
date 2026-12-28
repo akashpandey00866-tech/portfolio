@@ -70,7 +70,14 @@ Consent-based analytics includes 12 protected report views, date filters, search
 
 ## Required configuration
 
-Windows setup script parsed successfully. The CLI accepted the project configuration and stopped at the missing container runtime. No account or password was created. With a local engine running, use `npm run setup:local` and enter a fresh password. Follow `README.md` for the site URL, Supabase keys, administrator and private storage. Keep the service key server-only, disable sample mode for production and schedule daily retention cleanup. Confirm hosting eligibility and quotas before launch.
+Windows setup script parsed successfully. The CLI accepted the project configuration and stopped at the missing container runtime. No Supabase account was created. With a local engine running, use `npm run setup:local` and enter a fresh password. Follow `README.md` for the site URL, Supabase keys, administrator and private storage. Keep the service key server-only, disable sample mode for production and schedule daily retention cleanup. Confirm hosting eligibility and quotas before launch.
+
+## Local editor verification
+
+- The standalone editor at `http://127.0.0.1:3310/admin/login` uses an ignored local account and a separate session. No Supabase access is granted.
+- Production build and lint passed. Chrome verified unauthenticated redirects, invalid password rejection, login, screenshot upload, local case study update, logout and star selection. The successful retry reloaded the login page after an invalid password. Checked the first constellation at 360, 390 and 1280 pixels. Temporary data was removed.
+- Screenshots are `test-output/local-login.png`, `test-output/local-editor.png` and `test-output/stars.png`. The three new images appear on the profile, login and technology chart.
+- Main additions include `src/lib/local-account.ts`, `src/lib/local-projects.ts`, `app/admin/local/page.tsx`, `app/local-cover/[image]/route.ts`, `scripts/localhost.mjs` and `scripts/local-user.mjs`.
 
 ## Release verdict
 

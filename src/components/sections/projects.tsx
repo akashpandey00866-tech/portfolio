@@ -99,7 +99,7 @@ export function Projects({
             />
             <Reveal delay={160} className="max-w-md lg:pb-1">
               <p className="text-base leading-relaxed text-muted-foreground">
-                Search by name or technology. Open a project to read the case study, or explore the same work as a galaxy of planets.
+                Search by name or skill. Select a project to see its design, code and results.
               </p>
             </Reveal>
           </div>
