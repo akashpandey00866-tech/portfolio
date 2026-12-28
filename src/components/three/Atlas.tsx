@@ -20,7 +20,16 @@ import { SceneEffects } from "./SceneEffects";
 type Props = SceneProps & { motion: boolean; onLoss: () => void };
 
 // Multi-octave turbulence sampled on a sphere keeps the longitude seam continuous.
-function terrain({ settings: p, id }: Body, n: number) {
+function terrain(
+  {
+    settings: p,
+    id,
+  }: {
+    id: string;
+    settings: Pick<Body["settings"], "base" | "land" | "style">;
+  },
+  n: number,
+) {
   const pixels = new Uint8Array(n * n * 2 * 4);
   const seed = Array.from(id).reduce((s, c) => s + c.charCodeAt(0), 0);
   const low = new Color(p.base),
@@ -75,7 +84,12 @@ function terrain({ settings: p, id }: Body, n: number) {
 function World({ body, big = false }: { body: Body; big?: boolean }) {
   const p = body.settings,
     mesh = useRef<Mesh>(null);
-  const map = useMemo(() => terrain(body, big ? 384 : 96), [body, big]);
+  const { base, land, style } = p;
+  const id = body.id;
+  const map = useMemo(
+    () => terrain({ id, settings: { base, land, style } }, big ? 320 : 96),
+    [id, base, land, style, big],
+  );
   useEffect(() => () => map.dispose(), [map]);
   useFrame((_, dt) => {
     if (mesh.current)

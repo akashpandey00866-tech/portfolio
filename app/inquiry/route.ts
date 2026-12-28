@@ -1,4 +1,5 @@
-import {NextResponse} from "next/server"
+import { issueReceipt } from "@/lib/receipt";
+import { NextResponse } from "next/server";
 import { limited } from "@/lib/supabase/server";
 import { inquiry } from "@/lib/validation";
 import { siteConfig } from "@/data/portfolio";
@@ -26,7 +27,19 @@ export async function POST(req: Request) {
     const { error } = await db
       .from("client_inquiries")
       .insert({ name, email, message });
-    if(error)return result("unavailable");const res=result("received"); if(/(?:^|; )nx-consent=(session|returning)(?:;|$)/.test(req.headers.get("cookie")||""))res.cookies.set("nx-received","1",{httpOnly:true,sameSite:"lax",maxAge:60,path:"/"});return res;
+    if (error) return result("unavailable");
+    const res = result("received");
+    if (
+      /(?:^|; )nx-consent=(session|returning)(?:;|$)/.test(
+        req.headers.get("cookie") || "",
+      )
+    )
+      res.cookies.set(
+        "nx-received",
+        issueReceipt(process.env.SUPABASE_SERVICE_ROLE_KEY!),
+        { httpOnly: true, sameSite: "lax", maxAge: 60, path: "/" },
+      );
+    return res;
   } catch {
     return result("unavailable");
   }

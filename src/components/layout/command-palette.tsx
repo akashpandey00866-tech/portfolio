@@ -35,7 +35,7 @@ import { cn } from "@/lib/utils";
 
 interface CommandItem {
   id: string;
-  group: "Navigate" | "Missions" | "Actions";
+  group: "Navigate" | "Projects" | "Actions";
   label: string;
   hint?: string;
   keywords: string;
@@ -158,7 +158,7 @@ export function CommandPalette({projects}:{projects:Project[]}) {
 
     const missions: CommandItem[] = projects.map((project) => ({
       id: `project-${project.slug}`,
-      group: "Missions",
+      group: "Projects",
       label: project.title,
       hint: `${project.category} · ${project.year}`,
       keywords: `${project.title} ${project.category} ${project.stack.join(" ")} ${project.tagline}`,
@@ -309,7 +309,7 @@ export function CommandPalette({projects}:{projects:Project[]}) {
       >
         <DialogTitle className="sr-only">Command deck</DialogTitle>
         <DialogDescription id="command-description" className="sr-only">
-          Search portfolio sections, mission case studies and quick actions.
+          Search portfolio sections, project case studies and quick actions.
           Use the arrow keys to move through results and Enter to open one.
         </DialogDescription>
 
@@ -332,7 +332,7 @@ export function CommandPalette({projects}:{projects:Project[]}) {
               setActiveIndex(0);
             }}
             onKeyDown={handleInputKeyDown}
-            placeholder="Search missions, sections or actions…"
+            placeholder="Search projects, sections or actions…"
             autoComplete="off"
             spellCheck={false}
             className="h-16 min-w-0 flex-1 bg-transparent text-[0.95rem] text-foreground outline-none placeholder:text-muted-foreground/55"

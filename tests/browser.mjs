@@ -1,4 +1,4 @@
-import {privacy} from "./privacy.mjs"
+import { privacy } from "./privacy.mjs";
 import { chromium } from "playwright-core";
 import { AxeBuilder } from "@axe-core/playwright";
 import assert from "node:assert/strict";
@@ -46,7 +46,15 @@ try {
   });
   const shot = async (name) =>
     p.screenshot({ path: out + name + ".png", animations: "disabled" });
+  const vitals = {};
+  await p.exposeFunction("saveVital", (name,value)=>{vitals[name]=value});
   await p.goto("/");
+  await p.addScriptTag({path:"node_modules/web-vitals/dist/web-vitals.iife.js"});
+  await p.evaluate(()=>{
+    for(const name of ["CLS","LCP","INP"]){
+      window.webVitals["on"+name](metric=>window.saveVital(metric.name,metric.value),{reportAllChanges:true})
+    }
+  });
   await p.locator("canvas").waitFor();
   await p.waitForTimeout(1200);
   const measurements = [];
@@ -107,6 +115,9 @@ try {
   await p.locator(".galaxy [role=status]").waitFor();
   await p.getByText("Professional mode", { exact: true }).click();
   await p.reload();
+  await wait(300)
+  writeFileSync(out+"vitals.json",JSON.stringify(vitals))
+  console.log("Local lab measurements",vitals)
   await p.getByText("Universe mode", { exact: true }).waitFor();
   assert.equal(await p.locator("canvas").count(), 0);
   await p.getByLabel("Enable ambient motion").first().waitFor();
@@ -183,7 +194,21 @@ try {
     "settings",
     "account",
     "activity",
-    "export",...["","/realtime","/pages","/projects","/journeys","/traffic","/geography","/devices","/universe","/conversions","/reports","/performance"].map(path=>"analytics"+path),
+    "export",
+    ...[
+      "",
+      "/realtime",
+      "/pages",
+      "/projects",
+      "/journeys",
+      "/traffic",
+      "/geography",
+      "/devices",
+      "/universe",
+      "/conversions",
+      "/reports",
+      "/performance",
+    ].map((path) => "analytics" + path),
   ]) {
     const res = await p.request.get("/admin/" + route);
     assert.ok(
@@ -215,7 +240,7 @@ try {
       document.documentElement.classList.contains("motion-off"),
     ),
   );
-  await privacy(browser,origin);
+  await privacy(browser, origin);
   assert.deepEqual(errors, []);
   assert.ok(measurements.every((m) => m.overflow === 0));
   console.log("Browser tests passed");

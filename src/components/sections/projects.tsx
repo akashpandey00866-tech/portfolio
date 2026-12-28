@@ -309,11 +309,11 @@ export function Projects({
             <div className="glass-soft hud-frame flex flex-col justify-between gap-5 rounded-[1.5rem] p-6 sm:flex-row sm:items-center sm:p-7">
               <div>
                 <p className="font-mono text-[0.6rem] tracking-[0.22em] text-primary/75 uppercase">
-                  Your mission could be next
+                  Have a project in mind?
                 </p>
                 <p className="mt-2 max-w-xl font-display text-lg leading-snug font-medium tracking-[-0.02em] text-foreground sm:text-xl">
                   Have an ambitious idea that doesn&apos;t fit a neat category?
-                  Those are my favourite briefs.
+                  Describe the problem you want to solve.
                 </p>
               </div>
               <Button
@@ -322,7 +322,7 @@ export function Projects({
                 className="shrink-0 self-start sm:self-auto"
               >
                 <a href="#contact">
-                  Brief me on it
+                  Contact me
                   <ArrowUpRight aria-hidden="true" />
                 </a>
               </Button>
@@ -330,7 +330,7 @@ export function Projects({
           </Reveal>
 
           <p className="sr-only">
-            Currently showing {filteredProjects.length} mission
+            Currently showing {filteredProjects.length} project
             {filteredProjects.length === 1 ? "" : "s"}
             {filter === "All" ? "" : ` in the ${filter} category`}:{" "}
             {filteredProjects.map((project) => project.title).join(", ")}.

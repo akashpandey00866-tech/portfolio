@@ -68,12 +68,15 @@ export async function POST(req: NextRequest) {
       ? req.headers.get(process.env.TRUSTED_COUNTRY_HEADER)
       : null;
     const country = code && /^[A-Z]{2}$/.test(code) ? code : "Unknown";
-    const receipt = verifyReceipt(req.cookies.get("nx-received")?.value||"",process.env.SUPABASE_SERVICE_ROLE_KEY!)
+    const receipt = verifyReceipt(
+      req.cookies.get("nx-received")?.value || "",
+      process.env.SUPABASE_SERVICE_ROLE_KEY!,
+    );
     const batch = events
       .filter((e) => e.kind !== "inquiry" || receipt)
       .map((e) => ({
         ...e,
-        id:e.kind==="inquiry"&&receipt?receipt:e.id,
+        id: e.kind === "inquiry" && receipt ? receipt : e.id,
         sid,
         visitor: consent === "returning" ? vid : null,
         source,
@@ -90,4 +93,4 @@ export async function POST(req: NextRequest) {
     return done(400);
   }
 }
-import {verifyReceipt} from "@/lib/receipt"
+import { verifyReceipt } from "@/lib/receipt";

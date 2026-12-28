@@ -7,7 +7,7 @@ import { planetSchema } from "@/lib/planet";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import {prepareUpload} from "@/lib/upload"
+import { prepareUpload } from "@/lib/upload";
 
 export async function login(f: FormData) {
   const email = z.email().safeParse(f.get("email"));
@@ -150,8 +150,8 @@ export async function save(f: FormData) {
         const project_id =
           area === "media" ? uuid.parse(raw.project_id) : undefined;
         const file = raw.file;
-        if(!(file instanceof File))throw Error()
-        const bytes=await prepareUpload(file,area)
+        if (!(file instanceof File)) throw Error();
+        const bytes = await prepareUpload(file, area);
         const path =
           crypto.randomUUID() + (area === "media" ? ".webp" : ".pdf");
         const bucket = db.storage.from("portfolio");

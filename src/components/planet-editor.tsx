@@ -61,7 +61,18 @@ function Editor({ id, initial }: { id: string; initial: Planet }) {
         </div>
         {Object.entries(p).map(([k, v]) => (
           <label key={k}>
-            {({base:"Ocean color",land:"Surface color",rotation:"Rotation speed",metal:"Metallic finish",gold:"Ring color",distance:"Orbit distance",speed:"Orbit speed"} as Record<string,string>)[k]||k} {typeof v === "number" && v}
+            {(
+              {
+                base: "Ocean color",
+                land: "Surface color",
+                rotation: "Rotation speed",
+                metal: "Metallic finish",
+                gold: "Ring color",
+                distance: "Orbit distance",
+                speed: "Orbit speed",
+              } as Record<string, string>
+            )[k] || k}{" "}
+            {typeof v === "number" && v}
             {k === "style" ? (
               <select
                 value={String(v)}

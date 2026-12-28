@@ -77,6 +77,7 @@ function begin(page: string, permission: string) {
     device:
       innerWidth < 640 ? "Mobile" : innerWidth < 1024 ? "Tablet" : "Desktop",
   };
+  let lastSent = Date.now();
   const remember = () =>
     sessionStorage.setItem(
       "nx-session",
@@ -99,6 +100,8 @@ function begin(page: string, permission: string) {
     last = performance.now();
   function flush() {
     if (choice() !== permission || !batch.events.length) return;
+    if (Date.now() - lastSent >= 1800000) batch.sid = crypto.randomUUID();
+    lastSent = Date.now();
     const payload = JSON.stringify({
       ...batch,
       events: batch.events.splice(0, 25),
@@ -118,7 +121,8 @@ function begin(page: string, permission: string) {
     if (stopped || permission !== choice()) return;
     const { kind, detail, value } = (e as CustomEvent).detail;
     batch.events.push({ id: crypto.randomUUID(), page, kind, detail, value });
-    if (batch.events.length >= 15 || kind === "inquiry" || document.hidden) flush();
+    if (batch.events.length >= 15 || kind === "inquiry" || document.hidden)
+      flush();
   }
   function heartbeat() {
     const now = performance.now();
@@ -208,7 +212,10 @@ export function Analytics() {
               name: "CLS" | "LCP" | "INP";
               value: number;
             }) => {
-              if (location.pathname === initial && choice() === permission)
+              if (
+                location.pathname === initial &&
+                ["session", "returning"].includes(choice())
+              )
                 track(name, "", Number(value.toFixed(3)));
             };
             onCLS(send);

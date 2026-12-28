@@ -214,13 +214,23 @@ export function Reports({
           : ""}
       </p>
       <div className="admin-grid">
-        {Object.entries(tiles(current)).filter((_,index)=>tab==="reports"|| (tab==="projects"||tab==="conversions"?index>=6:tab==="overview"?index<6:index<4)).map(([k, v]) => (
-          <article key={k}>
-            <span>{k}</span>
-            <strong>{v ?? "—"}</strong>
-            <small>Previous {before[k as keyof typeof before] ?? "—"}</small>
-          </article>
-        ))}
+        {Object.entries(tiles(current))
+          .filter(
+            (_, index) =>
+              tab === "reports" ||
+              (tab === "projects" || tab === "conversions"
+                ? index >= 6
+                : tab === "overview"
+                  ? index < 6
+                  : index < 4),
+          )
+          .map(([k, v]) => (
+            <article key={k}>
+              <span>{k}</span>
+              <strong>{v ?? "—"}</strong>
+              <small>Previous {before[k as keyof typeof before] ?? "—"}</small>
+            </article>
+          ))}
       </div>
       <p>
         Visitor estimates require returning-visit consent. Returning means

@@ -1,4 +1,4 @@
-import {analytics} from "./analytics.mjs"
+import { analytics } from "./analytics.mjs";
 import { PGlite } from "@electric-sql/pglite";
 import { readFileSync, writeFileSync } from "node:fs";
 import assert from "node:assert/strict";
@@ -113,7 +113,7 @@ for (const table of [
 ]) {
   assert.equal((await rows("select * from " + table)).length, 0);
 }
-await analytics(db,id);
+await analytics(db, id);
 await db.close();
 console.log(
   "Postgres migration, role checks, CRUD, publication, storage visibility, inquiry and rate limit passed",
