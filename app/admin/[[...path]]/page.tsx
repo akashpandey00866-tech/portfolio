@@ -1,3 +1,5 @@
+import {signedIn as localSession} from "@/lib/local-account";
+import {redirect as redirectLocal} from "next/navigation";
 import {
   Overview,
   resources,
@@ -117,6 +119,7 @@ export default async function Dashboard({
   params: Promise<{ path?: string[] }>;
   searchParams: Promise<Query>;
 }) {
+  if (await localSession()) redirectLocal("/admin/local");
   const { db, user } = await admin();
   const { path = [] } = await params;
   const query = await searchParams;

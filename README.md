@@ -8,6 +8,12 @@ Use Node 24 and npm. Run `npm ci`, then `npm run dev -- --port 3300`. For a prod
 
 Without Supabase, six fictional case studies demonstrate the public pages. Set `NEXT_PUBLIC_SAMPLE_MODE=false` for empty states. The login and inquiry endpoints fail closed without configuration. No message is mailed or queued in that state. Once configured, only published database content appears. The original example slugs can be reused in the CMS.
 
+## Local editor without containers
+
+For an existing local account, run `npm run build` after source changes and `npm run local`. Open http://127.0.0.1:3310/admin/login. On a fresh checkout, run `node scripts/local-user.mjs` once first. Use `node scripts/local-user.mjs --reset` to change local credentials. The prompt hides both inputs.
+
+This opt-in process binds to IPv4 loopback. Keep it off public proxies. It stores a salted password hash, one active one-hour session and sample project edits in the ignored .nexora-local directory. Do not publish that directory. The editor changes the title, screenshot, symbol, summary, challenge and outcome of existing examples. Supabase authentication and production content remain separate.
+
 ## Configure a separate local Supabase project
 
 On Windows with a running local Docker-compatible engine, run `npm run setup:local` after `npm ci`. The repository includes the Supabase CLI. The command starts the local stack, applies migrations, creates a missing .env.local without overwriting existing credentials, prompts privately for a password, verifies the account and grants the administrator role. Use a new password. Restart Next.js on port 3300 and open /admin/login. To stop the stack run `npx supabase stop`.

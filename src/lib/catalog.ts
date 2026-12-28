@@ -1,5 +1,6 @@
+import {localProjects} from "./local-projects";
 import { cache } from "react";
-import { projects as examples, type Project } from "@/data/portfolio";
+import { type Project } from "@/data/portfolio";
 import { visitor, configured } from "./supabase/server";
 import type { Tables } from "./supabase/database";
 import { planetSchema, planetFor } from "./planet";
@@ -85,7 +86,7 @@ export const catalog = cache(async () => {
   const sample = !configured && process.env.NEXT_PUBLIC_SAMPLE_MODE !== "false";
   const content: Record<string, Content[]> = {};
   if (!configured)
-    return { sample, content, projects: sample ? examples : ([] as Project[]) };
+    return { sample, content, projects: sample ? await localProjects() : ([] as Project[]) };
   const db = visitor();
   await Promise.all(
     [
