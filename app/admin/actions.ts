@@ -1,0 +1,184 @@
+"use server";
+import { admin, configured, limited, session } from "@/lib/supabase/server";
+import { sections, section } from "@/lib/sections";
+import { siteConfig } from "@/data/portfolio";
+import { link } from "@/lib/validation";
+import { planetSchema } from "@/lib/planet";
+import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
+import { z } from "zod";
+import {prepareUpload} from "@/lib/upload"
+
+export async function login(f: FormData) {
+  const email = z.email().safeParse(f.get("email"));
+  if (!email.success || !configured || !(await limited("login", 12)))
+    redirect("/admin/login?notice=failed");
+  const db = await session();
+  if (f.get("intent") === "recover") {
+    await db.auth.resetPasswordForEmail(email.data, {
+      redirectTo: siteConfig.url + "/admin/recover",
+    });
+    redirect("/admin/login?notice=recovery");
+  }
+  const { error } = await db.auth.signInWithPassword({
+    email: email.data,
+    password: String(f.get("password")),
+  });
+  if (error || (await db.rpc("is_admin")).data !== true) {
+    await db.auth.signOut({ scope: "local" });
+    redirect("/admin/login?notice=failed");
+  }
+  redirect("/admin");
+}
+export async function logout() {
+  const db = await session();
+  await db.auth.signOut({ scope: "local" });
+  redirect("/admin/login");
+}
+export async function password(f: FormData) {
+  const { db } = await admin();
+  const value = z.string().min(12).max(128).parse(f.get("password"));
+  if ((await db.auth.updateUser({ password: value })).error)
+    redirect("/admin/account?notice=failed");
+  await logout();
+}
+const state = z.enum(["draft", "published", "archived"]);
+const title = z.string().trim().min(1).max(150);
+const optionalUrl = z.union([link, z.literal("")]);
+const uuid = z.uuid();
+export async function save(f: FormData) {
+  const { db } = await admin();
+  const area = String(f.get("area"));
+  if (!section(area) || ["account", "activity"].includes(area))
+    throw Error("Unknown resource");
+  const table = sections[area];
+  const back = "/admin/" + area;
+  const id = f.get("id") ? uuid.parse(f.get("id")) : null;
+  const action = f.get("intent");
+  const raw = Object.fromEntries(f);
+  const fields = () => ({
+    title: title.parse(raw.title),
+    state: state.parse(raw.state),
+  });
+  const body = () => z.string().trim().max(8000).parse(raw.body);
+  const lines = (k: string) =>
+    String(f.get(k) || "")
+      .split("\n")
+      .map((x) => x.trim())
+      .filter(Boolean);
+  const store = async (values: Record<string, unknown>) => {
+    const result = id
+      ? await db.from(table).update(values).eq("id", id).select("id").single()
+      : await db.from(table).insert(values).select("id").single();
+    if (result.error) throw Error("Write failed");
+  };
+  let failed = false;
+  try {
+    if (action === "delete" && id && raw.confirm) {
+      if (area === "projects") {
+        const { count, error } = await db
+          .from("project_media")
+          .select("*", { count: "exact", head: true })
+          .eq("project_id", id);
+        if (error || count) throw Error("Remove media first");
+      }
+      const { data, error } = await db
+        .from(table)
+        .delete()
+        .eq("id", id)
+        .select()
+        .single();
+      if (error) throw Error("Delete failed");
+      if ((area === "resume" || area === "media") && data.path) {
+        const result = await db.storage.from("portfolio").remove([data.path]);
+        if (result.error) throw Error("Storage cleanup needed");
+      }
+    } else if (action === "delete") throw Error("Confirmation required");
+    else if (area === "inquiries" && id) {
+      await store({
+        status: z.enum(["new", "active", "closed", "spam"]).parse(raw.status),
+        notes: z.string().max(5000).parse(raw.notes),
+      });
+    } else if (area === "universe") {
+      const settings = planetSchema.parse(JSON.parse(String(raw.settings)));
+      const { error } = await db
+        .from(table)
+        .upsert(
+          { project_id: uuid.parse(raw.project_id), settings },
+          { onConflict: "project_id" },
+        );
+      if (error) throw Error();
+    } else if (area === "projects") {
+      const duplicate = action === "duplicate";
+      const slug = z
+        .string()
+        .max(80)
+        .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/)
+        .parse(raw.slug);
+      const project = {
+        ...fields(),
+        slug: duplicate ? slug + "-" + crypto.randomUUID().slice(0, 8) : slug,
+        body: body(),
+        featured: !!raw.featured,
+        category_id: raw.category_id ? uuid.parse(raw.category_id) : null,
+        demo: optionalUrl.parse(raw.demo),
+        source: optionalUrl.parse(raw.source),
+        ...z
+          .object({
+            seo: z.string().max(300),
+            challenge: z.string().max(4000),
+            outcome: z.string().max(4000),
+          })
+          .parse(raw),
+      };
+      if (duplicate) project.state = "draft";
+      const edges = lines("diagram").map((s) =>
+        z.tuple([title, title]).parse(s.split("->").map((x) => x.trim())),
+      );
+      const { error } = await db.rpc("save_project", {
+        entry: project,
+        existing: duplicate ? null : id,
+        skills: z.array(uuid).parse(f.getAll("skills")),
+        features: z.array(title).parse(lines("features")),
+        edges,
+      });
+      if (error) throw Error();
+    } else if (area === "media" || area === "resume") {
+      if (id) await store(fields());
+      else {
+        const values = fields();
+        const project_id =
+          area === "media" ? uuid.parse(raw.project_id) : undefined;
+        const file = raw.file;
+        if(!(file instanceof File))throw Error()
+        const bytes=await prepareUpload(file,area)
+        const path =
+          crypto.randomUUID() + (area === "media" ? ".webp" : ".pdf");
+        const bucket = db.storage.from("portfolio");
+        if (
+          (
+            await bucket.upload(path, bytes, {
+              contentType: area === "media" ? "image/webp" : "application/pdf",
+            })
+          ).error
+        )
+          throw Error();
+        try {
+          await store({ ...values, path, project_id });
+        } catch {
+          await bucket.remove([path]);
+          throw Error();
+        }
+      }
+    } else {
+      const values = fields();
+      if (area === "seo") values.title = "SEO";
+      if (area === "settings" && values.title === "SEO") throw Error();
+      await store({ ...values, body: body(), url: optionalUrl.parse(raw.url) });
+    }
+  } catch {
+    failed = true;
+  }
+  if (!failed) revalidatePath("/", "layout");
+  redirect(back + "?notice=" + (failed ? "failed" : "saved"));
+}

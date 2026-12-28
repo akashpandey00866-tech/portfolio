@@ -11,8 +11,8 @@ export function SceneEffects() {
   return (
     <EffectComposer multisampling={0} enableNormalPass={false}>
       <Bloom
-        intensity={0.9}
-        luminanceThreshold={0.34}
+        intensity={0.38}
+        luminanceThreshold={0.6}
         luminanceSmoothing={0.3}
         mipmapBlur
         radius={0.72}

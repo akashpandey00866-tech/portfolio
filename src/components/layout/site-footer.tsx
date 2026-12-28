@@ -13,8 +13,7 @@ export function SiteFooter() {
           <div className="max-w-sm">
             <Logo />
             <p className="mt-5 text-sm leading-relaxed text-muted-foreground">
-              {siteConfig.tagline} An independent product engineering practice
-              turning ambitious ideas into fast, accessible, spatial software.
+              {siteConfig.tagline}
             </p>
             <div className="mt-6 flex items-center gap-2.5">
               {siteConfig.socials.map((social) => (
@@ -62,23 +61,20 @@ export function SiteFooter() {
               Have a product to launch, a prototype to rescue or a strange idea
               that needs a home? My inbox is open.
             </p>
-            <a
-              href={`mailto:${siteConfig.email}`}
+            <Link
+              href="/#contact"
               className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-foreground transition-colors outline-none hover:text-primary focus-visible:text-primary"
             >
               <Mail className="size-4 text-primary" aria-hidden="true" />
-              {siteConfig.email}
-            </a>
-            <p className="mt-3 font-mono text-[0.62rem] leading-relaxed tracking-[0.1em] text-muted-foreground/65 uppercase">
-              {siteConfig.location} · {siteConfig.timezone}
-            </p>
+              Contact
+            </Link>
+
           </div>
         </div>
 
         <div className="mt-12 flex flex-col gap-4 border-t border-white/[0.07] pt-6 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-xs leading-relaxed text-muted-foreground/75">
-            © 2026 NEXORA UNIVERSE. Crafted by {siteConfig.name}. No trackers,
-            no cookies — just pixels.
+            © 2026 NEXORA UNIVERSE. Crafted by {siteConfig.name}. <Link href="/privacy">Privacy settings</Link>
           </p>
           <div className="flex shrink-0 items-center gap-5 text-xs">
             <span className="font-mono text-[0.6rem] tracking-[0.14em] text-muted-foreground/55 uppercase">

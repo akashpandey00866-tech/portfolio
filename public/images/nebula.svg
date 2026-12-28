@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="940" viewBox="0 0 1440 940">
+<defs>
+<radialGradient id="a"><stop stop-color="#9fffd8"/><stop offset=".24" stop-color="#29bf8d" stop-opacity=".78"/><stop offset=".55" stop-color="#064e3b" stop-opacity=".58"/><stop offset="1" stop-color="#030507" stop-opacity="0"/></radialGradient>
+<filter id="dust" x="-30%" y="-60%" width="160%" height="220%" color-interpolation-filters="sRGB">
+<feTurbulence type="fractalNoise" seed="34" baseFrequency=".005 .008" numOctaves="5" result="cloud"/>
+<feDisplacementMap in="SourceGraphic" in2="cloud" scale="380" xChannelSelector="R" yChannelSelector="G" result="plume"/>
+<feColorMatrix in="cloud" values="0 1.7 0 0 -.7 0 1.7 0 0 -.7 0 1.7 0 0 -.7 0 0 0 0 1"/>
+<feComposite in2="plume" operator="in"/><feBlend in2="plume" mode="multiply"/>
+</filter></defs>
+<g filter="url(#dust)"><ellipse cx="1010" cy="378" rx="680" ry="145" fill="url(#a)" transform="rotate(-36 1010 378)"/><ellipse cx="1160" cy="405" rx="560" ry="160" fill="url(#a)" transform="rotate(-49 1160 405)"/></g></svg>

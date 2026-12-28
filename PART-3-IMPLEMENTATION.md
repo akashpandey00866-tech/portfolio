@@ -1,0 +1,18 @@
+# Part 3 implementation
+
+Use the local setup in README.md. No hosted resources were provisioned. Tests use synthetic records only. The migration is authoritative over DATABASE-ARCHITECTURE.md.
+
+| Requirement | Status | Implementation and evidence | Remaining verification |
+|---|---|---|---|
+| 5 · PostgreSQL schema, relationships, timestamps, states, indexes, RLS | Implemented and verified | supabase/migrations/202612280001_portfolio.sql executed in tests/db.mjs including auth and storage schema substitutes | Apply to an isolated Supabase instance to exercise its real grants |
+| 5 · Types and local environment | Implemented but unverified | src/lib/supabase/database.ts generated from the migration, supabase/config.toml, .env.example, README.md | No Docker or CLI on this host. Types describe rows, not the full PostgREST API |
+| 6 · SSR, login, recovery, role checks and logout | Partially implemented | proxy.ts, src/lib/supabase/server.ts, app/admin/actions.ts, app/admin/recover/route.ts, app/admin/login/page.tsx. tests/browser.mjs checks anonymous redirects | No confirmed admin session or recovery email tested. See SECURITY-REPORT.md |
+| 7 · Dashboard and route coverage | Implemented but unverified | app/admin/[[...path]]/page.tsx, src/lib/sections.ts, src/components/admin/. Catch-all validates allowed sections and project editor paths. Counts are queries | Only anonymous access tested. No authenticated screenshots |
+| 8 · CRUD, drafts, publication, archive, duplication, features, categories, skills, diagrams and links | Partially implemented | app/admin/actions.ts, SQL save_project, src/lib/catalog.ts, app/(public)/, proxy.ts and app/sitemap.ts. tests/db.mjs verifies visibility and transaction creation | Duplicate copies form data to a new draft, excluding files and planet overrides. Check actual PostgREST embedding and full publication propagation |
+| 9 · Planet editor | Implemented but unverified | src/components/planet-editor.tsx, src/lib/planet.ts, src/components/three/Atlas.tsx. Validated settings, category presets, reset and preview | Test authenticated persistence. Single-planet preview shows surface, while orbit controls affect the galaxy |
+| 10 · Profiles, skills, services, experience, settings, social links and SEO | Partially implemented | Shared title, text, URL and publication form, app/(public)/page.tsx. Profile links support social destinations | Generic record editors, no custom ordering. Settings feed Innovation and homepage description, not every global site token |
+| 10 · Media, screenshots and PDF resumes | Partially implemented | app/admin/actions.ts, app/assets/[path]/route.ts, SQL storage policies. Synthetic storage visibility test | Real upload/delete pending. Only raster images and PDF. No virus scanner. Storage cleanup is separate from the database transaction |
+| 11 · Inbox | Partially implemented | app/inquiry/route.ts, src/components/sections/contact-form.tsx, admin actions, app/admin/export/route.ts. Unit validation, SQL insert, anonymous denial, browser failure state | Successful end-to-end delivery, notes, filters and export need credentials. Queries are bounded by the Supabase response limit, with no pagination |
+| 12 · Event types | Implemented and verified | src/lib/analytics.ts typechecks and discards its argument | No collection, tracking identifiers, reports or Part 4 deployment |
+
+The dashboard exposes overview, projects, new and edit, categories, skills, universe, media, profile, experience, services, inquiries, resume, SEO, settings, account and activity. Login screenshots are in test-output/login.png and test-output/login-mobile.png. No private records are included in evidence.

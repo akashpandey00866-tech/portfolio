@@ -1,38 +1,52 @@
 import { NextResponse, type NextRequest } from "next/server";
-
+import { createServerClient } from "@supabase/ssr";
 import { projects } from "@/data/portfolio";
-
-const projectSlugs = new Set(projects.map((project) => project.slug));
-
-/**
- * With Cache Components, the case-study page streams a prerendered shell before
- * `notFound()` runs for an unknown slug, so the HTTP status stays 200 (Next adds
- * a `noindex` tag). This Proxy checks the slug before rendering and rewrites
- * unknown `/projects/<slug>` URLs to the app's not-found route with a real 404.
- */
-export function proxy(request: NextRequest) {
-  const match = /^\/projects\/([^/]+)\/?$/.exec(request.nextUrl.pathname);
-
-  if (!match) {
-    return NextResponse.next();
+import { configured, visitor } from "@/lib/supabase/server";
+export async function proxy(req: NextRequest) {
+  if (req.nextUrl.pathname.startsWith("/admin")) {
+    let res = NextResponse.next({ request: req });
+    if (configured) {
+      const client = createServerClient(
+        process.env.NEXT_PUBLIC_SUPABASE_URL!,
+        process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+        {
+          cookies: {
+            getAll: () => req.cookies.getAll(),
+            setAll(values) {
+              for (const c of values) req.cookies.set(c.name, c.value);
+              res = NextResponse.next({ request: req });
+              for (const c of values)
+                res.cookies.set(c.name, c.value, c.options);
+            },
+          },
+        },
+      );
+      await client.auth.getUser();
+    }
+    res.headers.set("Cache-Control", "private, no-store");
+    res.headers.set("Referrer-Policy", "no-referrer");
+    return res;
   }
-
-  let slug = match[1];
-  try {
-    slug = decodeURIComponent(slug);
-  } catch {
-    // Malformed escape sequence — leave it as-is so it resolves to the 404.
+  const slug = req.nextUrl.pathname.split("/")[2];
+  if (!slug) return NextResponse.next();
+  let found = false;
+  if (/^[a-z0-9-]{1,100}$/.test(slug)) {
+    if (configured) {
+      const { data, error } = await visitor()
+        .from("projects")
+        .select("id")
+        .eq("slug", slug)
+        .maybeSingle();
+      if (error)
+        return new NextResponse("Catalog unavailable", { status: 503 });
+      found = !!data;
+    } else
+      found =
+        process.env.NEXT_PUBLIC_SAMPLE_MODE !== "false" &&
+        projects.some((p) => p.slug === slug);
   }
-
-  if (projectSlugs.has(slug)) {
-    return NextResponse.next();
-  }
-
-  return NextResponse.rewrite(new URL("/_not-found", request.url), {
-    status: 404,
-  });
+  return found
+    ? NextResponse.next()
+    : NextResponse.rewrite(new URL("/_not-found", req.url), { status: 404 });
 }
-
-export const config = {
-  matcher: "/projects/:path*",
-};
+export const config = { matcher: ["/projects/:path*", "/admin/:path*"] };

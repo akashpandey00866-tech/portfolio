@@ -1,22 +1,10 @@
-import type { MetadataRoute } from "next";
-
-import { projects, siteConfig } from "@/data/portfolio";
-
-export default function sitemap(): MetadataRoute.Sitemap {
-  const lastModified = new Date("2026-12-01T00:00:00.000Z");
-
+import { siteConfig } from "@/data/portfolio";
+import { catalog } from "@/lib/catalog";
+export const dynamic = "force-dynamic";
+export default async function sitemap() {
+  const { projects } = await catalog();
   return [
-    {
-      url: siteConfig.url,
-      lastModified,
-      changeFrequency: "monthly",
-      priority: 1,
-    },
-    ...projects.map((project) => ({
-      url: `${siteConfig.url}/projects/${project.slug}`,
-      lastModified,
-      changeFrequency: "yearly" as const,
-      priority: 0.7,
-    })),
+    { url: siteConfig.url },
+    ...projects.map((p) => ({ url: siteConfig.url + "/projects/" + p.slug })),
   ];
 }

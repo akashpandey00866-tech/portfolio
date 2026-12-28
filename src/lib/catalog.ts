@@ -1,0 +1,100 @@
+import { cache } from "react";
+import { projects as examples, type Project } from "@/data/portfolio";
+import { visitor, configured } from "./supabase/server";
+import type { Tables } from "./supabase/database";
+import { planetSchema, planetFor } from "./planet";
+import { link } from "./validation";
+type Content = Tables["profiles"];
+type Entry = Tables["projects"] & {
+  project_categories: Content | null;
+  project_features: { title: string }[];
+  project_media: { path: string }[];
+  project_technologies: { technologies: Content | null }[];
+  architecture_nodes: { id: string; title: string }[];
+  architecture_connections: { source: string; target: string }[];
+  planet_configurations: { settings: unknown } | null;
+};
+function project(row: Entry): Project {
+  const media = row.project_media.map((m) => "/assets/" + m.path);
+  const title = (id: string) =>
+    row.architecture_nodes.find((n) => n.id === id)?.title || "";
+  const planet =
+    planetSchema.safeParse(row.planet_configurations?.settings).data ??
+    planetFor(row.id);
+  const links: Project["links"] = [];
+  if (row.demo && link.safeParse(row.demo).success)
+    links.push({ label: "Live demo", href: row.demo, kind: "live" });
+  if (row.source && link.safeParse(row.source).success)
+    links.push({ label: "Source code", href: row.source, kind: "code" });
+  return {
+    id: row.id,
+    title: row.title,
+    slug: row.slug,
+    category: row.project_categories?.title || "Other",
+    featured: !!row.featured,
+    summary: row.body,
+    tagline: row.body,
+    overview: [row.body],
+    year: row.created_at.slice(0, 4),
+    role: "—",
+    timeline: "—",
+    team: "—",
+    reflection: row.outcome || "",
+    outcome: row.outcome || "—",
+    challenge: row.challenge || "—",
+    stack: row.project_technologies.flatMap((t) =>
+      t.technologies ? [t.technologies.title] : [],
+    ),
+    approach: row.project_features.map((f) => ({ title: f.title, detail: "" })),
+    highlights: row.project_features.map((f) => f.title),
+    cover: media[0] || "/icon.svg",
+    metrics: [],
+    accent: planet.land,
+    accentSoft: planet.gold,
+    links,
+    planet,
+    media,
+    seo: row.seo || "",
+    diagram: row.architecture_connections.map((c) => [
+      title(c.source),
+      title(c.target),
+    ]),
+  };
+}
+export const catalog = cache(async () => {
+  const sample = !configured && process.env.NEXT_PUBLIC_SAMPLE_MODE !== "false";
+  const content: Record<string, Content[]> = {};
+  if (!configured)
+    return { sample, content, projects: sample ? examples : ([] as Project[]) };
+  const db = visitor();
+  await Promise.all(
+    [
+      "profiles",
+      "experiences",
+      "services",
+      "resumes",
+      "site_settings",
+      "technologies",
+    ].map(async (t) => {
+      const { data, error } = await db
+        .from(t)
+        .select("*")
+        .order("updated_at", { ascending: false });
+      if (error) throw Error("Published content unavailable");
+      content[t] = data;
+    }),
+  );
+  const { data, error } = await db
+    .from("projects")
+    .select(
+      "*,project_categories(*),project_media(path),project_features(title),project_technologies(technologies(title)),architecture_nodes(id,title),architecture_connections(source,target),planet_configurations(settings)",
+    )
+    .order("featured", { ascending: false })
+    .order("title");
+  if (error) throw Error("Project catalog unavailable");
+  return {
+    sample,
+    content,
+    projects: (data as unknown as Entry[]).map(project),
+  };
+});

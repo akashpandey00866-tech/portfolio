@@ -135,12 +135,11 @@ export function SiteHeader() {
           <button
             type="button"
             onClick={openCommandPalette}
-            aria-label="Open command deck"
             title="Open command deck"
             className="hidden h-9 items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3 text-xs text-muted-foreground transition-[color,border-color,background-color] duration-300 outline-none hover:border-primary/35 hover:bg-white/[0.07] hover:text-foreground focus-visible:ring-2 focus-visible:ring-primary/70 md:inline-flex"
           >
             <Search className="size-3.5" aria-hidden="true" />
-            <span className="hidden xl:inline">Quick jump</span>
+            <span className="sr-only xl:not-sr-only">Quick jump</span>
             <kbd className="ml-0.5 inline-flex items-center gap-0.5 rounded-md border border-white/10 bg-black/25 px-1.5 py-0.5 font-mono text-[0.6rem] text-muted-foreground/80">
               <ShortcutHint />
             </kbd>

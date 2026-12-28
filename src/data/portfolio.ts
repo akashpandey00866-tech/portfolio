@@ -41,13 +41,15 @@ export interface ProjectLink {
   kind: "live" | "code";
 }
 
-export type ProjectCategory =
-  | "3D & WebGL"
-  | "Web Apps"
-  | "AI & Tools"
-  | "Open Source";
+export type ProjectCategory = string;
 
 export interface Project {
+  id?: string;
+  featured?: boolean;
+  planet?: import("@/lib/planet").Planet;
+  diagram?: string[][];
+  seo?: string;
+  media?: string[];
   slug: string;
   title: string;
   category: ProjectCategory;
@@ -82,47 +84,35 @@ export interface ExperienceItem {
 }
 
 export const siteConfig = {
-  name: "Aarav Mehta",
-  shortName: "Aarav",
-  initials: "AM",
+  name: "Nexora",
+  shortName: "Nexora",
+  initials: "NX",
   brand: "NEXORA UNIVERSE",
   shortBrand: "NEXORA",
-  role: "Full-stack engineer & creative technologist",
-  tagline: "Explore My Universe of Innovation.",
-  email: "hello@nexora.dev",
-  location: "Bengaluru, India",
-  timezone: "IST · UTC+5:30",
-  availability: "Open for select missions · 2027",
-  responseTime: "Usually replies within 2 working days",
-  url: "https://nexora-universe.vercel.app",
-  description:
-    "NEXORA UNIVERSE is the interactive 3D portfolio of Aarav Mehta — a full-stack engineer and creative technologist turning ambitious ideas into fast, accessible, spatial products.",
-  socials: [
-    { label: "GitHub", href: "https://github.com/aaravmehta", kind: "github" },
-    {
-      label: "LinkedIn",
-      href: "https://www.linkedin.com/in/aaravmehta/",
-      kind: "linkedin",
-    },
-    { label: "X", href: "https://x.com/aaravmehta", kind: "x" },
-  ] satisfies SocialLink[],
-} as const;
-
+  role: "",
+  tagline: "Explore the project archive.",
+  email: "",
+  location: "",
+  timezone: "",
+  availability: "Project archive",
+  responseTime: "",
+  url: process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3300",
+  description: "Interactive project archive and case studies.",
+  socials: [] as SocialLink[],
+};
 export const navItems: NavItem[] = [
-  { label: "Mission log", href: "/#about", id: "about" },
-  { label: "Expertise", href: "/#expertise", id: "expertise" },
-  { label: "Missions", href: "/#missions", id: "missions" },
-  { label: "Flight path", href: "/#journey", id: "journey" },
+  { label: "About", href: "/#about", id: "about" },
+  { label: "Skills", href: "/#expertise", id: "expertise" },
+  { label: "Projects", href: "/#missions", id: "missions" },
+  { label: "Experience", href: "/#journey", id: "journey" },
   { label: "Contact", href: "/#contact", id: "contact" },
 ];
 
 export const heroStats = [
-  { value: "7+", label: "Years shipping for the web" },
-  { value: "24", label: "Products launched" },
-  { value: "6", label: "Open-source tools" },
-  { value: "11", label: "Countries collaborated with" },
+  { value: "08", label: "Destinations" },
+  { value: "02", label: "Viewing modes" },
 ];
-
+// Fictional example content only.
 export const principles = [
   {
     index: "01",
@@ -278,8 +268,7 @@ export const projects: Project[] = [
     title: "Aether Studio",
     category: "3D & WebGL",
     year: "2026",
-    tagline:
-      "A browser-native 3D design canvas for teams that think in space.",
+    tagline: "A browser-native 3D design canvas for teams that think in space.",
     summary:
       "A real-time scene editor that turns rough spatial ideas into shareable, production-ready prototypes — no installs and no GPU workstation required.",
     role: "Product engineer & 3D lead",

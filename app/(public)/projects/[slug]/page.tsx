@@ -19,27 +19,22 @@ import {
 
 import { Reveal } from "@/components/shared/reveal";
 import { Button } from "@/components/ui/button";
-import {
-  getAdjacentProjects,
-  getProjectBySlug,
-  projects,
-  siteConfig,
-} from "@/data/portfolio";
+import { siteConfig } from "@/data/portfolio";
 import { cn } from "@/lib/utils";
 
 interface ProjectPageProps {
   params: Promise<{ slug: string }>;
 }
 
-export function generateStaticParams() {
-  return projects.map((project) => ({ slug: project.slug }));
-}
+import { catalog } from "@/lib/catalog";
+import { Showcase } from "@/components/showcase";
 
 export async function generateMetadata({
   params,
 }: ProjectPageProps): Promise<Metadata> {
   const { slug } = await params;
-  const project = getProjectBySlug(slug);
+  const { projects } = await catalog();
+  const project = projects.find((p) => p.slug === slug);
 
   if (!project) {
     return { title: "Mission not found" };
@@ -49,7 +44,7 @@ export async function generateMetadata({
 
   return {
     title: `${project.title} — ${project.category} Case Study`,
-    description: project.summary,
+    description: project.seo || project.summary,
     alternates: {
       canonical: path,
     },
@@ -57,7 +52,7 @@ export async function generateMetadata({
       type: "article",
       url: path,
       title: `${project.title} · ${siteConfig.brand}`,
-      description: project.summary,
+      description: project.seo || project.summary,
       images: [
         {
           url: "/opengraph-image",
@@ -70,37 +65,35 @@ export async function generateMetadata({
     twitter: {
       card: "summary_large_image",
       title: `${project.title} · ${siteConfig.brand}`,
-      description: project.summary,
+      description: project.seo || project.summary,
       images: ["/opengraph-image"],
     },
   };
 }
 
-/**
- * Every project in `generateStaticParams` is prerendered at build time. Slugs
- * outside that list still resolve on request in Cache Components mode, so the
- * page blocks (opting out of instant-navigation validation, which flags
- * `params` reads outside Suspense) and calls `notFound()`. `proxy.ts` rejects
- * unknown slugs before render so they also get a real HTTP 404 status.
- */
-export const instant = false;
-
 export default async function ProjectPage({ params }: ProjectPageProps) {
   const { slug } = await params;
-  const project = getProjectBySlug(slug);
+  const { projects } = await catalog();
+  const project = projects.find((p) => p.slug === slug);
 
   if (!project) {
     notFound();
   }
 
-  const { previous, next } = getAdjacentProjects(project.slug);
+  const index = projects.indexOf(project),
+    previous = projects[index - 1],
+    next = projects[index + 1];
   const [leadMetric, ...otherMetrics] = project.metrics;
 
   const facts = [
     { icon: UserRound, label: "Role", value: project.role },
     { icon: Clock, label: "Timeline", value: project.timeline },
     { icon: Users, label: "Team", value: project.team },
-    { icon: Layers, label: "Year", value: `${project.year} · ${project.category}` },
+    {
+      icon: Layers,
+      label: "Year",
+      value: `${project.year} · ${project.category}`,
+    },
   ];
 
   const jsonLd = {
@@ -108,9 +101,9 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
     "@type": "CreativeWork",
     name: project.title,
     headline: project.tagline,
-    description: project.summary,
+    description: project.seo || project.summary,
     dateCreated: project.year,
-    creator: { "@type": "Person", name: siteConfig.name },
+    creator: { "@type": "Organization", name: siteConfig.name },
     keywords: project.stack.join(", "),
     url: `${siteConfig.url}/projects/${project.slug}`,
   };
@@ -128,7 +121,9 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
       <script
         type="application/ld+json"
         // Content is static, bundled data — safe to serialise for search engines.
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(jsonLd).replaceAll("<", "\\u003c"),
+        }}
       />
 
       <div className="mx-auto w-full max-w-7xl px-5 sm:px-8">
@@ -267,7 +262,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
             <div className="relative aspect-[16/9] overflow-hidden rounded-[1.35rem] sm:rounded-[1.6rem]">
               <Image
                 src={project.cover}
-                alt={`${project.title} — concept artwork for this case study`}
+                alt={`${project.title} — case study cover`}
                 width={1200}
                 height={800}
                 unoptimized
@@ -285,7 +280,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
                   {project.title} · Case study
                 </span>
                 <span className="rounded-full border border-white/10 bg-[#050812]/60 px-3 py-1.5 font-mono text-[0.58rem] tracking-[0.14em] text-foreground/60 uppercase backdrop-blur-md">
-                  Concept artwork
+                  Project artwork
                 </span>
               </figcaption>
             </div>
@@ -321,6 +316,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
 
         <div className="mt-16 grid gap-10 lg:mt-20 lg:grid-cols-12 lg:gap-14">
           <div className="lg:col-span-7 xl:col-span-8">
+            <Showcase project={project} />
             <section aria-labelledby="overview-heading">
               <Reveal>
                 <p className="eyebrow">
@@ -563,20 +559,23 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
                         {project.links.map((link) => (
                           <a
                             key={link.href}
-                            href={link.href}
+                            data-measure={link.kind==="live"?"demo":"source"} href={link.href}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/[0.07] px-3 py-1.5 text-xs font-semibold text-primary transition-colors outline-none hover:bg-primary/[0.14] focus-visible:ring-2 focus-visible:ring-primary/70"
                           >
                             {link.label}
-                            <ArrowUpRight className="size-3" aria-hidden="true" />
+                            <ArrowUpRight
+                              className="size-3"
+                              aria-hidden="true"
+                            />
                           </a>
                         ))}
                       </div>
                     ) : (
                       <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-                        This is a sample case study — no public demo or
-                        repository is linked for this concept project.
+                        No public demo or
+                        repository is linked for this project.
                       </p>
                     )}
                   </div>

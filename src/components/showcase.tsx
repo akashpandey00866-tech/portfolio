@@ -1,0 +1,131 @@
+"use client";
+import {track} from "@/lib/analytics"
+import { useState, useRef, useEffect } from "react";
+import Image from "next/image";
+import type { Project } from "@/data/portfolio";
+import { UniverseCanvas } from "./three/UniverseCanvas";
+import { useProfessional } from "./mode";
+export function Showcase({ project: p }: { project: Project }) {
+  const demo = p.links.find((l) => l.kind === "live")?.href;
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [width, size] = useState(1366),
+    [preview, open] = useState(false),
+    [loading, wait] = useState(true),
+    [device, toggle] = useState(false);
+  const professional = useProfessional();
+  const box = useRef<HTMLDivElement>(null);
+  const [expired, timeout] = useState(false);
+  useEffect(() => {
+    if (!preview || !loading) return;
+    const timer = setTimeout(() => timeout(true), 9000);
+    return () => clearTimeout(timer);
+  }, [preview, loading]);
+  const [available, set] = useState(320);
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => set(el.clientWidth));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  const scale = Math.min(1, available / width);
+  return (
+    <div className="showcase mb-12" ref={box}>
+      <div className="controls">
+        <button onClick={() => dialog.current?.showModal()}>
+          Client presentation
+        </button>
+        {!professional && (
+          <button onClick={() => toggle(!device)}>3D device</button>
+        )}
+        {demo ? (
+          <button onClick={() => {if(!preview)track("demo","Opened");open(!preview)}}>Live preview</button>
+        ) : (
+          <span>No authorized live preview</span>
+        )}
+      </div>
+      {device && !professional && (
+        <div className="space">
+          <UniverseCanvas
+            device={p.cover}
+            bodies={[]}
+            focus={-1}
+            select={() => {}}
+          />
+        </div>
+      )}
+      {demo && preview && (
+        <>
+          <div className="controls">
+            {[1366, 768, 390].map((w, i) => (
+              <button
+                key={w}
+                aria-pressed={w === width}
+                onClick={() => {track("preview",i===0?"Desktop":i===1?"Tablet":"Mobile");size(w)}}
+              >
+                {["Desktop", "Tablet", "Mobile"][i]}
+              </button>
+            ))}
+          </div>
+          <p>
+            {loading
+              ? expired
+                ? "Preview unavailable. "
+                : "Loading preview… "
+              : ""}
+            If embedding is blocked,{" "}
+            <a data-measure="demo" href={demo} target="_blank" rel="noreferrer">
+              open the authorized site
+            </a>
+            .
+          </p>
+          <div style={{ height: 800 * scale, overflow: "hidden" }}>
+            <iframe
+              title={p.title + " live preview"}
+              src={demo}
+              sandbox="allow-scripts allow-forms"
+              referrerPolicy="no-referrer"
+              onLoad={() => wait(false)}
+              style={{
+                width,
+                height: 800,
+                transform: "scale(" + scale + ")",
+                transformOrigin: "top left",
+              }}
+            />
+          </div>
+        </>
+      )}
+      {p.diagram?.map(([a, b], i) => (
+        <details key={i}>
+          <summary className="edge">
+            <span>{a}</span>
+            <span aria-label="connects to">⟶</span>
+            <span>{b}</span>
+          </summary>
+          {a} connects to {b}.
+        </details>
+      ))}
+      {p.media?.slice(1).map((src) => (
+        <a data-measure="screenshot" key={src} href={src} target="_blank" rel="noreferrer"><Image
+          src={src}
+          unoptimized
+          width={900}
+          height={600}
+          alt={p.title + " screenshot"}
+        /></a>
+      ))}
+      <dialog
+        ref={dialog}
+        className="m-auto max-h-[90vh] w-[92vw] max-w-5xl overflow-auto rounded-xl bg-card p-8 text-foreground"
+      >
+        <button onClick={() => dialog.current?.close()}>Close</button>
+        <h2>{p.title}</h2>
+        <p>{p.summary}</p>
+        <Image src={p.cover} alt="" width={960} height={540} unoptimized />
+        <p>{p.challenge}</p>
+        <p>{p.outcome}</p>
+      </dialog>
+    </div>
+  );
+}

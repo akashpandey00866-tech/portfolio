@@ -21,14 +21,14 @@ export function BrandMark({ className }: { className?: string }) {
       />
       <path
         d="M15.5 33V15l17 18V15"
-        stroke="#63e6ff"
+        stroke="#00D9A3"
         strokeWidth="3.2"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
       <path
         d="M38.6 11.6c4.4 6.3 5.3 12.4 3.8 17.9"
-        stroke="#b4a2ff"
+        stroke="#D4AF37"
         strokeWidth="1.6"
         strokeLinecap="round"
         opacity="0.85"
@@ -48,7 +48,7 @@ export function Logo({ className, onClick }: LogoProps) {
     <Link
       href="/"
       onClick={onClick}
-      aria-label="NEXORA UNIVERSE — home"
+      title="Home"
       className={cn(
         "group inline-flex shrink-0 items-center gap-3 rounded-xl outline-none",
         className,

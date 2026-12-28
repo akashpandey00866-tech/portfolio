@@ -1,90 +1,87 @@
 "use client";
-
 import {
   Component,
+  useState,
+  useRef,
+  useEffect,
   useSyncExternalStore,
   type ReactNode,
 } from "react";
 import dynamic from "next/dynamic";
-import { usePathname } from "next/navigation";
-
 import { useExperience } from "@/components/providers/experience-provider";
-
-const UniverseScene = dynamic(
-  () =>
-    import("@/components/three/UniverseScene").then(
-      (module) => module.UniverseScene,
-    ),
-  { ssr: false },
-);
-
-const subscribeNoop = () => () => {};
-const getServerWebGL = () => false;
-
-let cachedWebGL: boolean | null = null;
-
-function getClientWebGL() {
-  if (cachedWebGL !== null) return cachedWebGL;
-
+import { useProfessional } from "@/components/mode";
+import type { Planet } from "@/lib/planet";
+export type Body = { title: string; id: string; settings: Planet };
+export type SceneProps = {
+  bodies: Body[];
+  focus: number;
+  select: (index: number) => void;
+  hero?: boolean;
+  intro?: boolean;
+  device?: string;
+};
+const Scene = dynamic(() => import("./Atlas"), { ssr: false });
+let support: boolean | undefined;
+function supported() {
+  if (support !== undefined) return support;
   try {
-    const canvas = document.createElement("canvas");
-    cachedWebGL = Boolean(
-      window.WebGLRenderingContext &&
-        (canvas.getContext("webgl2") || canvas.getContext("webgl")),
-    );
+    const gl = document.createElement("canvas").getContext("webgl2");
+    support = !!gl;
+    gl?.getExtension("WEBGL_lose_context")?.loseContext();
   } catch {
-    cachedWebGL = false;
+    support = false;
   }
-
-  return cachedWebGL;
+  return support;
 }
-
-interface BoundaryProps {
-  children: ReactNode;
-  fallback?: ReactNode;
-}
-
-class SceneErrorBoundary extends Component<BoundaryProps, { failed: boolean }> {
+const subscribe = () => () => {};
+class Boundary extends Component<{ children: ReactNode }, { failed: boolean }> {
   state = { failed: false };
-
   static getDerivedStateFromError() {
     return { failed: true };
   }
-
-  componentDidCatch(error: unknown) {
-    // The CSS cosmic backdrop stays visible underneath, so a WebGL failure
-    // degrades cleanly instead of breaking the page.
-    console.warn("NEXORA: 3D universe disabled after a WebGL error.", error);
-  }
-
   render() {
-    if (this.state.failed) return this.props.fallback ?? null;
-    return this.props.children;
+    return this.state.failed ? (
+      <p role="status">3D unavailable. Use the links below.</p>
+    ) : (
+      this.props.children
+    );
   }
 }
-
-/**
- * Mounts the WebGL universe only on the home page, once the visitor's motion
- * preference is known, and only when WebGL is actually available.
- */
-export function UniverseCanvas() {
-  const pathname = usePathname();
+export function UniverseCanvas(props: SceneProps) {
   const { motionEnabled, ready } = useExperience();
-  const webglSupported = useSyncExternalStore(
-    subscribeNoop,
-    getClientWebGL,
-    getServerWebGL,
+  const professional = useProfessional();
+  const ok = useSyncExternalStore(
+    subscribe,
+    professional ? () => false : supported,
+    () => false,
   );
-
-  const active = pathname === "/" && ready && motionEnabled && webglSupported;
-
-  if (!active) return null;
-
+  const [lost, setLost] = useState(false);
+  const host = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(true);
+  useEffect(() => {
+    if (!ready || !ok || professional || !host.current) return;
+    const observer = new IntersectionObserver(([entry]) =>
+      setVisible(entry.isIntersecting),
+    );
+    observer.observe(host.current);
+    return () => observer.disconnect();
+  }, [ready, ok, professional]);
+  if (!ready || professional) return null;
+  if (!ok || lost)
+    return (
+      <p role="status" className="p-6 text-center">
+        3D unavailable · Use the project index
+      </p>
+    );
   return (
-    <div className="universe-layer" aria-hidden="true">
-      <SceneErrorBoundary>
-        <UniverseScene />
-      </SceneErrorBoundary>
+    <div ref={host} className="size-full">
+      <Boundary>
+        <Scene
+          {...props}
+          motion={motionEnabled && visible}
+          onLoss={() => setLost(true)}
+        />
+      </Boundary>
     </div>
   );
 }

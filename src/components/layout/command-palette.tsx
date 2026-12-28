@@ -28,7 +28,7 @@ import {
   DialogDescription,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { navItems, projects, siteConfig } from "@/data/portfolio";
+import { navItems, type Project, siteConfig } from "@/data/portfolio";
 import { copyText } from "@/lib/clipboard";
 import { OPEN_COMMAND_EVENT } from "@/lib/command";
 import { cn } from "@/lib/utils";
@@ -47,7 +47,7 @@ function prefersReducedMotion() {
   return document.documentElement.classList.contains("motion-off");
 }
 
-export function CommandPalette() {
+export function CommandPalette({projects}:{projects:Project[]}) {
   const router = useRouter();
   const pathname = usePathname();
   const { motionEnabled, toggleMotion } = useExperience();
@@ -222,8 +222,8 @@ export function CommandPalette() {
       })),
     ];
 
-    return [...navigation, ...missions, ...actions];
-  }, [copied, goTo, handleCopyEmail, motionEnabled, toggleMotion]);
+    return [...navigation,...missions,...actions.filter(a=>siteConfig.email || a.id==="action-motion")];
+  }, [projects,copied, goTo, handleCopyEmail, motionEnabled, toggleMotion]);
 
   const filteredItems = useMemo(() => {
     const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
