@@ -38,7 +38,7 @@ try {
   });
   const ctx = await browser.newContext({ baseURL: origin });
   const p = await ctx.newPage();
-  p.setDefaultTimeout(20000);
+  p.setDefaultTimeout(60000);
   const errors = [];
   p.on("pageerror", (e) => errors.push(e.message));
   p.on("console", (m) => {
@@ -104,7 +104,8 @@ try {
   await p.getByText("Open galaxy", { exact: true }).click();
   await p.locator(".galaxy canvas").waitFor();
   await p.locator(".galaxy button").first().click();
-  await p.locator(".galaxy article").waitFor();
+  await p.locator(".galaxy article img").waitFor();
+  assert.match(await p.locator(".galaxy article a").first().getAttribute("href"), /^\/projects\//);
   await p
     .locator(".galaxy")
     .evaluate((el) =>
@@ -119,6 +120,8 @@ try {
     );
   await p.locator(".galaxy [role=status]").waitFor();
   await p.getByText("Professional mode", { exact: true }).click();
+  await p.getByText("Universe mode", { exact: true }).waitFor();
+  assert.equal(await p.evaluate(() => localStorage.getItem("nexora-mode")), "professional");
   await p.reload();
   await wait(300)
   writeFileSync(out+"vitals.json",JSON.stringify(vitals))

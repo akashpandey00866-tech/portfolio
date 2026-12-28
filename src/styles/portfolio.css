@@ -404,3 +404,45 @@ body {
     letter-spacing: 0.1em;
   }
 }
+
+@media (max-width:850px) {
+  .universe:has(.stage) > .mode {
+    position:absolute;
+    top:6.6rem;
+    bottom:auto;
+    right:1rem;
+    z-index:20;
+  }
+  .stage .controls, .stage .destinations {
+    justify-content:center;
+    padding-inline: .75rem;
+  }
+  .stage .controls button { font-size: .76rem; padding: .65rem .85rem; }
+}
+
+.universe .star-chart {
+  background: linear-gradient(#03070c40,#03070c66), url("/images/golden-orbit.jpg") center/cover;
+  border-radius: 1.5rem;
+  border: 1px solid #ddb65e45;
+  height: clamp(26rem, 48vw, 32rem);
+}
+.star-chart button strong {
+  display:block; font-size: .83rem; color: #ffe2a0;
+}
+.star-chart button strong::before {
+  content: "✦ "; color:#ffd18e; text-shadow:0 0 9px #ffb345;
+}
+.universe .star-chart button {background:#041414f2; line-height:1.4}
+.universe .star-chart button[aria-pressed=true] { background:#124538; box-shadow:0 0 23px #ffbb4766}
+@media(max-width:560px){
+  .universe .star-chart {height:30rem}
+  .universe .star-chart button {padding:.4rem .22rem; width:26%; font-size:.7rem}
+  .star-chart button strong {font-size:.7rem}
+  .universe .star-chart span {padding:.4rem}
+}
+.signin-sky {
+  position:fixed; inset:0; pointer-events:none;
+  background: linear-gradient(90deg,#020608dc 0%, #0206089c 36%, #02060812 78%), url('/images/solar-system.jpg') 68% center/cover;
+}
+@media(min-width:900px){main.console.signin-panel {margin-inline: 9vw auto; padding:2.3rem}}
+.signin-panel h1 {font-size:clamp(1.6rem,3vw,2.1rem)}

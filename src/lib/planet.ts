@@ -57,7 +57,7 @@ export function planetFor(id: string, category?: string) {
 }
 
 // Deterministic non-overlapping orbital slot placement for up to 8 planets per cluster.
-export function orbitalSlots<T extends { settings: Pick<Planet, "radius" | "distance"> }>(
+export function orbitalSlots<T extends { settings: Pick<Planet, "radius" | "distance" | "speed"> }>(
   bodies: T[],
   time: number,
   spreadX = 2.45,
@@ -67,7 +67,7 @@ export function orbitalSlots<T extends { settings: Pick<Planet, "radius" | "dist
   if (!count) return [];
   if (count === 1) return [[0, 0, 0]];
   const positions: [number, number, number][] = bodies.map((b, i) => {
-    const angle = (i * 2 * Math.PI) / count + time * 0.038 + Math.sin(time * 0.14 + i) * 0.08;
+    const angle = (i * 2 * Math.PI) / count + time * 0.038 + Math.sin(time * b.settings.speed * 0.4 + i) * 0.08;
     const dist = Math.max(0.88, Math.min(1.18, b.settings.distance));
     return [
       spreadX * Math.cos(angle) * dist,

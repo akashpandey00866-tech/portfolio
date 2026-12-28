@@ -8,6 +8,7 @@ import {
   DataTexture,
   DoubleSide,
   LinearFilter,
+  IcosahedronGeometry,
   MathUtils,
   SRGBColorSpace,
   Vector3,
@@ -199,6 +200,41 @@ function World({ body, big = false }: { body: Body; big?: boolean }) {
     </group>
   );
 }
+function Asteroid({ body, motion }: { body: Body; motion: boolean }) {
+  const rock = useRef<Mesh>(null);
+  const geometry = useMemo(() => {
+    const shape = new IcosahedronGeometry(1, 3);
+    const vertices = shape.getAttribute("position");
+    for (let i = 0; i < vertices.count; i++) {
+      const x = vertices.getX(i), y = vertices.getY(i), z = vertices.getZ(i);
+      const r = 1 + 0.14 * Math.sin(7*x + 4*z) * Math.cos(9*y - z) + 0.06 * Math.sin(17*z + y);
+      vertices.setXYZ(i, x*r*1.12, y*r*0.82, z*r);
+    }
+    shape.computeVertexNormals();
+    return shape;
+  }, []);
+  useEffect(() => () => geometry.dispose(), [geometry]);
+  useFrame((_,dt) => {
+    if (rock.current && motion) rock.current.rotation.y += Math.min(dt, 0.05) * body.settings.rotation;
+  });
+  return <mesh ref={rock} geometry={geometry} rotation-z={0.4}>
+    <meshStandardMaterial color={body.settings.base} emissive="#231b15" roughness={0.95} flatShading />
+  </mesh>;
+}
+
+// Slow renderers keep the lightweight animated sky and render the 3D scene on interaction.
+function AdaptiveRendering({ moving }: { moving: boolean }) {
+  const {setDpr, setFrameloop, gl} = useThree();
+  useEffect(() => {
+    const context = gl.getContext();
+    const info = context.getExtension("WEBGL_debug_renderer_info");
+    const software = info && /swiftshader|llvmpipe|software/i.test(context.getParameter(info.UNMASKED_RENDERER_WEBGL));
+    if (software) setDpr(0.6);
+    setFrameloop(moving && !software ? "always" : "demand");
+  }, [moving, gl, setDpr, setFrameloop]);
+  return null;
+}
+
 function System({
   bodies,
   focus,
@@ -252,10 +288,10 @@ function System({
         selected.position.y,
         selected.position.z + 2.9,
       );
-      camera.position.lerp(target, motion ? 1 - Math.exp(-dt * 5) : 1);
+      camera.position.lerp(target, motion && gl.getPixelRatio() > 0.6 ? 1 - Math.exp(-dt * 5) : 1);
       controlsRef.current?.target.lerp(
         selected.position,
-        motion ? 1 - Math.exp(-dt * 5) : 1,
+        motion && gl.getPixelRatio() > 0.6 ? 1 - Math.exp(-dt * 5) : 1,
       );
       controlsRef.current?.update();
     } else if (intro && motion) {
@@ -265,6 +301,7 @@ function System({
   });
   return (
     <>
+      <AdaptiveRendering moving={!!motion} />
       <OrbitControls
         ref={controlsRef}
         makeDefault
@@ -322,7 +359,11 @@ function System({
               select(i);
             }}
           >
-            <World body={b} big={bodies.length === 1} />
+            {b.settings.symbol === "black-hole" ? (
+              <BlackHole motion={motion} scale={0.51} />
+            ) : b.settings.symbol === "asteroid" ? (
+              <Asteroid body={b} motion={motion} />
+            ) : <World body={b} big={bodies.length === 1} />}
           </group>
         ))
       )}

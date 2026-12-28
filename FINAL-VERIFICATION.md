@@ -9,14 +9,23 @@
 | Particle-convergence birth intro & brand reveal | **Implemented & visually verified** | `BirthBurst` + `NEXORA` reveal + `Skip intro` / `Play intro` replay + persisted `nexora-intro-seen`. Verified in `test-output/intro.png`. |
 | Movable 3D OrbitControls | **Implemented & verified** | Bounded `OrbitControls` in `src/components/three/Atlas.tsx` (mouse/touch drag, damping, polar/distance clamps, `enableZoom={!hero}` so hero scrolling is never hijacked, smooth focus that yields during drag, `Reset camera`). |
 | Category-based planet presets & overlap prevention | **Implemented & verified** | 15 deterministic category presets (`AI`, `SaaS`, `E-commerce`, `Frontend`, `Backend`, `Full-stack`, `Dashboard`, `Mobile`, `Database`, `Cloud`, etc.) + `orbitalSlots()` separation pass in `src/lib/planet.ts`. Verified by `tests/unit.mjs` and `test-output/galaxy.png`. |
-| 4-device 3D showcase (desktop, laptop, tablet, phone) | **Implemented & compiled** | Reusable procedural models in `src/components/three/DeviceModels.tsx` with selector + `Reset view` in `src/components/showcase.tsx`. Separate from live sandboxed iframe previews. *(Note: automated screenshot capture for `Desktop`/`Tablet`/`Phone` timed out under SwiftShader WebGL teardown — see Test Results.)* |
+| 4-device 3D showcase (desktop, laptop, tablet, phone) | **Implemented & compiled** | Reusable procedural models in `src/components/three/DeviceModels.tsx` with selector + `Reset view` in `src/components/showcase.tsx`. Separate from live sandboxed iframe previews.  |
 | Optional procedural Web Audio | **Implemented & verified** | Zero-asset Web Audio cues in `src/lib/sound.ts`, muted by default, persistent `nexora-audio` preference, accessible toggle (`Sound off` / `Sound on`) in `src/components/map.tsx`. |
 | CMS-to-case-study parity | **Implemented & verified** | Forward-compatible migration `supabase/migrations/202612280004_case_study_parity.sql` adding `role`, `timeline`, `team`, `problem`, `solution`, `approach_summary`, `process`, `challenge_solution`, `db_architecture`, `future_improvements`, `video_url`, `metrics`, `related_slugs` + updated `save_project()` RPC, auto-generated `src/lib/supabase/database.ts`, `src/lib/catalog.ts`, `app/admin/actions.ts`, project editor form (`app/admin/[[...path]]/page.tsx`), and conditional public rendering (`app/(public)/projects/[slug]/page.tsx`). Empty optional sections are hidden. |
 | Visual references | **Accessible** | Opened the [shared preview](https://chatgpt.com/s/i_6b32aa7678208191a6bde228d4da9610) at 800 × 448. It matches attached reference 18. Local copy in `test-output/shared-preview.png`. |
 
 Consent-based analytics includes 12 protected report views, date filters, search, pagination, CSV export, printing and retention controls.
 
+## Project galaxy and profile
+
+- Fixed star layers and orbiting moons sit behind public content and sign-in. Professional mode hides the background. Software WebGL switches to on-demand 3D rendering.
+- Planet, asteroid and black hole choices use existing JSON settings. Selecting a project reveals the first published screenshot by numbered title, a case study summary and the full page link. Device previews include a grouped view.
+- Akash Pandey’s profile uses supplied academic details and links. The public schoolportal README confirms the technology stack. LinkedIn content was unavailable.
+- All six additional shared previews opened in `test-output/ref-1.jpg` through `ref-6.jpg`. They informed the design. No exact match was tested.
+
 ## Modified files
+
+- Galaxy and profile changes include `src/components/{map,planet-editor,showcase}.tsx`, `src/components/layout/{cosmic-backdrop.tsx,orbits.module.css}`, `src/components/sections/hero.tsx`, `src/styles/portfolio.css`, `app/admin/login/page.tsx`, `app/(public)/page.tsx`, `scripts/local-admin.ps1`, `supabase/config.toml` and npm manifests.
 
 - Analytics and setup changes include `app/api/events/route.ts`, `src/components/analytics.tsx`, `src/components/admin/reports.tsx`, `src/lib/analytics.ts`, `supabase/migrations/202612280002_analytics.sql`, `.env.example`, `README.md` and `tests/{analytics,privacy,studio,browser}.mjs`.
 
@@ -33,10 +42,10 @@ Consent-based analytics includes 12 protected report views, date filters, search
 | `npm run lint` | **Pass** | `eslint` exited 0 |
 | `npm test` | **Pass** | Zero warnings; unit tests (incl. category presets & 8-planet overlap separation) + PGlite SQL/RLS/analytics/orphan tests passed |
 | `npm run build` | **Pass** | Next.js 16.5.3 Turbopack compiled cleanly, 10/10 static pages + all dynamic routes (ran outside sandbox due to Windows NTFS junction restriction) |
-| `npm audit` | **Pass** | `0` vulnerabilities (no dependency changes) |
+| `npm audit` | **Pass** | `0` vulnerabilities after installing the local Supabase CLI |
 | `npm run test:studio` | **Pass** | Isolated admin overview & analytics reports passed 1440px & 390px overflow checks |
-| `npm run test:browser` | **Partial (timeout after homepage)** | Passed all 7 viewports (`0 px` overflow), `axe []` (0 violations); timed out clicking `Client presentation` on `/projects/aether-studio` under SwiftShader software WebGL (`LCP: 32140ms`, `CLS: 0.343`, `INP: 8064ms`) |
-| Standalone vision captures | **Partial** | `test-output/black-hole.png` and `test-output/intro.png` captured and visually inspected; `orbit-feathered.png` and `Desktop`/`Tablet`/`Phone` captures timed out waiting for WebGL canvas under SwiftShader |
+| `npm run test:browser` | **Pass** | Chrome software WebGL, 7 widths with zero horizontal overflow, motion toggle, galaxy preview and case-study link, mode persistence, 4 device selectors, auth redirects, HTTP 404, fallback and intercepted analytics. No axe violations on the filtered professional view. Timeout allowance raised to 60 seconds. |
+| Device capture | **Pass** | Inspected `test-output/device.png` with all four devices. Individual selector tests checked state and canvas presence. |
 
 ## Screenshot paths (visually inspected)
 
@@ -49,20 +58,20 @@ Consent-based analytics includes 12 protected report views, date filters, search
 
 ## Performance findings
 
-- Earlier production browser run passed consent and withdrawal with intercepted requests, admin redirects and HTTP 404 checks. PGlite verified disabled collection, deduplication, role restrictions and cleanup. The newer browser run above is partial.
+- Earlier production browser run passed consent and withdrawal with intercepted requests, admin redirects and HTTP 404 checks. PGlite verified disabled collection, deduplication, role restrictions and cleanup. The latest browser run passed.
 - Progressive terrain generation (`72 → 192` hero, `56 → 64` galaxy) and bounded CPU pixel cache remain active.
-- Under headless **software** WebGL (SwiftShader), adding `OrbitControls`, `NebulaLayer`, and `CosmicDust` increased CPU rasterization cost (`domContentLoadedEventEnd: 621ms`, `LCP: 32140ms`, `INP: 8064ms`, `CLS: 0.343`). Real-device hardware GPU benchmarking is required to confirm actual user-facing LCP/INP/CLS targets.
+- Chrome SwiftShader mixed-viewport run measured LCP 70,852 ms, INP 9,992 ms and CLS 0.515. Performance goals missed. The test resizes the live page repeatedly and does not establish real-device performance.
 
 ## Remaining external blockers
 
-- No live Supabase instance, confirmed administrator account, Docker runtime, or authorized live demo URLs are provisioned in this workspace.
+- No live Supabase instance, confirmed administrator account, Docker or Podman runtime, or authorized live demo URLs are provisioned in this workspace.
 - Apply `202612280001_portfolio.sql`, `202612280002_analytics.sql`, `202612280003_hardening.sql`, and `202612280004_case_study_parity.sql` in order on an isolated Supabase project to test real Auth, Storage HTTP API, password recovery, CMS case-study CRUD, and live analytics ingestion.
 - The shared image is a preview. Exact visual parity with the original is unverified.
 
 ## Required configuration
 
-Follow `README.md` for the site URL, Supabase keys, administrator and private storage. Keep the service key server-only, disable sample mode for production and schedule daily retention cleanup. Confirm hosting eligibility and quotas before launch.
+Windows setup script parsed successfully. The CLI accepted the project configuration and stopped at the missing container runtime. No account or password was created. With a local engine running, use `npm run setup:local` and enter a fresh password. Follow `README.md` for the site URL, Supabase keys, administrator and private storage. Keep the service key server-only, disable sample mode for production and schedule daily retention cleanup. Confirm hosting eligibility and quotas before launch.
 
 ## Release verdict
 
-**Staging-ready for live Supabase integration and real-device GPU/Web Vitals testing.** No public deployment performed.
+**Pending local integration and device performance checks.** No public deployment performed.

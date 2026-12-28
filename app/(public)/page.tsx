@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { siteConfig } from "@/data/portfolio";
 import { Hero } from "@/components/sections/hero";
 import { Projects } from "@/components/sections/projects";
@@ -22,7 +23,8 @@ export default async function HomePage({
   function chapter(id: string, title: string, key: string) {
     const items = content[key]?.filter((x) => x.title !== "SEO");
     return (
-      <section className="chapter" id={id}>
+      <section className="chapter flow-root" id={id}>
+        {key === "profiles" && <Image src="/images/emerald-planet.jpg" alt="Emerald planet with golden rings" width={857} height={1200} className="mb-5 aspect-[5/3] w-full rounded-2xl object-cover sm:float-right sm:ml-8 sm:w-2/5" />}
         <h2>{title}</h2>
         {items?.length ? (
           items.map((x) => (

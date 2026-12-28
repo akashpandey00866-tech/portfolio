@@ -4,6 +4,14 @@ import Link from "next/link";
 import { useState } from "react";
 import type { Project } from "@/data/portfolio";
 import { useProfessional } from "./mode";
+const stars = [
+  "Sirius", "Vega", "Polaris", "Rigel", "Altair", "Deneb", "Antares", "Capella",
+  "Arcturus", "Procyon", "Spica", "Aldebaran", "Betelgeuse", "Castor", "Pollux", "Regulus",
+  "Canopus", "Bellatrix", "Mira", "Alnitak", "Alnilam", "Mintaka", "Achernar", "Alcor",
+  "Mizar", "Dubhe", "Merak", "Algol", "Fomalhaut", "Hadar", "Acrux", "Alkaid",
+  "Hamal", "Diphda", "Shaula", "Nunki", "Atria", "Adhara", "Mirach", "Sadr",
+];
+const star = (i: number) => stars[i % stars.length];
 export function Constellation({
   tools,
   projects,
@@ -26,6 +34,7 @@ export function Constellation({
   return (
     <section id="expertise" className="chapter">
       <h2>Technology constellation</h2>
+      {!!tools.length && <p className="mb-5">Choose a star to see projects built with its technology.</p>}
       {!tools.length && <p>No published technologies yet.</p>}
       {!professional && !!visible.length && (
         <div className="star-chart">
@@ -54,7 +63,7 @@ export function Constellation({
               onClick={()=>{track("technology","Selected");choose(tech === tool ? "" : tool)}}
               style={{ left: coords(i).x + "%", top: coords(i).y + "%" }}
             >
-              {tool}
+              <strong>{star(page * 8 + i)}</strong>{tool}
             </button>
           ))}
         </div>
@@ -67,18 +76,20 @@ export function Constellation({
         </button>
       )}
       <div className="controls">
-        {tools.map((t) => (
+        {tools.map((t, i) => (
           <button
             key={t}
             aria-pressed={t === tech}
             onClick={()=>{track("technology","Selected");choose(tech === t ? "" : t)}}
           >
-            {t} · {projects.filter((p) => p.stack.includes(t)).length}
+            {star(i)} · {t} · {projects.filter((p) => p.stack.includes(t)).length}
           </button>
         ))}
       </div>
       {tech && (
         <div className="controls">
+          <strong>{star(tools.indexOf(tech))} · {tech}</strong>
+          {!matches.length && <p>No published projects yet.</p>}
           {matches.map((p) => (
             <Link key={p.slug} href={"/projects/" + p.slug}>
               {tech} → {p.title}

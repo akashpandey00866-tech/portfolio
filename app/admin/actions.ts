@@ -1,4 +1,5 @@
 "use server";
+import {localEnabled, signInLocal} from "@/lib/local-account";
 import { admin, configured, limited, session } from "@/lib/supabase/server";
 import { sections, section } from "@/lib/sections";
 import { siteConfig } from "@/data/portfolio";
@@ -10,6 +11,7 @@ import { z } from "zod";
 import { prepareUpload } from "@/lib/upload";
 
 export async function login(f: FormData) {
+  if(await localEnabled()) redirect(await signInLocal(f) ? "/admin/local" : "/admin/login?notice=failed");
   const email = z.email().safeParse(f.get("email"));
   if (!email.success || !configured || !(await limited("login", 12)))
     redirect("/admin/login?notice=failed");

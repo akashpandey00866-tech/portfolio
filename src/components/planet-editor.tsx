@@ -59,7 +59,7 @@ function Editor({ id, initial }: { id: string; initial: Planet }) {
             <option value="black-hole">Black hole</option>
           </select>
         </label>
-        <p>Publish a project screenshot in Media to show it in the galaxy and case study.</p>
+        <p>Publish screenshots in Media. Number titles starting with 01 to choose the galaxy and case study cover.</p>
         <div className="controls">
           {["Cloud", "Frontend", "Database"].map((x) => (
             <button key={x} type="button" onClick={() => set({...planetFor(x),symbol:p.symbol})}>

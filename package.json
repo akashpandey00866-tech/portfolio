@@ -4,6 +4,7 @@
   "type": "module",
   "private": true,
   "scripts": {
+    "local": "node scripts/localhost.mjs",
     "setup:local": "powershell.exe -NoProfile -File scripts/local-admin.ps1",
     "dev": "next dev",
     "build": "next build",

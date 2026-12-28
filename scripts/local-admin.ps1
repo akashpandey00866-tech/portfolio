@@ -13,7 +13,7 @@ if ($LASTEXITCODE) { throw 'Start the local container engine and retry.' }
 & $cli migration up --local
 if ($LASTEXITCODE) { throw 'Local migrations failed.' }
 $settings = @{}
-& $cli status -o env | ForEach-Object {
+& $cli status -o env --override-name api.url=API_URL --override-name auth.anon_key=ANON_KEY --override-name auth.service_role_key=SERVICE_ROLE_KEY | ForEach-Object {
     if ($_ -match '^([A-Z_]+)="([^"]+)"$') { $settings[$Matches[1]] = $Matches[2] }
 }
 $api = 'http://127.0.0.1:54321'
@@ -56,6 +56,8 @@ try {
     if (!$session.user.id -or $session.user.email -ne $email -or !$session.user.email_confirmed_at) { throw 'Verify the local email first.' }
     $headers.Prefer = 'resolution=ignore-duplicates,return=minimal'
     Invoke-LocalPost 'rest/v1/administrator_roles' @{id=$session.user.id} $headers | Out-Null
+    $verified = Invoke-LocalPost 'rest/v1/rpc/is_admin' @{} @{apikey=$settings.ANON_KEY; Authorization="Bearer $($session.access_token)"}
+    if ($verified -ne $true) { throw 'Local role verification failed.' }
     Write-Output 'Local admin provisioned. Restart Next.js on localhost port 3300 and visit /admin/login.'
 } finally {
     $credentials = $null

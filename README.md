@@ -10,7 +10,13 @@ Without Supabase, six fictional case studies demonstrate the public pages. Set `
 
 ## Configure a separate local Supabase project
 
-1. Install Docker and the Supabase CLI. From this directory run `supabase start`. The included supabase/config.toml binds API port 54321, Studio 54323 and local mail 54324. Check `supabase migration list --local`. Apply any pending migrations with `supabase migration up --local`. Never point isolated tests at production.
+On Windows with a running local Docker-compatible engine, run `npm run setup:local` after `npm ci`. The repository includes the Supabase CLI. The command starts the local stack, applies migrations, creates a missing .env.local without overwriting existing credentials, prompts privately for a password, verifies the account and grants the administrator role. Use a new password. Restart Next.js on port 3300 and open /admin/login. To stop the stack run `npx supabase stop`.
+
+Create the case study in /admin/projects. Upload screenshots in /admin/media. Number their titles (01 Cover, 02 Dashboard) to choose the first published image as the cover. Select the project and its symbol in /admin/universe. Publish the project and its media, then open the galaxy under Projects to check the preview and full case study.
+
+### Manual setup
+
+1. Install Docker and use the project CLI through npx. From this directory run `supabase start`. The included supabase/config.toml binds API port 54321, Studio 54323 and local mail 54324. Check `supabase migration list --local`. Apply any pending migrations with `supabase migration up --local`. Never point isolated tests at production.
 2. Copy .env.example to .env.local. Use the local API URL, anon key and service_role key from `supabase status` for NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY and SUPABASE_SERVICE_ROLE_KEY respectively. Keep the last key on the server. Use NEXT_PUBLIC_SITE_URL=http://localhost:3300 without a trailing slash. TRUSTED_IP_HEADER must remain empty unless a trusted proxy strips incoming copies and sets a single client IP. Empty means each rate limit is shared by all clients.
 3. Create a confirmed user in Studio under Authentication, Users. From Studio SQL editor, insert that user's UUID with the following statement after replacing the placeholder.
 

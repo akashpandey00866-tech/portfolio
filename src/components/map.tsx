@@ -217,7 +217,7 @@ export function Galaxy({ projects }: { projects: Project[] }) {
               }}
               aria-pressed={focus === i}
             >
-              {b.title}
+              {b.title} · {b.settings.symbol.replace("-", " ")}
             </button>
           ))}
           <button
@@ -249,6 +249,8 @@ export function Galaxy({ projects }: { projects: Project[] }) {
               {p.category} · {p.stack.join(" / ")}
             </p>
             <p>{p.summary}</p>
+            {(p.problem || p.challenge) && <p className="mt-3 line-clamp-3"><strong>Challenge</strong> · {p.problem || p.challenge}</p>}
+            {(p.solution || p.outcome) && <p className="mt-2 line-clamp-3"><strong>{p.solution ? "Solution" : "Outcome"}</strong> · {p.solution || p.outcome}</p>}
             <a href={"/projects/" + p.slug}>View case study →</a>
           </article>
         )}

@@ -74,3 +74,9 @@ await assert.rejects(
 console.log(
   "Upload format and size limits, image conversion and inquiry receipt checks passed",
 );
+
+for (const symbol of ["planet", "asteroid", "black-hole"]) {
+  assert.equal(planetSchema.parse({...planetFor("test"), symbol}).symbol, symbol);
+}
+assert.equal(planetSchema.parse({...planetFor("legacy"), symbol: undefined}).symbol, "planet");
+assert.equal(planetSchema.safeParse({...planetFor("test"), symbol:"invalid"}).success, false);
