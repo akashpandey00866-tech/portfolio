@@ -57,6 +57,9 @@ try {
   });
   await p.locator("canvas").waitFor();
   await p.waitForTimeout(1200);
+  const movingOrbits = () => p.locator(".cosmic-backdrop").evaluate(el =>
+    el.getAnimations({subtree:true}).filter(a => a.effect.getTiming().iterations === Infinity && a.playState === "running").length);
+  assert.ok(await movingOrbits() >= 6);
   const measurements = [];
   for (const [width, height] of [
     [1920, 1080],
@@ -96,6 +99,8 @@ try {
   await p.getByText("Reset camera", { exact: true }).click();
   await p.getByLabel("Pause ambient motion").first().click();
   await p.getByLabel("Enable ambient motion").first().waitFor();
+  await p.waitForFunction(() => document.documentElement.classList.contains("motion-off"));
+  assert.equal(await movingOrbits(), 0);
   await p.getByText("Open galaxy", { exact: true }).click();
   await p.locator(".galaxy canvas").waitFor();
   await p.locator(".galaxy button").first().click();
@@ -172,6 +177,12 @@ try {
     );
   await wait(1200);
   await shot("device");
+  for (const kind of ["Desktop", "Laptop", "Tablet", "Phone", "All devices"]) {
+    const button = p.getByRole("button", {name:kind, exact:true});
+    await button.click();
+    assert.equal(await button.getAttribute("aria-pressed"), "true");
+    await p.locator(".showcase canvas").waitFor();
+  }
   assert.equal(
     (await p.request.get("/projects/unknown-project")).status(),
     404,

@@ -12,7 +12,7 @@ export function PlanetEditor({
   configs: Tables["planet_configurations"][];
 }) {
   const [id, select] = useState(projects[0]?.id);
-  if (!id) return <p>Create a project before configuring its planet.</p>;
+  if (!id) return <p>Create a project before choosing its space object.</p>;
   return (
     <>
       <label>
@@ -52,14 +52,22 @@ function Editor({ id, initial }: { id: string; initial: Planet }) {
         <input type="hidden" name="area" value="universe" />
         <input type="hidden" name="project_id" value={id} />
         <input type="hidden" name="settings" value={JSON.stringify(p)} />
+        <label>Project symbol
+          <select value={p.symbol} onChange={e => set({...p, symbol: e.target.value as Planet["symbol"]})}>
+            <option value="planet">Planet</option>
+            <option value="asteroid">Asteroid</option>
+            <option value="black-hole">Black hole</option>
+          </select>
+        </label>
+        <p>Publish a project screenshot in Media to show it in the galaxy and case study.</p>
         <div className="controls">
           {["Cloud", "Frontend", "Database"].map((x) => (
-            <button key={x} type="button" onClick={() => set(planetFor(x))}>
+            <button key={x} type="button" onClick={() => set({...planetFor(x),symbol:p.symbol})}>
               {x}
             </button>
           ))}
         </div>
-        {Object.entries(p).map(([k, v]) => (
+        {Object.entries(p).filter(([k]) => k !== "symbol" && (p.symbol === "black-hole" ? ["radius","distance","speed"].includes(k) : p.symbol === "asteroid" ? ["base","radius","rotation","distance","speed"].includes(k) : true)).map(([k, v]) => (
           <label key={k}>
             {(
               {
@@ -113,7 +121,7 @@ function Editor({ id, initial }: { id: string; initial: Planet }) {
         <button type="button" onClick={() => set(planetFor(id))}>
           Reset
         </button>
-        <button>Save planet</button>
+        <button>Save project symbol</button>
       </form>
     </div>
   );

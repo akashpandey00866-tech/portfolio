@@ -13,7 +13,7 @@ export function Showcase({ project: p }: { project: Project }) {
     [preview, open] = useState(false),
     [loading, wait] = useState(true),
     [device, toggle] = useState(false),
-    [deviceKind, setDeviceKind] = useState<DeviceKind>("laptop"),
+    [deviceKind, setDeviceKind] = useState<DeviceKind>("all"),
     [resetKey, setResetKey] = useState(0);
   const professional = useProfessional();
   const box = useRef<HTMLDivElement>(null);
@@ -50,12 +50,12 @@ export function Showcase({ project: p }: { project: Project }) {
       {device && !professional && (
         <>
           <div className="controls">
-            {(["desktop", "laptop", "tablet", "phone"] as DeviceKind[]).map((kind) => (
+            {(["all", "desktop", "laptop", "tablet", "phone"] as DeviceKind[]).map((kind) => (
               <button
                 key={kind}
                 aria-pressed={deviceKind === kind}
                 onClick={() => {
-                  track(
+                  if (kind !== "all") track(
                     "preview",
                     kind === "desktop"
                       ? "Desktop"
@@ -68,11 +68,12 @@ export function Showcase({ project: p }: { project: Project }) {
                   setDeviceKind(kind);
                 }}
               >
-                {kind[0].toUpperCase() + kind.slice(1)}
+                {kind === "all" ? "All devices" : kind[0].toUpperCase() + kind.slice(1)}
               </button>
             ))}
             <button onClick={() => setResetKey((k) => k + 1)}>Reset view</button>
           </div>
+          <p className="my-2 text-sm text-slate-300">Drag to rotate · Pinch or scroll to zoom</p>
           <div className="space">
             <UniverseCanvas
               device={p.cover}

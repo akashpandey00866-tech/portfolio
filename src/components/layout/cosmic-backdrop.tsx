@@ -1,8 +1,4 @@
-/**
- * Static CSS universe backdrop. It renders instantly, sits beneath the WebGL
- * canvas, and becomes the full experience whenever motion is disabled or
- * WebGL is unavailable.
- */
+import styles from "./orbits.module.css";
 export function CosmicBackdrop() {
   return (
     <div className="cosmic-backdrop" aria-hidden="true">
@@ -10,6 +6,18 @@ export function CosmicBackdrop() {
       <span className="cosmic-backdrop__glow cosmic-backdrop__glow--b" />
       <span className="cosmic-backdrop__glow cosmic-backdrop__glow--c" />
       <span className="cosmic-backdrop__horizon" />
+      <div className={styles.sky}>
+        <div className={styles.dust} />
+        {[0, 1].map(side => (
+          <div key={side} className={styles.system}>
+            {[0, 1, 2].map(orbit => (
+              <div key={orbit} className={styles.path}>
+                <span className={styles.moon} />
+              </div>
+            ))}
+          </div>
+        ))}
+      </div>
     </div>
   );
 }

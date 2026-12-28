@@ -1,3 +1,4 @@
+import { siteConfig } from "@/data/portfolio";
 import { Hero } from "@/components/sections/hero";
 import { Projects } from "@/components/sections/projects";
 import { ContactForm } from "@/components/sections/contact-form";
@@ -9,7 +10,7 @@ export async function generateMetadata() {
   return {
     description:
       content.site_settings?.find((s) => s.title === "SEO")?.body ||
-      "Nexora Universe · Interactive projects and case studies",
+      "Akash Pandey · B.Tech at AKTU · Software projects and case studies",
   };
 }
 export default async function HomePage({
@@ -38,6 +39,16 @@ export default async function HomePage({
               )}
             </article>
           ))
+        ) : key === "profiles" ? (
+          <article>
+            <h3>{siteConfig.name}</h3>
+            <p>{siteConfig.role} · {siteConfig.location}</p>
+            <p>My work includes a school management and result portal built with React, Node.js, Express and Cloud Firestore.</p>
+            <div className="controls">
+              <a className="destination" href="https://github.com/akashpandey00866-tech/schoolportal">School portal source ↗</a>
+              {siteConfig.socials.map(s => <a className="destination" key={s.kind} href={s.href}>{s.label} ↗</a>)}
+            </div>
+          </article>
         ) : (
           <p>No published {title.toLowerCase()} yet.</p>
         )}

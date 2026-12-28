@@ -1,4 +1,5 @@
 "use client";
+import Image from "next/image";
 import { track } from "@/lib/analytics";
 import { useState, useEffect, useMemo, useSyncExternalStore } from "react";
 import { UniverseCanvas } from "./three/UniverseCanvas";
@@ -75,6 +76,7 @@ export function MapStage() {
       <div className="space">
         <UniverseCanvas
           hero
+          center={map ? core[0] : undefined}
           bodies={map ? planets : core}
           blackHole={blackHole}
           resetKey={resetKey}
@@ -97,6 +99,7 @@ export function MapStage() {
             playTone("toggle");
             setBlackHole(false);
             setFocus(-1);
+            setResetKey((k) => k + 1);
             setMap(!map);
             play(false);
           }}
@@ -182,7 +185,7 @@ export function Galaxy({ projects }: { projects: Project[] }) {
         .map((p) => ({
           title: p.title,
           id: p.slug,
-          settings: p.planet ?? planetFor(p.slug, p.category),
+          settings: p.planet ?? { ...planetFor(p.slug, p.category), symbol: p.slug === "orbit-analytics" ? "black-hole" as const : p.slug === "lumen-commerce" ? "asteroid" as const : "planet" as const },
         })),
     [projects, page],
   );
@@ -203,6 +206,7 @@ export function Galaxy({ projects }: { projects: Project[] }) {
       </div>
       <div>
         <div className="controls">
+          <p className="w-full text-sm text-slate-300">Select a space object or project name to see its interface and case study.</p>
           {bodies.map((b, i) => (
             <button
               key={b.id}
@@ -236,8 +240,11 @@ export function Galaxy({ projects }: { projects: Project[] }) {
           )}
         </div>
         {p && (
-          <article>
-            <h3>{p.title}</h3>
+          <article aria-live="polite">
+            <a href={"/projects/" + p.slug} aria-label={"Open " + p.title + " case study"}>
+              <Image src={p.cover} width={800} height={450} unoptimized alt={p.title + " preview"} className="mb-3 max-h-60 w-full rounded-xl bg-black/40 object-contain" />
+              <h3>{p.title} ↗</h3>
+            </a>
             <p>
               {p.category} · {p.stack.join(" / ")}
             </p>

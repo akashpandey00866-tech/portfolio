@@ -23,7 +23,7 @@ export function Hero() {
                 {siteConfig.availability}
               </span>
               <span className="font-mono text-[0.6rem] tracking-[0.24em] text-primary/70 uppercase">
-                Nexora · Portfolio
+                {siteConfig.name}
               </span>
             </div>
 
@@ -48,7 +48,7 @@ export function Hero() {
               className="hero-in mt-4 max-w-xl text-[0.95rem] leading-relaxed text-muted-foreground sm:text-base"
               style={delay(310)}
             >
-              See how each project works, which tools it uses and what changed. Choose Professional mode for a simple list.
+              I’m Akash Pandey, a second-year B.Tech student at AKTU in Ghaziabad. Explore the galaxy or browse my projects below.
             </p>
 
             <div

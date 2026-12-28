@@ -1,6 +1,7 @@
 import { z } from "zod";
 const color = z.string().regex(/^#[0-9a-f]{6}$/i);
 export const planetSchema = z.object({
+  symbol: z.enum(["planet", "asteroid", "black-hole"]).default("planet"),
   radius: z.number().min(0.5).max(1.4),
   style: z.enum(["rock", "ocean", "gas"]),
   base: color,
@@ -66,7 +67,7 @@ export function orbitalSlots<T extends { settings: Pick<Planet, "radius" | "dist
   if (!count) return [];
   if (count === 1) return [[0, 0, 0]];
   const positions: [number, number, number][] = bodies.map((b, i) => {
-    const angle = (i * 2 * Math.PI) / count + Math.sin(time * 0.14 + i) * 0.08;
+    const angle = (i * 2 * Math.PI) / count + time * 0.038 + Math.sin(time * 0.14 + i) * 0.08;
     const dist = Math.max(0.88, Math.min(1.18, b.settings.distance));
     return [
       spreadX * Math.cos(angle) * dist,

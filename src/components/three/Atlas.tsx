@@ -145,7 +145,7 @@ function World({ body, big = false }: { body: Body; big?: boolean }) {
   return (
     <group rotation={[0.13, 0, 0.37]}>
       <mesh ref={mesh}>
-        <sphereGeometry args={[1, 80, 60]} />
+        <sphereGeometry args={big ? [1, 80, 60] : [1, 36, 24]} />
         <meshStandardMaterial
           map={map}
           bumpMap={map}
@@ -204,6 +204,7 @@ function System({
   focus,
   select,
   hero,
+  center,
   device,
   deviceKind = "laptop",
   blackHole,
@@ -213,8 +214,11 @@ function System({
   onLoss,
 }: Props) {
   const wide = useThree((s) => s.size.width > 520);
+  const aspect = useThree((s) => s.size.width / Math.max(s.size.height, 1));
+  const fit = Math.min(1, aspect / (device ? 1.18 : 1.32));
   const controlsRef = useRef<ComponentRef<typeof OrbitControls>>(null);
   const dragging = useRef(false);
+  const manual = useRef(false);
   const gl = useThree((s) => s.gl),
     groups = useRef<(Group | null)[]>([]),
     start = useRef(0);
@@ -229,6 +233,7 @@ function System({
   useEffect(() => {
     controlsRef.current?.reset();
   }, [resetKey, deviceKind]);
+  useEffect(() => { manual.current = false; }, [focus, resetKey]);
   const aim = useRef(new Vector3());
   useFrame(({ camera, clock }, dt) => {
     const target = aim.current;
@@ -237,9 +242,9 @@ function System({
     const slots = orbitalSlots(bodies, t);
     groups.current.forEach((g, i) => {
       if (!g || bodies.length === 1 || !slots[i]) return;
-      g.position.set(slots[i][0], slots[i][1], slots[i][2]);
+      g.position.set(...slots[i]).multiplyScalar(fit);
     });
-    if (dragging.current) return;
+    if (dragging.current || manual.current) return;
     if (focus >= 0 && groups.current[focus] && bodies.length > 1) {
       const selected = groups.current[focus]!;
       target.set(
@@ -273,16 +278,22 @@ function System({
         maxPolarAngle={Math.PI - 0.25}
         onStart={() => {
           dragging.current = true;
+          manual.current = true;
         }}
         onEnd={() => {
           dragging.current = false;
         }}
       />
       {bodies.length > 1 && !blackHole && !device && (
-        <mesh scale={[2.45, 1.85, 1]} position={[0, 0, -0.54]}>
-          <ringGeometry args={[0.997, 1, 160]} />
-          <meshBasicMaterial color="#D4AF37" transparent opacity={0.48} />
-        </mesh>
+        <group scale={fit}>
+          {center && <group scale={0.72}><World body={center} /></group>}
+          {[0.62, 0.93, 1, 1.12].map((r, i) => (
+            <mesh key={r} scale={[2.45*r, 1.85*r, 1]} rotation-x={0.12}>
+              <ringGeometry args={[i === 2 ? 0.994 : 0.997, 1, 160]} />
+              <meshBasicMaterial side={DoubleSide} color={i === 1 ? "#60edc1" : "#ffd183"} transparent opacity={i === 2 ? 0.75 : 0.32} depthWrite={false} />
+            </mesh>
+          ))}
+        </group>
       )}
       <ambientLight intensity={0.28} />
       <directionalLight position={[-4, 3, 1]} color="#adffe5" intensity={2.1} />
@@ -293,7 +304,7 @@ function System({
       <Starfield count={hero ? (wide ? 1450 : 720) : 550} />
       <BirthBurst active={!!intro && motion} />
       {device ? (
-        <DeviceModel src={device} kind={deviceKind} motion={motion} />
+        <group scale={fit}><DeviceModel src={device} kind={deviceKind} motion={motion} /></group>
       ) : blackHole ? (
         <BlackHole motion={motion} scale={wide ? 1.0 : 0.78} />
       ) : (
@@ -303,9 +314,11 @@ function System({
             ref={(g) => {
               groups.current[i] = g;
             }}
-            scale={(bodies.length === 1 ? 1.42 : 0.36) * b.settings.radius}
+            scale={(bodies.length === 1 ? 1.42 * Math.min(1, aspect) : 0.36 * fit) * b.settings.radius}
             onClick={(e) => {
+              if (e.delta > 5) return;
               e.stopPropagation();
+              manual.current = false;
               select(i);
             }}
           >
@@ -313,14 +326,14 @@ function System({
           </group>
         ))
       )}
-      {hero && motion && wide && <SceneEffects />}
+      {hero && motion && wide && (intro || blackHole) && <SceneEffects />}
     </>
   );
 }
 export default function Atlas(props: Props) {
   return (
     <Canvas
-      dpr={[1, 1.4]}
+      dpr={[0.75, 1.15]}
       frameloop={props.motion ? "always" : "demand"}
       camera={{ position: [0, 0, props.hero ? 6.4 : 7.8], fov: 44 }}
       gl={{ alpha: true, antialias: true }}

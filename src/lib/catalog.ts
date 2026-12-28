@@ -8,14 +8,14 @@ type Content = Tables["profiles"];
 type Entry = Tables["projects"] & {
   project_categories: Content | null;
   project_features: { title: string }[];
-  project_media: { path: string }[];
+  project_media: { path: string; title: string }[];
   project_technologies: { technologies: Content | null }[];
   architecture_nodes: { id: string; title: string }[];
   architecture_connections: { source: string; target: string }[];
   planet_configurations: { settings: unknown } | null;
 };
 function project(row: Entry): Project {
-  const media = row.project_media.map((m) => "/assets/" + m.path);
+  const media = row.project_media.slice().sort((a,b) => a.title.localeCompare(b.title, "en", {numeric:true}) || a.path.localeCompare(b.path)).map((m) => "/assets/" + m.path);
   const title = (id: string) =>
     row.architecture_nodes.find((n) => n.id === id)?.title || "";
   const planet =
@@ -107,7 +107,7 @@ export const catalog = cache(async () => {
   const { data, error } = await db
     .from("projects")
     .select(
-      "*,project_categories(*),project_media(path),project_features(title),project_technologies(technologies(title)),architecture_nodes(id,title),architecture_connections(source,target),planet_configurations(settings)",
+      "*,project_categories(*),project_media(path,title),project_features(title),project_technologies(technologies(title)),architecture_nodes(id,title),architecture_connections(source,target),planet_configurations(settings)",
     )
     .order("featured", { ascending: false })
     .order("title");

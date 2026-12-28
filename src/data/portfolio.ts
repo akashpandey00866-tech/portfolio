@@ -93,21 +93,24 @@ export interface ExperienceItem {
 }
 
 export const siteConfig = {
-  name: "Nexora",
+  name: "Akash Pandey",
   shortName: "Nexora",
   initials: "NX",
   brand: "NEXORA UNIVERSE",
   shortBrand: "NEXORA",
-  role: "",
+  role: "Second-year B.Tech student at AKTU",
   tagline: "Explore the project archive.",
   email: "",
-  location: "",
+  location: "Ghaziabad, India",
   timezone: "",
   availability: "Project archive",
   responseTime: "",
   url: process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3300",
-  description: "Interactive project archive and case studies.",
-  socials: [] as SocialLink[],
+  description: "Akash Pandey’s software projects and case studies. Second-year B.Tech student at AKTU, based in Ghaziabad.",
+  socials: [
+    { kind: "github", label: "GitHub", href: "https://github.com/akashpandey00866-tech" },
+    { kind: "linkedin", label: "LinkedIn", href: "https://www.linkedin.com/in/akash-pandey-b6a809380" },
+  ] as SocialLink[],
 };
 export const navItems: NavItem[] = [
   { label: "About", href: "/#about", id: "about" },

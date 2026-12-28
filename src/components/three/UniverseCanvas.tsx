@@ -18,6 +18,7 @@ export type SceneProps = {
   focus: number;
   select: (index: number) => void;
   hero?: boolean;
+  center?: Body;
   intro?: boolean;
   device?: string;
   deviceKind?: DeviceKind;

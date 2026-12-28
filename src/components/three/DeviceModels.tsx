@@ -4,18 +4,20 @@ import { useFrame } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import { CanvasTexture, SRGBColorSpace, type Group } from "three";
 
-export type DeviceKind = "desktop" | "laptop" | "tablet" | "phone";
+export type DeviceKind = "all" | "desktop" | "laptop" | "tablet" | "phone";
 
 function ScreenTexture({ src }: { src: string }) {
   const source = useTexture(src);
   const map = useMemo(() => {
     const canvas = document.createElement("canvas");
-    canvas.width = 1200;
-    canvas.height = 800;
+    canvas.width = 768;
+    canvas.height = 512;
     const ctx = canvas.getContext("2d")!;
     ctx.fillStyle = "#080F1F";
-    ctx.fillRect(0, 0, 1200, 800);
-    ctx.drawImage(source.image as HTMLImageElement, 0, 0, 1200, 800);
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    const image = source.image as HTMLImageElement;
+    const ratio = Math.max(canvas.width / image.width, canvas.height / image.height);
+    ctx.drawImage(image, (canvas.width - image.width * ratio) / 2, 0, image.width * ratio, image.height * ratio);
     const texture = new CanvasTexture(canvas);
     texture.colorSpace = SRGBColorSpace;
     return texture;
@@ -70,6 +72,24 @@ export function DeviceModel({
         -0.28 + Math.sin(clock.elapsedTime * 0.5) * 0.24;
     }
   });
+  if (kind === "all") {
+    return (
+      <group ref={group} scale={0.76}>
+        <group position={[0, 0.7, -0.7]}>
+          <DeviceModel src={src} kind="desktop" motion={false} />
+        </group>
+        <group position={[-2.1, -0.68, 0.8]} scale={0.56} rotation-y={0.32}>
+          <DeviceModel src={src} kind="laptop" motion={false} />
+        </group>
+        <group position={[2.42, -0.28, 0.5]} scale={0.61} rotation-y={-0.32}>
+          <DeviceModel src={src} kind="tablet" motion={false} />
+        </group>
+        <group position={[1.55, -0.87, 1.25]} scale={0.4}>
+          <DeviceModel src={src} kind="phone" motion={false} />
+        </group>
+      </group>
+    );
+  }
   if (kind === "desktop") {
     return (
       <group ref={group} scale={0.82} position={[0, 0.2, 0]}>
