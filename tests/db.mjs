@@ -6,12 +6,15 @@ const db = new PGlite();
 await db.exec(`create role anon;create role authenticated;create role service_role bypassrls;
 create schema auth;create table auth.users(id uuid primary key);
 create function auth.uid() returns uuid language sql as $$select nullif(current_setting('test.uid',true),'')::uuid$$;
-create schema storage;create table storage.objects(name text,bucket_id text);alter table storage.objects enable row level security;
-grant usage on schema storage,auth to anon,authenticated;
-grant all on storage.objects to anon,authenticated;
+create schema storage;create table storage.objects(name text,bucket_id text,created_at timestamptz default now());alter table storage.objects enable row level security;
+grant usage on schema storage,auth to anon,authenticated,service_role;
+grant all on storage.objects to anon,authenticated,service_role;
 create table storage.buckets(id text,name text,public boolean,file_size_limit int,allowed_mime_types text[]);`);
 await db.exec(
   readFileSync("supabase/migrations/202612280001_portfolio.sql", "utf8"),
+);
+await db.exec(
+  readFileSync("supabase/migrations/202612280004_case_study_parity.sql", "utf8"),
 );
 const rows = async (sql) => (await db.query(sql)).rows;
 if (process.argv.includes("--types")) {

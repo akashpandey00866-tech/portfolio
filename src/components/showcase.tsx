@@ -5,13 +5,16 @@ import Image from "next/image";
 import type { Project } from "@/data/portfolio";
 import { UniverseCanvas } from "./three/UniverseCanvas";
 import { useProfessional } from "./mode";
+import type { DeviceKind } from "./three/DeviceModels";
 export function Showcase({ project: p }: { project: Project }) {
   const demo = p.links.find((l) => l.kind === "live")?.href;
   const dialog = useRef<HTMLDialogElement>(null);
   const [width, size] = useState(1366),
     [preview, open] = useState(false),
     [loading, wait] = useState(true),
-    [device, toggle] = useState(false);
+    [device, toggle] = useState(false),
+    [deviceKind, setDeviceKind] = useState<DeviceKind>("laptop"),
+    [resetKey, setResetKey] = useState(0);
   const professional = useProfessional();
   const box = useRef<HTMLDivElement>(null);
   const [expired, timeout] = useState(false);
@@ -45,14 +48,42 @@ export function Showcase({ project: p }: { project: Project }) {
         )}
       </div>
       {device && !professional && (
-        <div className="space">
-          <UniverseCanvas
-            device={p.cover}
-            bodies={[]}
-            focus={-1}
-            select={() => {}}
-          />
-        </div>
+        <>
+          <div className="controls">
+            {(["desktop", "laptop", "tablet", "phone"] as DeviceKind[]).map((kind) => (
+              <button
+                key={kind}
+                aria-pressed={deviceKind === kind}
+                onClick={() => {
+                  track(
+                    "preview",
+                    kind === "desktop"
+                      ? "Desktop"
+                      : kind === "tablet"
+                        ? "Tablet"
+                        : kind === "phone"
+                          ? "Mobile"
+                          : "Desktop",
+                  );
+                  setDeviceKind(kind);
+                }}
+              >
+                {kind[0].toUpperCase() + kind.slice(1)}
+              </button>
+            ))}
+            <button onClick={() => setResetKey((k) => k + 1)}>Reset view</button>
+          </div>
+          <div className="space">
+            <UniverseCanvas
+              device={p.cover}
+              deviceKind={deviceKind}
+              resetKey={resetKey}
+              bodies={[]}
+              focus={-1}
+              select={() => {}}
+            />
+          </div>
+        </>
       )}
       {demo && preview && (
         <>

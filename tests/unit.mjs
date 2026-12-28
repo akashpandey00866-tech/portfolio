@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { inquiry, csvCell } from "../src/lib/validation.ts";
-import { planetFor, planetSchema } from "../src/lib/planet.ts";
+import { planetFor, planetSchema, orbitalSlots } from "../src/lib/planet.ts";
 const example = {
   name: "QA",
   email: "qa@example.org",
@@ -21,6 +21,20 @@ assert.notDeepEqual(planetFor("example"), planetFor("other"));
 assert.ok(
   !planetSchema.safeParse({ ...planetFor("example"), base: "invalid" }).success,
 );
+assert.equal(planetFor("a", "E-commerce").rings, true);
+assert.equal(planetFor("b", "Cloud").style, "gas");
+assert.equal(planetFor("c", "Mobile").radius, 0.72);
+const slots = orbitalSlots(
+  Array.from({ length: 8 }, (_, i) => ({ settings: planetFor("p" + i, "AI") })),
+  0,
+);
+assert.equal(slots.length, 8);
+for (let i = 0; i < slots.length; i++) {
+  for (let j = i + 1; j < slots.length; j++) {
+    const d = Math.hypot(slots[j][0] - slots[i][0], slots[j][1] - slots[i][1]);
+    assert.ok(d >= 0.85, "Planets overlap: " + d);
+  }
+}
 console.log("Inquiry, CSV and planet checks passed");
 
 import { issueReceipt, verifyReceipt } from "../src/lib/receipt.ts";

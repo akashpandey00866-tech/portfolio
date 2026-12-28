@@ -71,6 +71,15 @@ export interface Project {
   highlights: string[];
   reflection: string;
   links: ProjectLink[];
+  problem?: string;
+  solution?: string;
+  approachSummary?: string;
+  process?: string;
+  challengeSolution?: string;
+  dbArchitecture?: string;
+  futureImprovements?: string;
+  videoUrl?: string;
+  relatedSlugs?: string[];
 }
 
 export interface ExperienceItem {

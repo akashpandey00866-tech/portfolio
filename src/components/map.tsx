@@ -1,8 +1,9 @@
 "use client";
-import {track} from "@/lib/analytics"
-import { useState, useEffect, useMemo } from "react";
+import { track } from "@/lib/analytics";
+import { useState, useEffect, useMemo, useSyncExternalStore } from "react";
 import { UniverseCanvas } from "./three/UniverseCanvas";
 import { planetFor } from "@/lib/planet";
+import { getAudioPreference, playTone, setAudioPreference } from "@/lib/sound";
 import { useProfessional } from "./mode";
 import { useExperience } from "./providers/experience-provider";
 import type { Project } from "@/data/portfolio";
@@ -39,12 +40,28 @@ const core = [
 export function MapStage() {
   const [map, setMap] = useState(false),
     [focus, setFocus] = useState(-1),
-    [intro, play] = useState(false);
+    [intro, play] = useState(false),
+    [blackHole, setBlackHole] = useState(false),
+    [resetKey, setResetKey] = useState(0);
+  const audioSaved = useSyncExternalStore(
+    (fn) => {
+      window.addEventListener("nx:audio", fn);
+      return () => window.removeEventListener("nx:audio", fn);
+    },
+    getAudioPreference,
+    () => false,
+  );
   const professional = useProfessional();
   const { motionEnabled } = useExperience();
   useEffect(() => {
     if (!intro) return;
-    const t = setTimeout(() => {track("intro","Completed");play(false)}, 3400);
+    try {
+      localStorage.setItem("nexora-intro-seen", "1");
+    } catch {}
+    const t = setTimeout(() => {
+      track("intro", "Completed");
+      play(false);
+    }, 3400);
     return () => clearTimeout(t);
   }, [intro]);
   if (professional) return null;
@@ -59,7 +76,17 @@ export function MapStage() {
         <UniverseCanvas
           hero
           bodies={map ? planets : core}
-          select={(i) => {track("planet","Navigation");if(map)setFocus(i);else setMap(true)}}
+          blackHole={blackHole}
+          resetKey={resetKey}
+          select={(i) => {
+            track("planet", "Navigation");
+            playTone("select");
+            if (map) setFocus(i);
+            else {
+              setBlackHole(false);
+              setMap(true);
+            }
+          }}
           focus={focus}
           intro={intro}
         />
@@ -67,6 +94,8 @@ export function MapStage() {
       <div className="controls">
         <button
           onClick={() => {
+            playTone("toggle");
+            setBlackHole(false);
             setFocus(-1);
             setMap(!map);
             play(false);
@@ -74,12 +103,51 @@ export function MapStage() {
         >
           {map ? "Return to core" : "Explore orbit"}
         </button>
+        {!map && (
+          <button
+            aria-pressed={blackHole}
+            onClick={() => {
+              playTone("toggle");
+              play(false);
+              setBlackHole(!blackHole);
+              setResetKey((k) => k + 1);
+            }}
+          >
+            {blackHole ? "Show planet" : "Black hole"}
+          </button>
+        )}
         {!map && motionEnabled && (
-          <button onClick={() => {track("intro",intro?"Skipped":"Started");play(!intro)}}>
+          <button
+            onClick={() => {
+              track("intro", intro ? "Skipped" : "Started");
+              if (!intro) playTone("intro");
+              setBlackHole(false);
+              play(!intro);
+            }}
+          >
             {intro ? "Skip intro" : "Play intro"}
           </button>
         )}
-        {map && <button onClick={() => setFocus(-1)}>Reset camera</button>}
+        <button
+          aria-pressed={audioSaved}
+          onClick={() => {
+            setAudioPreference(!audioSaved);
+            window.dispatchEvent(new Event("nx:audio"));
+            if (!audioSaved) playTone("toggle");
+          }}
+        >
+          {audioSaved ? "Sound on" : "Sound off"}
+        </button>
+        {(map || blackHole) && (
+          <button
+            onClick={() => {
+              setFocus(-1);
+              setResetKey((k) => k + 1);
+            }}
+          >
+            Reset camera
+          </button>
+        )}
       </div>
       {map && (
         <div className="destinations">
@@ -105,7 +173,8 @@ export function MapStage() {
 }
 export function Galaxy({ projects }: { projects: Project[] }) {
   const [focus, set] = useState(-1),
-    [page, turn] = useState(0);
+    [page, turn] = useState(0),
+    [resetKey, setResetKey] = useState(0);
   const bodies = useMemo(
     () =>
       projects
@@ -113,7 +182,7 @@ export function Galaxy({ projects }: { projects: Project[] }) {
         .map((p) => ({
           title: p.title,
           id: p.slug,
-          settings: p.planet ?? planetFor(p.slug),
+          settings: p.planet ?? planetFor(p.slug, p.category),
         })),
     [projects, page],
   );
@@ -121,20 +190,40 @@ export function Galaxy({ projects }: { projects: Project[] }) {
   return (
     <div className="galaxy">
       <div className="space">
-        <UniverseCanvas bodies={bodies} focus={focus} select={i=>{track("planet","Project");set(i)}} />
+        <UniverseCanvas
+          bodies={bodies}
+          focus={focus}
+          resetKey={resetKey}
+          select={(i) => {
+            track("planet", "Project");
+            playTone("select");
+            set(i);
+          }}
+        />
       </div>
       <div>
         <div className="controls">
           {bodies.map((b, i) => (
             <button
               key={b.id}
-              onClick={() => {track("planet","Project");set(i)}}
+              onClick={() => {
+                track("planet", "Project");
+                playTone("select");
+                set(i);
+              }}
               aria-pressed={focus === i}
             >
               {b.title}
             </button>
           ))}
-          <button onClick={() => set(-1)}>Reset camera</button>
+          <button
+            onClick={() => {
+              set(-1);
+              setResetKey((k) => k + 1);
+            }}
+          >
+            Reset camera
+          </button>
           {projects.length > 8 && (
             <button
               onClick={() => {

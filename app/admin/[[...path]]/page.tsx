@@ -10,7 +10,7 @@ import { section, sections } from "@/lib/sections";
 import { Sidebar } from "@/components/admin/sidebar";
 import { AdminHeader } from "@/components/admin/header";
 import { PlanetEditor } from "@/components/planet-editor";
-import { save, password, logout } from "../actions";
+import { save, password, logout, cleanupOrphans } from "../actions";
 import type { Tables } from "@/lib/supabase/database";
 import { z } from "zod";
 
@@ -67,7 +67,49 @@ function Controls({ area, id }: { area: string; id?: string }) {
     </>
   );
 }
-type Query = { notice?: string; q?: string; status?: string };
+type Query = {
+  notice?: string;
+  q?: string;
+  status?: string;
+  page?: string;
+  sort?: string;
+};
+const PAGE_SIZE = 20;
+function Pager({
+  page,
+  total,
+  area,
+  q,
+  status,
+  sort,
+}: {
+  page: number;
+  total: number;
+  area: string;
+  q?: string;
+  status?: string;
+  sort?: string;
+}) {
+  const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const href = (p: number) => {
+    const sp = new URLSearchParams();
+    if (p > 1) sp.set("page", String(p));
+    if (q) sp.set("q", q);
+    if (status) sp.set("status", status);
+    if (sort) sp.set("sort", sort);
+    const qs = sp.toString();
+    return "/admin/" + area + (qs ? "?" + qs : "");
+  };
+  return (
+    <nav aria-label="Pagination" className="controls">
+      {page > 1 ? <Link href={href(page - 1)}>← Previous</Link> : <span>← Previous</span>}
+      <span>
+        Page {page} of {pages} ({total} total)
+      </span>
+      {page < pages ? <Link href={href(page + 1)}>Next →</Link> : <span>Next →</span>}
+    </nav>
+  );
+}
 export default async function Dashboard({
   params,
   searchParams,
@@ -79,13 +121,29 @@ export default async function Dashboard({
   const { path = [] } = await params;
   const query = await searchParams;
   const [area, key, edit] = path;
+  const pageNum = Math.max(1, Math.min(1000, Number.parseInt(query.page || "1", 10) || 1));
+  const from = (pageNum - 1) * PAGE_SIZE;
+  const to = from + PAGE_SIZE - 1;
   async function list<T extends keyof Tables>(table: T): Promise<Tables[T][]> {
     const { data, error } = await db
       .from(table)
       .select("*")
-      .order("created_at", { ascending: false });
+      .order("created_at", { ascending: false })
+      .range(0, 199);
     if (error) throw Error("Could not load " + table);
     return data as Tables[T][];
+  }
+  async function paged<T extends keyof Tables>(
+    table: T,
+    ascending = false,
+  ): Promise<{ rows: Tables[T][]; total: number }> {
+    const { data, count, error } = await db
+      .from(table)
+      .select("*", { count: "exact" })
+      .order("created_at", { ascending })
+      .range(from, to);
+    if (error) throw Error("Could not load " + table);
+    return { rows: data as Tables[T][], total: count ?? data.length };
   }
   async function panel() {
     if (!area) {
@@ -111,28 +169,64 @@ export default async function Dashboard({
               type="password"
               autoComplete="new-password"
               minLength={12}
+              maxLength={128}
+              required
+            />
+          </label>
+          <label>
+            Confirm new password
+            <input
+              name="confirm_password"
+              type="password"
+              autoComplete="new-password"
+              minLength={12}
+              maxLength={128}
               required
             />
           </label>
           <button>Change password and sign out</button>
         </form>
       );
-    if (area === "activity")
-      return (await list("activity_logs")).map((r) => (
-        <article key={r.id}>
-          {r.created_at} · {r.operation} · {r.resource} · {r.record_id} ·{" "}
-          {r.actor}
-        </article>
-      ));
-    if (area === "inquiries") {
-      const entries = (await list("client_inquiries")).filter(
-        (r) =>
-          (!query.status || r.status === query.status) &&
-          [r.name, r.email, r.message]
-            .join(" ")
-            .toLowerCase()
-            .includes(query.q?.toLowerCase() || ""),
+    if (area === "activity") {
+      const ascending = query.sort === "oldest";
+      const { rows: logs, total } = await paged("activity_logs", ascending);
+      return (
+        <>
+          <form className="controls">
+            <select aria-label="Sort order" name="sort" defaultValue={query.sort || "newest"}>
+              <option value="newest">Newest first</option>
+              <option value="oldest">Oldest first</option>
+            </select>
+            <button>Apply</button>
+          </form>
+          {!logs.length && <p>No activity recorded yet.</p>}
+          {logs.map((r) => (
+            <article key={r.id}>
+              {r.created_at} · {r.operation} · {r.resource} · {r.record_id} ·{" "}
+              {r.actor}
+            </article>
+          ))}
+          <Pager page={pageNum} total={total} area={area} sort={query.sort} />
+        </>
       );
+    }
+    if (area === "inquiries") {
+      const ascending = query.sort === "oldest";
+      let req = db
+        .from("client_inquiries")
+        .select("*", { count: "exact" })
+        .order("created_at", { ascending });
+      if (query.status && ["new", "active", "closed", "spam"].includes(query.status))
+        req = req.eq("status", query.status);
+      if (query.q?.trim()) {
+        const term = query.q.trim().replace(/[%_,()]/g, "");
+        if (term)
+          req = req.or(`name.ilike.%${term}%,email.ilike.%${term}%,message.ilike.%${term}%`);
+      }
+      const { data, count, error } = await req.range(from, to);
+      if (error) throw Error("Could not load client_inquiries");
+      const entries = data as Tables["client_inquiries"][];
+      const total = count ?? entries.length;
       return (
         <>
           <form className="fields">
@@ -147,11 +241,16 @@ export default async function Dashboard({
                 <option key={x}>{x}</option>
               ))}
             </select>
+            <select aria-label="Sort order" name="sort" defaultValue={query.sort || "newest"}>
+              <option value="newest">Newest first</option>
+              <option value="oldest">Oldest first</option>
+            </select>
             <button>Search</button>
           </form>
           <a download href="/admin/export">
             Export inbox CSV
           </a>
+          {!entries.length && <p>No inquiries match this filter.</p>}
           {entries.map((r) => (
             <article key={r.id}>
               <h2>{r.name}</h2>
@@ -174,6 +273,14 @@ export default async function Dashboard({
               </form>
             </article>
           ))}
+          <Pager
+            page={pageNum}
+            total={total}
+            area={area}
+            q={query.q}
+            status={query.status}
+            sort={query.sort}
+          />
         </>
       );
     }
@@ -185,26 +292,69 @@ export default async function Dashboard({
         />
       );
     if (area === "projects") {
-      const projects = await list("projects");
-      if (!key)
+      if (!key) {
+        const ascending = query.sort === "oldest";
+        let req = db
+          .from("projects")
+          .select("*", { count: "exact" })
+          .order("created_at", { ascending });
+        if (query.status && ["draft", "published", "archived"].includes(query.status))
+          req = req.eq("state", query.status);
+        if (query.q?.trim()) {
+          const term = query.q.trim().replace(/[%_,()]/g, "");
+          if (term) req = req.or(`title.ilike.%${term}%,slug.ilike.%${term}%`);
+        }
+        const { data, count, error } = await req.range(from, to);
+        if (error) throw Error("Could not load projects");
+        const items = data as Tables["projects"][];
+        const total = count ?? items.length;
         return (
           <>
             <Link href="/admin/projects/new">+ New project</Link>
-            {!projects.length && (
+            <form className="controls">
+              <input
+                name="q"
+                aria-label="Search projects"
+                placeholder="Search title or slug"
+                defaultValue={query.q}
+              />
+              <select aria-label="Visibility" name="status" defaultValue={query.status}>
+                <option value="">All states</option>
+                {["draft", "published", "archived"].map((s) => (
+                  <option key={s}>{s}</option>
+                ))}
+              </select>
+              <select aria-label="Sort order" name="sort" defaultValue={query.sort || "newest"}>
+                <option value="newest">Newest first</option>
+                <option value="oldest">Oldest first</option>
+              </select>
+              <button>Filter</button>
+            </form>
+            {!items.length && (
               <p>
-                Start with a project title and a short description. You can save
-                a private draft.
+                No projects match. Start with a project title and a short
+                description to save a private draft.
               </p>
             )}
-            {projects.map((p) => (
+            {items.map((p) => (
               <article key={p.id}>
                 <Link href={"/admin/projects/" + p.id + "/edit"}>
                   {p.title} · {p.state} → Edit
                 </Link>
               </article>
             ))}
+            <Pager
+              page={pageNum}
+              total={total}
+              area={area}
+              q={query.q}
+              status={query.status}
+              sort={query.sort}
+            />
           </>
         );
+      }
+      const projects = await list("projects");
       if (
         !(key === "new" && path.length === 2) &&
         !(
@@ -262,17 +412,56 @@ export default async function Dashboard({
             ))}
           </fieldset>
           {(
-            ["body", "challenge", "outcome", "demo", "source", "seo"] as const
+            ["body", "challenge", "outcome", "demo", "source", "seo", "role", "timeline", "team", "problem", "solution", "approach_summary", "process", "challenge_solution", "db_architecture", "future_improvements", "video_url"] as const
           ).map((n) => (
             <Field
               key={n}
               name={n}
-              label={n === "demo" ? "Authorized HTTPS demo URL" : n}
-              long={["body", "challenge", "outcome"].includes(n)}
+              label={
+                n === "demo"
+                  ? "Authorized HTTPS demo URL"
+                  : n === "video_url"
+                    ? "Authorized HTTPS video URL"
+                    : n.replaceAll("_", " ")
+              }
+              long={[
+                "body",
+                "challenge",
+                "outcome",
+                "problem",
+                "solution",
+                "approach_summary",
+                "process",
+                "challenge_solution",
+                "db_architecture",
+                "future_improvements",
+              ].includes(n)}
               required={n === "body"}
               value={p?.[n]}
             />
           ))}
+          <Field
+            long
+            name="metrics"
+            label="Verified metrics · one per line, e.g. 99.9% | Uptime"
+            value={
+              Array.isArray(p?.metrics)
+                ? p.metrics
+                    .map((m) =>
+                      m && typeof m === "object"
+                        ? `${(m as { value?: string }).value || ""} | ${(m as { label?: string }).label || ""}`
+                        : "",
+                    )
+                    .filter(Boolean)
+                    .join("\n")
+                : ""
+            }
+          />
+          <Field
+            name="related_slugs"
+            label="Related project slugs · comma-separated"
+            value={Array.isArray(p?.related_slugs) ? p.related_slugs.join(", ") : ""}
+          />
           <Field
             long
             name="features"
@@ -366,6 +555,11 @@ export default async function Dashboard({
     }
     return (
       <>
+        {area === "media" && (
+          <form action={cleanupOrphans} className="controls">
+            <button>Clean up unreferenced storage (&gt;1h)</button>
+          </form>
+        )}
         <details open={!rows.length}>
           <summary>Create record</summary>
           {form()}

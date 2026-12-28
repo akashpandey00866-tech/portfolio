@@ -11,6 +11,7 @@ import dynamic from "next/dynamic";
 import { useExperience } from "@/components/providers/experience-provider";
 import { useProfessional } from "@/components/mode";
 import type { Planet } from "@/lib/planet";
+import type { DeviceKind } from "./DeviceModels";
 export type Body = { title: string; id: string; settings: Planet };
 export type SceneProps = {
   bodies: Body[];
@@ -19,6 +20,9 @@ export type SceneProps = {
   hero?: boolean;
   intro?: boolean;
   device?: string;
+  deviceKind?: DeviceKind;
+  blackHole?: boolean;
+  resetKey?: number;
 };
 const Scene = dynamic(() => import("./Atlas"), { ssr: false });
 let support: boolean | undefined;

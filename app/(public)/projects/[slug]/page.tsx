@@ -443,6 +443,58 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
                 </div>
               </Reveal>
 
+              {(project.problem ||
+                project.solution ||
+                project.approachSummary ||
+                project.process ||
+                project.challengeSolution ||
+                project.dbArchitecture ||
+                project.futureImprovements ||
+                project.videoUrl) && (
+                <div className="mt-10 space-y-6">
+                  {[
+                    ["Problem statement", project.problem],
+                    ["Solution", project.solution],
+                    ["Development approach", project.approachSummary],
+                    ["Development process", project.process],
+                    ["Technical challenge resolution", project.challengeSolution],
+                    ["Database architecture", project.dbArchitecture],
+                    ["Future improvements", project.futureImprovements],
+                  ]
+                    .filter(([, text]) => !!text)
+                    .map(([heading, text]) => (
+                      <section
+                        key={heading}
+                        className="rounded-[1.5rem] border border-white/[0.08] bg-white/[0.02] p-6 sm:p-7"
+                      >
+                        <h3 className="font-mono text-[0.62rem] tracking-[0.22em] text-primary/75 uppercase">
+                          {heading}
+                        </h3>
+                        <p className="mt-3 whitespace-pre-wrap text-[0.95rem] leading-relaxed text-foreground/85">
+                          {text}
+                        </p>
+                      </section>
+                    ))}
+                  {project.videoUrl && (
+                    <section className="rounded-[1.5rem] border border-white/[0.08] bg-white/[0.02] p-6 sm:p-7">
+                      <h3 className="font-mono text-[0.62rem] tracking-[0.22em] text-primary/75 uppercase">
+                        Video demonstration
+                      </h3>
+                      <a
+                        data-measure="video"
+                        href={project.videoUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline"
+                      >
+                        Open authorized demo video
+                        <ArrowUpRight className="size-4" aria-hidden="true" />
+                      </a>
+                    </section>
+                  )}
+                </div>
+              )}
+
               <Reveal delay={140}>
                 <div className="mt-8 rounded-[1.5rem] border border-white/[0.08] bg-white/[0.02] p-6 sm:p-7">
                   <h3 className="font-mono text-[0.62rem] tracking-[0.22em] text-primary/75 uppercase">

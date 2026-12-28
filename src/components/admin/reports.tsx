@@ -213,7 +213,11 @@ export function Reports({
           ? "Active in the last five minutes. Refreshes every minute."
           : ""}
       </p>
-      <div className="admin-grid">
+      <div
+        className={
+          tab === "overview" ? "admin-grid admin-grid--six" : "admin-grid"
+        }
+      >
         {Object.entries(tiles(current))
           .filter(
             (_, index) =>

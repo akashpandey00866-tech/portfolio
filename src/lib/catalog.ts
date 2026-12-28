@@ -20,12 +20,23 @@ function project(row: Entry): Project {
     row.architecture_nodes.find((n) => n.id === id)?.title || "";
   const planet =
     planetSchema.safeParse(row.planet_configurations?.settings).data ??
-    planetFor(row.id);
+    planetFor(row.id, row.project_categories?.title);
   const links: Project["links"] = [];
   if (row.demo && link.safeParse(row.demo).success)
     links.push({ label: "Live demo", href: row.demo, kind: "live" });
   if (row.source && link.safeParse(row.source).success)
     links.push({ label: "Source code", href: row.source, kind: "code" });
+  const metrics = Array.isArray(row.metrics)
+    ? row.metrics.filter(
+        (m): m is { value: string; label: string } =>
+          !!m &&
+          typeof m === "object" &&
+          typeof (m as { value?: unknown }).value === "string" &&
+          typeof (m as { label?: unknown }).label === "string",
+      )
+    : [];
+  const videoUrl =
+    row.video_url && link.safeParse(row.video_url).success ? row.video_url : "";
   return {
     id: row.id,
     title: row.title,
@@ -36,19 +47,28 @@ function project(row: Entry): Project {
     tagline: row.body,
     overview: [row.body],
     year: row.created_at.slice(0, 4),
-    role: "—",
-    timeline: "—",
-    team: "—",
+    role: row.role || "—",
+    timeline: row.timeline || "—",
+    team: row.team || "—",
     reflection: row.outcome || "",
     outcome: row.outcome || "—",
     challenge: row.challenge || "—",
+    problem: row.problem || "",
+    solution: row.solution || "",
+    approachSummary: row.approach_summary || "",
+    process: row.process || "",
+    challengeSolution: row.challenge_solution || "",
+    dbArchitecture: row.db_architecture || "",
+    futureImprovements: row.future_improvements || "",
+    videoUrl,
+    relatedSlugs: Array.isArray(row.related_slugs) ? row.related_slugs : [],
     stack: row.project_technologies.flatMap((t) =>
       t.technologies ? [t.technologies.title] : [],
     ),
     approach: row.project_features.map((f) => ({ title: f.title, detail: "" })),
     highlights: row.project_features.map((f) => f.title),
-    cover: media[0] || "/icon.svg",
-    metrics: [],
+    cover: media[0] || "/images/project-fallback.svg",
+    metrics,
     accent: planet.land,
     accentSoft: planet.gold,
     links,

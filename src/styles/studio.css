@@ -93,6 +93,9 @@
   margin: 1.5rem 0;
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
+.console .admin-grid--six {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
 .console .admin-grid article,
 .report-panel,
 .console main > details,

@@ -37,10 +37,34 @@ export async function logout() {
 }
 export async function password(f: FormData) {
   const { db } = await admin();
-  const value = z.string().min(12).max(128).parse(f.get("password"));
-  if ((await db.auth.updateUser({ password: value })).error)
+  const parsed = z
+    .object({
+      password: z.string().min(12).max(128),
+      confirm_password: z.string().min(12).max(128),
+    })
+    .refine((v) => v.password === v.confirm_password)
+    .safeParse({
+      password: f.get("password"),
+      confirm_password: f.get("confirm_password"),
+    });
+  if (!parsed.success) redirect("/admin/account?notice=failed");
+  if ((await db.auth.updateUser({ password: parsed.data.password })).error)
     redirect("/admin/account?notice=failed");
   await logout();
+}
+export async function cleanupOrphans() {
+  const { db } = await admin();
+  const { data, error } = await db.rpc("orphan_storage_paths");
+  if (error || !Array.isArray(data)) redirect("/admin/media?notice=failed");
+  const paths = data
+    .map((r: { path?: string }) => r.path)
+    .filter((p): p is string => typeof p === "string" && /^[a-f0-9-]{36}\.(pdf|webp|png|jpg)$/.test(p));
+  if (paths.length) {
+    const removed = await db.storage.from("portfolio").remove(paths);
+    if (removed.error) redirect("/admin/media?notice=failed");
+  }
+  revalidatePath("/admin/media");
+  redirect("/admin/media?notice=saved");
 }
 const state = z.enum(["draft", "published", "archived"]);
 const title = z.string().trim().min(1).max(150);
@@ -128,8 +152,27 @@ export async function save(f: FormData) {
             seo: z.string().max(300),
             challenge: z.string().max(4000),
             outcome: z.string().max(4000),
+            role: z.string().max(150).optional().default(""),
+            timeline: z.string().max(120).optional().default(""),
+            team: z.string().max(200).optional().default(""),
+            problem: z.string().max(4000).optional().default(""),
+            solution: z.string().max(4000).optional().default(""),
+            approach_summary: z.string().max(4000).optional().default(""),
+            process: z.string().max(4000).optional().default(""),
+            challenge_solution: z.string().max(4000).optional().default(""),
+            db_architecture: z.string().max(4000).optional().default(""),
+            future_improvements: z.string().max(4000).optional().default(""),
           })
           .parse(raw),
+        video_url: optionalUrl.parse(raw.video_url || ""),
+        metrics: lines("metrics").flatMap((line) => {
+          const [value, ...rest] = line.split("|").map((x) => x.trim());
+          return value && rest.length ? [{ value, label: rest.join(" | ") }] : [];
+        }),
+        related_slugs: String(raw.related_slugs || "")
+          .split(",")
+          .map((x) => x.trim())
+          .filter((x) => /^[a-z0-9]+(-[a-z0-9]+)*$/.test(x)),
       };
       if (duplicate) project.state = "draft";
       const edges = lines("diagram").map((s) =>

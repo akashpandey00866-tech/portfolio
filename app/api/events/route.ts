@@ -1,4 +1,5 @@
 import { batchSchema } from "@/lib/analytics";
+import { verifyReceipt } from "@/lib/receipt";
 import { configured, limited, visitor } from "@/lib/supabase/server";
 import { siteConfig } from "@/data/portfolio";
 import { NextRequest, NextResponse } from "next/server";
@@ -49,6 +50,7 @@ export async function POST(req: NextRequest) {
       const { data } = await visitor()
         .from("projects")
         .select("slug")
+        .eq("state", "published")
         .in(
           "slug",
           Array.from(paths, (p) => p.slice(10)),
@@ -93,4 +95,3 @@ export async function POST(req: NextRequest) {
     return done(400);
   }
 }
-import { verifyReceipt } from "@/lib/receipt";

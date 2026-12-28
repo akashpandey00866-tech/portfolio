@@ -1,20 +1,26 @@
 import { visitor, configured } from "@/lib/supabase/server";
+const MIME: Record<string, string> = {
+  pdf: "application/pdf",
+  webp: "image/webp",
+  png: "image/png",
+  jpg: "image/jpeg",
+};
 export async function GET(
   _: Request,
   { params }: { params: Promise<{ path: string }> },
 ) {
   const { path } = await params;
-  if (configured && /^[a-f0-9-]{36}\.(pdf|webp|png|jpg)$/.test(path)) {
+  const match = path.match(/^[a-f0-9-]{36}\.(pdf|webp|png|jpg)$/);
+  if (configured && match) {
+    const ext = match[1];
     const { data } = await visitor().storage.from("portfolio").download(path);
     if (data)
       return new Response(data, {
         headers: {
-          "Content-Type": data.type,
+          "Content-Type": MIME[ext],
           "Cache-Control": "private,no-store",
           "X-Content-Type-Options": "nosniff",
-          "Content-Disposition": path.endsWith(".pdf")
-            ? "attachment"
-            : "inline",
+          "Content-Disposition": ext === "pdf" ? "attachment" : "inline",
         },
       });
   }
