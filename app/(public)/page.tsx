@@ -22,11 +22,18 @@ export default async function HomePage({
   searchParams: Promise<{ inquiry?: string }>;
 }) {
   const { content, projects } = await catalog();
+  const moonSettings=await readMoons(content.site_settings);
   const profileLinks = [
     ...siteConfig.socials,
     {label:"School portal",href:"https://github.com/akashpandey00866-tech/schoolportal"},
     ...(content.profiles ?? []).flatMap(x=>x.url && link.safeParse(x.url).success ? [{label:x.title,href:x.url}] : []),
   ].filter((item,i,links)=>links.findIndex(x=>x.href===item.href)===i);
+  const personalNotes: Record<string,string> = {
+    experiences: "I built a school portal with React, Node.js and Express. Teachers manage records and students check their results.",
+    services: "I build web interfaces, APIs and database-backed apps with React, Express and Cloud Firestore.",
+    site_settings: "In this portfolio I?m exploring how planets and stars can help people find my projects and skills.",
+    resumes: "Akash Pandey ? Second-year B.Tech student at AKTU ? Ghaziabad. My work includes a school results portal and this interactive portfolio.",
+  };
   function chapter(id: string, title: string, key: string) {
     const items = content[key]?.filter((x) => x.title !== "SEO" && x.id !== moonSettingsId);
     return (
@@ -59,7 +66,7 @@ export default async function HomePage({
             </div>
           </article>
         ) : (
-          <p>No {title.toLowerCase()} to show yet.</p>
+          <p>{personalNotes[key]}</p>
         )}
       </section>
     );
@@ -67,11 +74,12 @@ export default async function HomePage({
   return (
     <>
       <div className="relative landing">
-        <MapStage moons={(await readMoons(content.site_settings)).filter(m=>m.visible)} />
+        <MapStage moons={moonSettings.map(m=>m.visible?m:null)} />
         <Hero />
       </div>
       {chapter("about", "About me", "profiles")}
       <Projects
+        moons={moonSettings.filter(m=>m.visible)}
         projects={projects}
         skills={content.technologies?.map((t) => t.title) ?? []}
       />

@@ -92,7 +92,7 @@ try {
   await p.keyboard.press("Control+k");
   await p.getByRole("dialog").waitFor();
   await p.keyboard.press("Escape");
-  await p.getByText("Explore moons", { exact: true }).waitFor();
+  await p.getByRole("button", { name:"Explore moons" }).waitFor();
   await p.getByRole("link", {name:/Projects.*Saturn/}).focus();
   await wait(650);
   await shot("orbit");

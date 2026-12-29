@@ -12,12 +12,20 @@ try{
  const links=p.locator(".exploring [data-world]");
  await links.first().waitFor();
  assert.equal(await links.count(),8);
- await p.waitForFunction(()=>[...document.querySelectorAll(".exploring canvas")].every(el=>el.getContext("2d").getImageData(52,52,1,1).data[3]>0));
- await p.getByRole("button",{name:"Explore moons"}).click();
- await p.getByRole("dialog").getByText("Europa",{exact:true}).click();
- await p.getByText(/Scientists think/).waitFor();
- await p.screenshot({path:"test-output/moons.png"});
- await p.getByRole("button",{name:/Close ×/}).click();
+ await p.waitForFunction(()=>[...document.querySelectorAll(".exploring canvas:not(dialog canvas)")].every(el=>el.getContext("2d").getImageData(52,52,1,1).data[3]>0));
+ assert.equal(await p.locator(".exploring [aria-label*=around]").count(),0);
+ const counts={Mercury:0,Venus:0,Earth:1,Mars:2,Jupiter:115,Saturn:293,Uranus:29,Neptune:16};
+ await p.getByRole("button",{name:"Planet moons"}).click();
+ const reader=p.getByRole("dialog",{name:"Planet moons"});
+ for(const [name,count] of Object.entries(counts)){
+   assert.equal(await p.locator('[data-world="'+name+'"] svg circle').count(),count);
+   await reader.locator("select").selectOption(name);
+   assert.equal(await reader.locator("li").count(),count);
+ }
+ await reader.locator("select").selectOption("Saturn");
+ await reader.locator("input").fill("Titan");
+ await reader.locator("li").filter({hasText:/^Titan/}).first().waitFor();
+ await reader.getByRole("button",{name:"Close"}).click();
  await p.mouse.move(0,0);
  const position=()=>links.first().evaluate(el=>el.style.left);
  const before=await position();
@@ -25,7 +33,7 @@ try{
  assert.notEqual(await position(),before);
  await p.getByText("Pause orbit").click();
  const paused=await position();
- const sky=await p.locator(".exploring canvas").first().boundingBox();
+ const sky=await p.locator(".exploring canvas:not(dialog canvas)").first().boundingBox();
  await p.mouse.move(sky.x+5,sky.y+10);
  await p.mouse.down();
  await p.mouse.move(sky.x+105,sky.y-20,{steps:6});
@@ -59,6 +67,17 @@ try{
  await skills.evaluate(e=>e.scrollIntoView({behavior:"instant"}));
  await p.waitForTimeout(500);
  await p.screenshot({path:"test-output/milky-way.png"});
+ const bodies=skills.locator("[data-planet]");
+ assert.equal(await bodies.count(),8);
+ const phase=()=>bodies.first().evaluate(el=>getComputedStyle(el).offsetDistance);
+ const initial=await phase();
+ await p.waitForTimeout(400);
+ assert.notEqual(await phase(),initial);
+ await p.getByRole("button",{name:"Explore moons"}).click();
+ await p.getByRole("dialog").getByText("Europa",{exact:true}).click();
+ await p.getByText(/Scientists think/).waitFor();
+ await p.screenshot({path:"test-output/moons.png"});
+ await p.getByRole("button",{name:/Close ×/}).click();
  const stars=skills.locator("button[aria-label*=' · ']");
  assert.ok(await stars.count()>8);
  await stars.first().click();

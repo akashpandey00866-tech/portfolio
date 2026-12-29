@@ -25,7 +25,7 @@ const core = [
     },
   },
 ];
-export function MapStage({moons}:{moons:Moon[]}) {
+export function MapStage({moons}:{moons:(Moon|null)[]}) {
   const [map, setMap] = useState(true),
 
     [intro, play] = useState(false),

@@ -480,3 +480,7 @@ This is Part 1 of a four-part process. Future parts will address:
 
 *Built with Next.js 16.5.3, React 19.3.1, Tailwind CSS 4.3.3, shadcn/ui, Three.js 0.187.0, React Three Fiber 9.8.2, React Three Drei 10.7.9, React Three Postprocessing 6.39.6.*
 </details>
+
+## Portfolio video
+
+See [the Nexora launch video brief](BRAG.md) for a reusable Codex prompt and a 20-second storyboard.

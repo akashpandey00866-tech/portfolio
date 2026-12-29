@@ -1,5 +1,6 @@
+import { ContactShip } from "./contact-flight";
 import type { CSSProperties } from "react";
-import { ArrowDownRight, ArrowUpRight } from "lucide-react";
+import { ArrowDownRight } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { heroStats, siteConfig } from "@/data/portfolio";
@@ -48,7 +49,7 @@ export function Hero() {
               className="hero-in mt-4 max-w-xl text-[0.95rem] leading-relaxed text-muted-foreground sm:text-base"
               style={delay(310)}
             >
-              I’m Akash Pandey, a second-year B.Tech student at AKTU in Ghaziabad. Choose Explore orbit to visit each section, or scroll down to see my projects.
+              I’m Akash Pandey, a second-year B.Tech student at AKTU in Ghaziabad. Scroll down to see my projects.
             </p>
 
             <div
@@ -61,12 +62,7 @@ export function Hero() {
                   <ArrowDownRight aria-hidden="true" />
                 </a>
               </Button>
-              <Button asChild size="lg" variant="secondary">
-                <a href="#contact">
-                  Contact me
-                  <ArrowUpRight aria-hidden="true" />
-                </a>
-              </Button>
+              <ContactShip/>
             </div>
 
             <dl

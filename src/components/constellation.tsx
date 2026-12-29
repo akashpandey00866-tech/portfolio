@@ -1,4 +1,6 @@
 "use client";
+import type { Moon } from "@/lib/moons";
+import { SkillSystem } from "./solar";
 import css from "./milky-way.module.css";
 import {useExperience} from "./providers/experience-provider";
 import {track} from "@/lib/analytics"
@@ -15,11 +17,13 @@ const stars = [
 ];
 const star = (i: number) => stars[i % stars.length];
 export function Constellation({
+  moons,
   tools,
   projects,
   tech,
   choose,
 }: {
+  moons: Moon[];
   tools: string[];
   projects: Project[];
   tech: string;
@@ -27,6 +31,8 @@ export function Constellation({
 }) {
   const [query,search]=useState("");
   const [turn,rotate]=useState(0);
+  const [paused,pause]=useState(false);
+  const [zoom,scale]=useState(1);
   const [hover,highlight]=useState("");
   const start=useRef(0);
   const professional=useProfessional();
@@ -39,11 +45,11 @@ export function Constellation({
     choose(tech===tool?"":tool);
   }
   const active=hover||tech;
-  return <section id="expertise" className="chapter">
+  return <section id="expertise" className={"chapter "+(professional?"":css.galaxy)}>
     <h2>{professional?"Skills":"Milky Way of skills"}</h2>
-    <p>{!professional && "Drag the galaxy to rotate it. "}Choose a star or skill to see the projects that use it.</p>
+    <p>{!professional && "Drag to rotate the solar system. Tap a moon for a fact. "}Choose a star or skill to see the projects that use it.</p>
     {!tools.length?<p>No skills added yet.</p>:<div className={css.layout} style={professional?{gridTemplateColumns:"1fr"}:undefined}>
-      {!professional&&<div className={css.frame}
+      {!professional&&<div className={css.frame} data-run={motionEnabled&&!paused} style={{"--zoom":zoom,"--pan":turn*1.2+"px"} as CSSProperties}
         onPointerDown={e=>{
           if((e.target as Element).closest("button"))return;
           start.current=e.clientX;
@@ -56,14 +62,16 @@ export function Constellation({
           rotate(t=>t+delta*0.45);
         }}>
         <div className={css.info}>{active?star(tools.indexOf(active))+" · "+active:skills.length+" skills"}</div>
+        <SkillSystem moons={moons} turn={turn} paused={paused} pause={pause}/>
         <div className={css.disc}>
           <div className={css.orbit} style={{"--spin":turn+"deg",transition:motionEnabled?"transform 80ms linear":"none"} as CSSProperties}>
+
             {skills.map(({tool,i,name})=>{
-              const r=12+31*Math.sqrt((i+0.25)/tools.length);
-              const a=i*2.399963;
+              const r=44+(i*7%5);
+              const a=2*Math.PI*i/tools.length;
               return <button className={css.node} key={tool}
                 style={{left:(50+r*Math.cos(a))+"%",top:(50+r*Math.sin(a))+"%","--light":["#ffbc65","#6ac5ff","#72ffe1"][i%3]} as CSSProperties}
-                aria-label={name+" · "+tool} aria-pressed={tech===tool}
+                aria-label={name+" · "+tool} aria-pressed={tech===tool} data-lit={hover===tool}
                 onPointerEnter={()=>highlight(tool)} onPointerLeave={()=>highlight("")}
                 onFocus={()=>highlight(tool)} onBlur={()=>highlight("")}
                 onClick={()=>select(tool)}>
@@ -74,7 +82,9 @@ export function Constellation({
         </div>
         <div className={css.buttons}>
           <button aria-label="Turn left" onClick={()=>rotate(turn-20)}>↶</button>
-          <button onClick={()=>rotate(0)}>Reset</button>
+          <button aria-label="Zoom out" onClick={()=>scale(z=>Math.max(.65,z-.15))}>-</button>
+          <button onClick={()=>{rotate(0);scale(1)}}>Reset</button>
+          <button aria-label="Zoom in" onClick={()=>scale(z=>Math.min(1.6,z+.15))}>+</button>
           <button aria-label="Turn right" onClick={()=>rotate(turn+20)}>↷</button>
         </div>
       </div>}
@@ -88,7 +98,7 @@ export function Constellation({
         </div>}
         <div className={css.list}>
           {!skills.length&&<p>No match. Try a different name.</p>}
-          {skills.map(({tool,name})=><button key={tool} aria-pressed={tech===tool}
+          {skills.map(({tool,name})=><button key={tool} aria-pressed={tech===tool} data-lit={hover===tool}
             onPointerEnter={()=>highlight(tool)} onPointerLeave={()=>highlight("")}
             onFocus={()=>highlight(tool)} onBlur={()=>highlight("")} onClick={()=>select(tool)}>
             ✦ {tool}<small>{name}</small>
@@ -96,6 +106,6 @@ export function Constellation({
         </div>
       </div>
     </div>}
-    {!professional&&<small className={css.credit}><a href="https://www.eso.org/public/images/eso1339g/">Milky Way illustration</a> · NASA/JPL-Caltech/ESO/R. Hurt · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Stars mark skills, not sky positions.</small>}
+    {!professional&&<small className={css.credit}><a href="https://www.eso.org/public/images/eso1339g/">Milky Way illustration</a> · NASA/JPL-Caltech/ESO/R. Hurt · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Sky based on <a href="https://github.com/ofrohn/d3-celestial">D3-Celestial star data</a>. Bright markers represent skills. Sizes and distances are simplified.</small>}
   </section>
 }

@@ -469,12 +469,13 @@ body {
  .landing:has(.exploring) .hero-title > span {display:inline}
  .landing:has(.exploring) .hero-title > span + span:before {content:" "}
  .landing:has(.exploring) .hero-copy p.mt-4 {font-size:.85rem}
- .landing:has(.exploring) .hero-copy .hero-in.mt-8 {display:none}
+ .landing:has(.exploring) .hero-copy .hero-in.mt-8 {display:flex}
+ .landing:has(.exploring) .hero-copy .hero-in.mt-8 a[href="#missions"] {display:none}
  .landing .stage.exploring {margin-top:.9rem}
 }
 
 .stage.exploring .controls {order:-1;justify-content:center;margin-block:.25rem .75rem}
-@media(max-width:850px){.universe .stage.exploring {padding-top:9.5rem}}
+
 
 .star-chart {cursor:grab;touch-action:pan-y;user-select:none}
 .star-chart button {cursor:pointer}
@@ -492,3 +493,19 @@ body {
  }
 }
 @keyframes login-stars {to {transform:translate3d(4%,3%,0)}}
+
+/* Keep decorative orbits behind the other sections. */
+.landing:has(.exploring) {
+  background:radial-gradient(1px at 26% 62%,#bbe0fc99,transparent),
+    radial-gradient(1.4px at 72% 30%,#fff3be80,transparent),
+    radial-gradient(ellipse at 68% 47%,#092329,#030609 65%);
+  background-size:97px 127px,157px 171px,100% 100%;
+  box-shadow:0 0 0 100vmax #030609;
+  clip-path:inset(0 -100vmax);
+}
+.landing:has(.exploring) .hero-shell {padding-inline:0;max-width:100%}
+.landing:has(.exploring) #home {padding-inline:0}
+@media(min-width:1001px){
+ .landing:has(.exploring){padding-inline:5%;grid-template-columns:36% minmax(0,1fr)}
+ .landing:has(.exploring) .hero-title{font-size:clamp(3rem,5.3vw,5rem)}
+}

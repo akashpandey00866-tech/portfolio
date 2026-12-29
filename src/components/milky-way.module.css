@@ -1,26 +1,37 @@
-.layout {display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;margin-block:1.5rem}
-.frame {position:relative;isolation:isolate;border-radius:24px;border:1px solid #274043;overflow:hidden;background:#010408 radial-gradient(ellipse,#0c2337,#010306 72%);display:grid;place-items:center;min-height:440px;touch-action:pan-y;cursor:grab;user-select:none}
-.frame:active {cursor:grabbing}
-.disc {position:relative;width:95%;aspect-ratio:1;transform:perspective(1000px) rotateZ(-17deg) rotateX(39deg);transform-style:preserve-3d}
-.orbit {position:absolute;inset:0;transform-style:preserve-3d;transform:rotateZ(var(--spin,0deg))}
-.orbit::before {content:"";position:absolute;inset:-6%;background:url("/images/milky-way.jpg") center/cover;mask-image:radial-gradient(circle,#000 42%,transparent 68%)}
-.orbit::after {content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle,#fff8cf75,transparent 12%,transparent 58%);mix-blend-mode:screen}
-.node {position:absolute;width:40px;height:40px;border:0;transform:translate(-50%,-50%) rotateZ(calc(-1 * var(--spin,0deg))) rotateX(-39deg) rotateZ(17deg);cursor:pointer;display:grid;place-items:center;border-radius:50%;color:white}
-.node::after {content:"";position:absolute;width:9px;height:9px;border-radius:50%;background:white;box-shadow:0 0 5px 2px var(--light),0 0 18px 5px var(--light)}
+
+.galaxy:global(.chapter){width:100%;max-width:none;padding-inline:0;text-align:center;overflow:clip;background:#02060b}
+.galaxy>p,.galaxy>h2{padding-inline:1rem}
+.layout {margin-block:1rem}
+.frame {position:relative;isolation:isolate;display:grid;place-items:center;grid-template-columns:minmax(0,1fr);padding-block:65px;touch-action:pan-y;cursor:grab;user-select:none;overflow:hidden;background:radial-gradient(ellipse,#07162266,#02060b)}
+.frame:active{cursor:grabbing}
+.frame::before,.frame::after{content:"";position:absolute;inset:-16%;pointer-events:none;z-index:-1;translate:var(--pan) 0}
+.frame::before{background:url("/images/milky-way.jpg") center/cover;opacity:.48;mask-image:linear-gradient(transparent 10%,black 35%,black 70%,transparent 90%);translate:0 0}
+.frame::after{background:url("/images/star-field.webp") center/1450px auto repeat;background-position:calc(50% + var(--pan)) center;translate:0 0}
+.disc {position:relative;grid-area:1/1;width:min(93%,680px);aspect-ratio:1;pointer-events:none;z-index:2}
+.orbit {position:absolute;inset:0;transform:rotateZ(var(--spin,0deg))}
+.frame>[role=group],.disc{scale:var(--zoom);transition:scale .25s}
+@keyframes drift{0%,100%{translate:-4% 1%}50%{translate:4% -2%}}
+@keyframes travel{to{transform:translateX(5%)}}
+.frame[data-run=true]:not(:has(dialog[open],:focus-visible,.node:hover,[data-planet]:hover)) :is([role=group],.disc){animation-play-state:running}
+.frame>[role=group]{animation:drift 32s ease-in-out infinite paused}
+.frame::after{animation:travel 45s linear infinite alternate paused}
+.frame[data-run=true]::after{animation-play-state:running}
+.node {position:absolute;width:40px;height:40px;border:0;transform:translate(-50%,-50%) rotateZ(calc(-1 * var(--spin,0deg))) ;pointer-events:auto;cursor:pointer;display:grid;place-items:center;border-radius:50%;color:white}
+.node::after {content:"";position:absolute;width:6px;height:6px;border-radius:50%;background:white;box-shadow:0 0 5px 2px var(--light),0 0 18px 5px var(--light)}
 .node::before {content:"";position:absolute;width:32px;height:32px;clip-path:polygon(50% 0,54% 46%,100% 50%,54% 54%,50% 100%,46% 54%,0 50%,46% 46%);background:white}
-.node:is(:hover,:focus-visible,[aria-pressed=true]) {outline:1px solid #f6cf76;z-index:5}
+.node:is(:hover,:focus-visible,[aria-pressed=true],[data-lit=true]) {outline:1px solid #f6cf76;z-index:5}
 .node span {position:absolute;top:98%;background:#01060ee8;color:white;font-weight:600;padding:.24rem .55rem;border-radius:8px;white-space:nowrap;opacity:0;pointer-events:none;font-size:.8rem}
-.node:is(:hover,:focus-visible,[aria-pressed=true]) span {opacity:1}
+.node:is(:hover,:focus-visible,[aria-pressed=true],[data-lit=true]) span {opacity:1}
 .info,.buttons {position:absolute;z-index:3;display:flex;align-items:center;gap:.5rem}
-.info {left:18px;top:16px;font-size:.85rem;color:#a1e7dc;pointer-events:none}
+.info {left:18px;bottom:18px;max-width:45%;font-size:.85rem;color:#a1e7dc;pointer-events:none}
 .buttons {right:14px;bottom:14px}
 .buttons button,.clear {cursor:pointer;padding:.4rem .75rem;border:1px solid #527573;border-radius:999px;background:#051114ed;color:#ccfdec;font-size:.85rem}
-.panel {border:1px solid #274043;background:#041011e8;padding:1rem;border-radius:20px;display:flex;flex-direction:column;gap:.7rem;max-height:660px}
+.panel {overflow:auto;padding:1rem;max-width:1100px;margin:auto;align-items:center;display:flex;flex-direction:column;gap:.7rem;max-height:660px}
 .panel label {color:white;font-size:1.1rem;font-weight:600}
-.panel input {background:#0d2024;border-radius:10px;color:white;padding:.75rem;width:100%;font-size:1rem}
-.list {overflow:auto;min-height:150px;scrollbar-color:#27705c transparent}
-.list button {display:flex;align-items:center;gap:.45rem;border-bottom:1px solid #183331;width:100%;text-align:left;padding:.75rem .55rem;cursor:pointer;color:#e8f7f3;border-radius:8px}
-.list button:is(:hover,[aria-pressed=true]) {background:#104e41}
+.panel input {background:#0d2024;border-radius:10px;color:white;padding:.75rem;width:min(100%,410px);font-size:1rem}
+.list {display:flex;flex-wrap:wrap;justify-content:center;gap:.25rem 1rem;overflow:auto;scrollbar-color:#27705c transparent}
+.list button {display:flex;align-items:center;gap:.45rem;text-align:left;padding:.75rem .55rem;cursor:pointer;color:#e8f7f3;border-radius:8px}
+.list button:is(:hover,[aria-pressed=true],[data-lit=true]) {background:#104e41}
 .list small {margin-left:auto;color:#94d8ca}
 .focus {color:#f6d391;overflow-wrap:anywhere}
 .focus a {display:block;font-size:.95rem;margin-top:.4rem}
@@ -28,9 +39,17 @@
 @media(max-width:840px){
  .layout{grid-template-columns:minmax(0,1fr)}
  .panel {max-height:435px}
- .disc {width:100%;transform:rotateZ(-17deg) rotateX(26deg)}
+ .disc {width:min(93%,680px)}
  .frame {min-height:390px}
  .node {width:29px;height:29px}
  .node::after{width:7px;height:7px}
  .node::before{width:21px;height:21px}
+}
+
+@media(max-width:600px){
+ .frame{padding-block:75px 95px}
+ .info{bottom:59px;left:0;width:100%;max-width:none;justify-content:center}
+ .buttons{left:0;right:0;justify-content:center}
+ .list button{font-size:.8rem;padding:.5rem .15rem}
+ .node span{display:none}
 }

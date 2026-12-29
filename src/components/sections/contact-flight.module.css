@@ -1,0 +1,27 @@
+.launch {
+ display:inline-flex;position:relative;align-items:center;gap:.35rem;
+ min-height:52px;padding:0 1rem 0 .25rem;border-radius:40px;
+ color:#ecfffa;background:linear-gradient(100deg,#0b403f99,#041218ba);
+ border:1px solid #4ee7c05c;font-size:.95rem;font-weight:600;white-space:nowrap;
+}
+.launch:is(:hover,:focus-visible){border-color:#5af9d5;box-shadow:0 0 28px #21e2c335}
+.ship,.flight {background:url("/contact-ship.svg") center/contain no-repeat;filter:drop-shadow(-4px 1px 6px #39e8c778)}
+.ship {width:72px;height:45px;pointer-events:none;transform:rotate(-18deg)}
+@keyframes patrol {
+ 0%,100%{transform:perspective(220px) translate(-3px,3px) rotate(-10deg) rotateX(24deg)}
+ 25%{transform:perspective(220px) translate(4px,-4px) rotate(-26deg) rotateX(-12deg)}
+ 50%{transform:perspective(220px) translate(6px,1px) rotate(-5deg) rotateX(-32deg)}
+ 75%{transform:perspective(220px) translate(0,4px) rotate(6deg) rotateX(12deg)}
+}
+@media(prefers-reduced-motion:no-preference){
+ :global(html:not(.motion-off)) .ship{animation:patrol 3.6s ease-in-out infinite}
+}
+.launch[data-launched] .ship{visibility:hidden}
+.flight {position:fixed;left:0;top:0;width:clamp(94px,10vw,142px);aspect-ratio:5/3;pointer-events:none;z-index:2147483646;will-change:transform}
+.flight::before,.flight::after{
+ content:"";position:absolute;right:85%;top:45%;height:10%;width:150%;
+ background:linear-gradient(90deg,transparent,#00e8bf72 58%,#cafff9);
+ clip-path:polygon(0 50%,100% 0,100% 100%);filter:blur(1px);
+}
+.flight::after{height:4%;top:48%;width:185%;background:linear-gradient(90deg,transparent,white)}
+@media(max-width:600px){.launch{min-height:43px;font-size:.86rem}.ship{width:62px;height:39px}}

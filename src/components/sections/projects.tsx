@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { type Project, type ProjectCategory } from "@/data/portfolio";
 import { cn } from "@/lib/utils";
 
+import type { Moon } from "@/lib/moons";
 import { Constellation } from "../constellation";
 import { Galaxy } from "../map";
 import { useProfessional } from "../mode";
@@ -18,9 +19,11 @@ type Filter = "All" | ProjectCategory;
 
 export function Projects({
   projects,
+  moons,
   skills,
 }: {
   projects: Project[];
+  moons: Moon[];
   skills: string[];
 }) {
   const projectCategories = useMemo(
@@ -74,7 +77,7 @@ export function Projects({
 
   return (
     <>
-      <Constellation
+      <Constellation moons={moons}
         tools={tools}
         projects={projects}
         tech={tech}
