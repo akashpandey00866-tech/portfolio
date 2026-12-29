@@ -34,7 +34,7 @@
 
 :root {
   --background: #030507;
-  --foreground: #F8FAFC;
+  --foreground: rgb(249 252 255 / 98%);
   --card: #090E12;
   --card-foreground: #F8FAFC;
   --popover: #0b1020;
@@ -44,7 +44,7 @@
   --secondary: #080F1F;
   --secondary-foreground: #F8FAFC;
   --muted: #121729;
-  --muted-foreground: #94A3B8;
+  --muted-foreground: rgb(213 228 241 / 94%);
   --accent: #D4AF37;
   --accent-foreground: #0b0718;
   --destructive: #ff6b81;
@@ -392,7 +392,7 @@
   gap: 0.65rem;
   font-family: var(--font-mono-family);
   font-size: 0.68rem;
-  font-weight: 500;
+  font-weight: 400;
   letter-spacing: 0.22em;
   line-height: 1.4;
   text-transform: uppercase;
@@ -468,7 +468,7 @@
 .hero-title {
   font-family: var(--font-display-family);
   font-size: clamp(3.35rem, 9.2vw, 8.25rem);
-  font-weight: 700;
+  font-weight: 400;
   line-height: 0.86;
   letter-spacing: -0.055em;
   text-transform: uppercase;
@@ -572,7 +572,7 @@
 .section-title {
   font-family: var(--font-display-family);
   font-size: clamp(2.1rem, 4.4vw, 3.65rem);
-  font-weight: 600;
+  font-weight: 400;
   line-height: 1.03;
   letter-spacing: -0.04em;
 }

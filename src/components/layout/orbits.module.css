@@ -1,79 +1,63 @@
 .sky {
   position: absolute;
   inset: 0;
-  perspective: 850px;
-  pointer-events: none;
   overflow: hidden;
+  background: radial-gradient(ellipse at 72% 45%, #083337, #050a19 62%, #02060b);
 }
-.dust {
+.sky::before, .dust, .dust::before {
+  content: "";
   position: absolute;
-  inset: -18%;
-  background:
-    radial-gradient(1.6px at 11% 27%, #ffd18f, transparent),
-    radial-gradient(1px at 72% 41%, #fff, transparent),
-    radial-gradient(1.4px at 16% 81%, #99ffe5, transparent),
-    radial-gradient(1px at 55% 64%, white, transparent);
-  background-size: 171px 189px, 115px 149px, 237px 221px, 89px 103px;
-  opacity: .6;
+  inset: -10%;
 }
-.system {
-  position: absolute;
-  width: min(64vw, 54rem);
-  aspect-ratio: 1;
-  top: 29%;
-  right: -21%;
-  transform: rotateZ(-29deg) rotateX(60deg);
-  transform-style: preserve-3d;
+.sky::before {
+  background: url("/images/milky-way.jpg") 60% center/cover;
+  opacity: .44;
+  filter: hue-rotate(-28deg) saturate(1.45);
 }
-.system:last-child {
-  top: 2%;
-  right: auto;
-  left: -26%;
-  scale: .72;
-  transform: rotateZ(35deg) rotateX(64deg);
+.dust, .dust::before {
+  background: url("/images/star-field.webp") center/1250px auto repeat;
+  mix-blend-mode: screen;
 }
-.path {
+.dust::before {
+  inset: -95px;
+  background-size: 1900px auto;
+  opacity: .64;
+}
+.sky::after {
+  content: "";
   position: absolute;
   inset: 0;
-  transform-style: preserve-3d;
-  border-radius: 50%;
-  border: 1px solid #ffc57c30;
-  box-shadow: 0 0 20px #fabb4a0a;
+  background: linear-gradient(105deg, #01061280, transparent 75%);
 }
-.path:nth-child(2) { inset: 13%; border-color: #61ffd527; }
-.path:nth-child(3) { inset: 24%; }
-.moon {
+.meteor {
   position: absolute;
-  left: 50%;
-  top: 0;
-  width: clamp(20px, 4.6vw, 80px);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  translate: -50% -50%;
-  transform: rotateX(-60deg);
-  background: radial-gradient(circle at 65% 75%, #02050b 25%, #09191d 52%, #266d60 72%, #f3deaa);
-  box-shadow: -1px -1px 2px #68eac388, 0 0 24px #19d8ac18;
-  opacity: .78;
+  top: 9%;
+  left: 49%;
+  width: 110px;
+  height: 1px;
+  background: linear-gradient(90deg, #d5ffff, #8acaff66, transparent);
+  opacity: 0;
 }
-.path:nth-child(2) .moon { width: 9px; background: #ffe0a3; box-shadow: 0 0 15px #ffad44; }
-.path:nth-child(3) .moon { width: 22px; filter: sepia(1); }
+.meteor:nth-child(3) { top: 53%; left: 84%; }
+.meteor:nth-child(4) { top: 66%; left: 28%; }
 @media (prefers-reduced-motion: no-preference) {
-  :global(html:not(.motion-off)) .dust { animation: drift 45s linear infinite alternate; }
-  :global(html:not(.motion-off)) .path { animation: revolve 135s linear infinite; }
-  :global(html:not(.motion-off)) .path:nth-child(2) { animation-duration: 84s; animation-delay: -52s; }
-  :global(html:not(.motion-off)) .path:nth-child(3) { animation-duration: 105s; animation-direction: reverse; }
-  :global(html:not(.motion-off)) .system:last-child .path { animation-delay: -43s; }
+  :global(html:not(.motion-off)) .sky::before { animation: glide 42s ease-in-out infinite alternate; }
+  :global(html:not(.motion-off)) .dust { animation: drift 19s linear infinite alternate; }
+  :global(html:not(.motion-off)) .dust::before { animation: drift 9s linear infinite alternate; }
+  :global(html:not(.motion-off)) .meteor { animation: streak 19s linear infinite; }
+  :global(html:not(.motion-off)) .meteor:nth-child(3) { animation-delay: -13s; }
+  :global(html:not(.motion-off)) .meteor:nth-child(4) { animation-delay: -6s; }
 }
-@keyframes faceCamera { to { transform: rotateZ(-360deg) rotateX(-60deg); } }
-@media (prefers-reduced-motion: no-preference) {
-  :global(html:not(.motion-off)) .moon {
-    animation: inherit;
-    animation-name: faceCamera;
-  }
+@keyframes glide {
+  from { transform: translate3d(-5%, 4%, 0) scale(1.05); }
+  to { transform: translate3d(6%, -4%, 0) scale(1.14); }
 }
-@keyframes drift { to { transform: translate3d(10%, -8%, 0); } }
-@keyframes revolve { to { transform: rotateZ(360deg); } }
-@media(max-width:700px) {
-  .system { width: 100vw; right: -55%; opacity: .6; }
-  .system:last-child { left: -60%; top: 64%; }
+@keyframes drift {
+  from { transform: translate3d(0, 45px, 0); }
+  to { transform: translate3d(0, -45px, 0); }
+}
+@keyframes streak {
+  0% { transform: rotate(-30deg); opacity: 0; }
+  1% { opacity: .85; }
+  5%, 100% { transform: rotate(-30deg) translateX(-43vmax); opacity: 0; }
 }

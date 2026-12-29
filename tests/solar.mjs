@@ -79,7 +79,7 @@ try{
  await p.getByLabel("Find a skill or space object").fill("");
  await p.getByLabel("Pause ambient motion").first().click();
  await p.waitForFunction(()=>document.documentElement.classList.contains("motion-off"));
- assert.equal(await bodies.first().evaluate(el=>getComputedStyle(el).animationPlayState),"paused");
+ assert.equal(await bodies.first().evaluate(el=>getComputedStyle(el.parentElement).animationPlayState),"paused");
  assert.deepEqual(errors,[]);
  console.log("Planets, drag, pause, links and satellite motion passed");
 }finally{await browser.close()}

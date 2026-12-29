@@ -3,7 +3,7 @@ import { useState, useRef } from "react";
 import { useProfessional } from "./mode";
 import { useExperience } from "./providers/experience-provider";
 import { SkillSystem } from "./solar";
-import type { Skill } from "@/lib/skills";
+import { planets, type Skill } from "@/lib/skills";
 import css from "./milky-way.module.css";
 
 export function Constellation({ skills }: { skills: Skill[] }) {
@@ -30,7 +30,7 @@ export function Constellation({ skills }: { skills: Skill[] }) {
       <h1>{professional ? "Skills" : "Milky Way of skills"}</h1>
       <p>
         {!professional &&
-          "Drag to rotate. Choose a planet, moon or asteroid to explore its skill."}
+          "Drag to rotate. Select a planet or its moons to explore their skills."}
       </p>
       {!professional && (
         <div
@@ -39,7 +39,6 @@ export function Constellation({ skills }: { skills: Skill[] }) {
           style={
             {
               "--zoom": zoom,
-              "--pan": turn * 1.2 + "px",
             } as React.CSSProperties
           }
           onPointerDown={(e) => {
@@ -110,20 +109,47 @@ export function Constellation({ skills }: { skills: Skill[] }) {
         />
         <div className={css.list}>
           {!matches.length && <p>No skill found.</p>}
-          {matches.map((s) => (
-            <a
-              key={s.slug}
-              href={"/skills/" + s.slug}
-              data-lit={hover === s.slug}
-              onPointerEnter={() => highlight(s.slug)}
-              onPointerLeave={() => highlight("")}
-              onFocus={() => highlight(s.slug)}
-              onBlur={() => highlight("")}
-            >
-              {s.name}
-              <small>{s.body} &#8599;</small>
-            </a>
-          ))}
+          {[planets.slice(0, 5), [...planets.slice(5), "Asteroids"]].map(
+            (column, index) => (
+              <div className={css.column} key={index}>
+                {column.map((name) => {
+                  const items = matches.filter((s) =>
+                    s.kind === "asteroid"
+                      ? name === "Asteroids"
+                      : (s.parent || s.body) === name,
+                  );
+                  if (!items.length) return null;
+                  const n = planets.indexOf(name);
+                  return (
+                    <div className={css.family} key={name} data-group={name}>
+                      {items.map((s) => (
+                        <a
+                          key={s.slug}
+                          href={"/skills/" + s.slug}
+                          data-kind={s.kind}
+                          data-lit={hover === s.slug}
+                          onPointerEnter={() => highlight(s.slug)}
+                          onPointerLeave={() => highlight("")}
+                          onFocus={() => highlight(s.slug)}
+                          onBlur={() => highlight("")}
+                        >
+                          <small>
+                            {s.kind === "planet"
+                              ? String(n + 1).padStart(2, "0") + " "
+                              : s.kind === "moon"
+                                ? "\u21b3 "
+                                : "\u25c7 "}
+                            {s.body}
+                          </small>
+                          <strong>{s.name}</strong>
+                        </a>
+                      ))}
+                    </div>
+                  );
+                })}
+              </div>
+            ),
+          )}
         </div>
       </div>
       {!professional && (
@@ -136,7 +162,8 @@ export function Constellation({ skills }: { skills: Skill[] }) {
           <a href="https://github.com/ofrohn/d3-celestial">
             D3-Celestial star data
           </a>
-          . Orbits represent skills.
+          . Planet sizes reflect moon counts. Only moons with assigned skills
+          are shown.
         </small>
       )}
     </section>

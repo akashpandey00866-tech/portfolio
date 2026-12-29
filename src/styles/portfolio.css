@@ -47,7 +47,7 @@ body {
   width: 100%;
   padding: 0 1rem;
   font-size: 11px;
-  color: #b2c5c0;
+  color: rgb(217 234 231 / 95%);
   text-align: center;
   z-index: 3;
 }
@@ -66,12 +66,12 @@ body {
   padding: 4rem 0;
   scroll-margin-top: 5rem;
   border-top: 1px solid #94a3b833;
-  color: #bccacb;
+  color: rgb(222 236 242 / 95%);
 }
 .chapter h2,
 .console h1,
 .showcase h2 {
-  font: 600 clamp(2rem, 4vw, 3.8rem)/1.1 var(--font-display-family);
+  font: 400 clamp(2rem, 4vw, 3.8rem)/1.1 var(--font-display-family);
   letter-spacing: -0.045em;
   margin: 0 0 1.6rem;
   color: #f8fafc;
@@ -181,7 +181,7 @@ body {
 .fields button:first-of-type {
   color: #030507;
   background: #00d9a3;
-  font-weight: bold;
+  font-weight: 400;
 }
 .console {
   background:
@@ -385,7 +385,7 @@ body {
   inset: 36% 0 auto;
   z-index: 2;
   text-align: center;
-  font: bold clamp(1.8rem, 4vw, 4rem) var(--font-display-family);
+  font: 400 clamp(1.8rem, 4vw, 4rem) var(--font-display-family);
   color: #f5d78e;
   animation: arrive 3.4s both;
   pointer-events: none;
@@ -494,15 +494,6 @@ body {
 }
 @keyframes login-stars {to {transform:translate3d(4%,3%,0)}}
 
-/* Keep decorative orbits behind the other sections. */
-.landing:has(.exploring) {
-  background:radial-gradient(1px at 26% 62%,#bbe0fc99,transparent),
-    radial-gradient(1.4px at 72% 30%,#fff3be80,transparent),
-    radial-gradient(ellipse at 68% 47%,#092329,#030609 65%);
-  background-size:97px 127px,157px 171px,100% 100%;
-  box-shadow:0 0 0 100vmax #030609;
-  clip-path:inset(0 -100vmax);
-}
 .landing:has(.exploring) .hero-shell {padding-inline:0;max-width:100%}
 .landing:has(.exploring) #home {padding-inline:0}
 @media(min-width:1001px){
@@ -513,7 +504,7 @@ body {
 .portfolio-page{padding-top:7.5rem;min-height:85svh}
 .orbit-back{display:block;margin:auto;width:min(100% - 2.5rem,76rem);padding-block:.8rem;color:#85f4d8}
 .portfolio-page .chapter{padding-block:1.5rem 4rem}
-.portfolio-page h1{color:#fff;font-size:clamp(2rem,4vw,3.5rem);font-weight:600;letter-spacing:-.045em;line-height:1.1;margin-bottom:1rem}
+.portfolio-page h1{color:#fff;font-size:clamp(2rem,4vw,3.5rem);font-weight: 400;letter-spacing:-.045em;line-height:1.1;margin-bottom:1rem}
 .portfolio-page #missions{padding-top:2rem}
 .portfolio-page #contact{max-width:760px}
 .portfolio-page #contact .fields{margin-top:1.5rem}
@@ -522,7 +513,34 @@ body {
 .skill-detail small{color:#72ebce;font: .8rem monospace;text-transform:uppercase;letter-spacing:.14em}
 .skill-detail h1{margin-top:1rem;overflow-wrap:anywhere}
 .skill-detail h2{font-size:1.35rem;margin:1.8rem 0 .4rem}
-.skill-detail p{max-width:66ch;line-height:1.8;margin-bottom:.75rem;color:#bdcdd2}
+.skill-detail p{max-width:66ch;line-height:1.8;margin-bottom:.75rem;color:rgb(221 234 243 / 95%)}
 .skill-project{display:block;clear:both;padding-block:1rem;border-top:1px solid #9af5dd35}
 
 .portfolio-page{pointer-events:auto}
+
+/* Keep copy legible above stars without fading its containing layout. */
+:where(.universe,.professional,.console) :is(p,li,dt,dd,small,label,h1,h2,h3,h4){text-shadow:0 1px 3px #0009}
+:where(.universe,.professional,.console) :is([class*="text-muted-foreground/"],[class*="text-foreground/"]){color:rgb(226 238 247 / 94%)}
+:where(.universe,.professional,.console) :is(.text-aurora,.text-gradient-warm){text-shadow:none}
+:where(.universe,.professional,.console) :is(input,textarea)::placeholder{color:#b6c7d2}
+
+/* Leave the entire skill map and search field available for interaction. */
+:is(.universe,.professional):has(#expertise) > .mode {
+  position:absolute;
+  top:7.5rem;
+  bottom:auto;
+  right:max(1rem,calc((100% - 76rem)/2));
+}
+@media(max-width:480px){
+  :is(.universe,.professional):has(#expertise) > .mode{font-size:.74rem;padding:.55rem .7rem}
+}
+
+/* Regular lettering over the moving sky. */
+:is(.universe,.professional,.console) :is(h1,h2,h3,h4,h5,h6,strong,b,button,a,label,th,.hero-title,.section-title,.font-display,[class*="font-semibold"],[class*="font-bold"],[class*="font-medium"]) {
+  font-weight: 400;
+}
+:is(.universe,.professional,.console) :is(h1,h2,.section-title) { color: #86f6dc; }
+:is(.universe,.professional,.console) :is(h3,h4,dt) { color: #ffda92; }
+:is(.universe,.professional,.console) :is(p,li,dd) { color: #c7deff; }
+:is(.universe,.professional,.console) .hero-title > span:not(.text-aurora) { color: #9deaff; }
+.universe .chapter article:not(.skill-detail) p,.console p { color: #c7deff; }

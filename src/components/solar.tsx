@@ -451,7 +451,6 @@ const planets: Planet[] = [
   "Uranus",
   "Neptune",
 ];
-const sizes = [4, 5, 5.4, 4.4, 8.5, 7.4, 6, 5.8];
 
 function Asteroids() {
   return (
@@ -492,7 +491,45 @@ export function SkillSystem({
   hover: string;
 }) {
   const { motionEnabled } = useExperience();
-  const outer = skills.slice(8);
+  const rocks = skills.filter((s) => s.kind === "asteroid");
+  const display = (s: Skill, extra?: React.CSSProperties) => (
+    <a
+      href={"/skills/" + s.slug}
+      data-object={s.kind}
+      data-planet={s.kind === "planet" ? s.body : undefined}
+      data-parent={s.parent || undefined}
+      aria-label={s.body + " - " + s.name}
+      className={css.target}
+      style={extra}
+      data-lit={hover === s.slug}
+      onPointerEnter={() => highlight(s.slug)}
+      onPointerLeave={() => highlight("")}
+      onFocus={() => highlight(s.slug)}
+      onBlur={() => highlight("")}
+    >
+      <div
+        className={
+          s.body === "Saturn"
+            ? css.saturn
+            : s.kind === "asteroid"
+              ? css.rock
+              : css.planet
+        }
+      >
+        <Globe
+          name={s.kind === "planet" ? s.body.toLowerCase() : "moon"}
+          paused={paused}
+        />
+      </div>
+      <span>{s.name}</span>
+    </a>
+  );
+
+  // Share one angular speed to keep neighbouring systems separated at every angle.
+  const timing = (phase: number) => ({
+    animationDuration: "108s",
+    animationDelay: -108 * phase + "s",
+  });
   return (
     <>
       <div
@@ -510,61 +547,79 @@ export function SkillSystem({
         </div>
         <Asteroids />
         <div className={css.comet} />
-        {skills.map((s, i) => {
-          const planet = i < 8;
-          const radius = planet
-            ? [12, 14, 16, 18, 28, 30, 32, 34][i]
-            : 44 + (i % 2) * 2;
-          const phase = planet
-            ? (i % 4) * 25 + (i < 4 ? 6 : 18)
-            : (100 * (i - 8)) / outer.length;
-          const duration = i < 4 ? 48 : planet ? 95 : 160;
-          const diameter = planet ? sizes[i] + 1 : 4.4;
-          if (!matches.includes(s)) return null;
+        {planets.map((planet, i) => {
+          const main = skills.find(
+            (s) => s.kind === "planet" && s.body === planet,
+          );
+          const children = skills.filter((s) => s.parent === planet);
+          const moons = children.filter((s) => matches.includes(s));
+          if (!main || (!matches.includes(main) && !moons.length)) return null;
+          const radius = [9.5, 13, 16.5, 20, 28, 33, 38, 43][i];
+          const count = satellites[planet].length;
+          const diameter = 4.2 + 2.2 * Math.log10(1 + count);
+          const clock = timing(i / 8 + 0.055);
+          const lane = planet === "Saturn" ? 2.08 : 1.9;
           return (
             <div
-              key={s.slug}
+              key={planet}
               className={css.path}
-              style={{
-                animationDuration: duration + "s",
-                animationDelay: (-phase * duration) / 100 + "s",
-                inset: 50 - radius + "%",
-                borderColor: !planet ? "transparent" : undefined,
-              }}
+              data-family={planet}
+              style={{ ...clock, inset: 50 - radius + "%" }}
             >
-              <a
-                href={"/skills/" + s.slug}
-                data-object={s.kind}
-                data-planet={planet ? s.body : undefined}
-                aria-label={s.body + " - " + s.name}
+              <div
                 className={css.body}
-                data-lit={hover === s.slug}
-                onPointerEnter={() => highlight(s.slug)}
-                onPointerLeave={() => highlight("")}
-                onFocus={() => highlight(s.slug)}
-                onBlur={() => highlight("")}
-                style={{
-                  width: (diameter * 50) / radius + "%",
-                  animationDuration: duration + "s",
-                  animationDelay: (-phase * duration) / 100 + "s",
-                }}
+                style={{ ...clock, width: (diameter * 50) / radius + "%" }}
               >
-                <div
-                  className={
-                    s.body === "Saturn"
-                      ? css.saturn
-                      : s.kind === "asteroid"
-                        ? css.rock
-                        : css.planet
-                  }
-                >
-                  <Globe
-                    name={planet ? s.body.toLowerCase() : "moon"}
-                    paused={paused}
-                  />
-                </div>
-                <span>{s.name}</span>
-              </a>
+                {matches.includes(main) ? (
+                  display(main)
+                ) : (
+                  <div className={css.ghost}>
+                    <Globe name={planet.toLowerCase()} paused={paused} />
+                  </div>
+                )}
+                {moons.length > 0 && (
+                  <div
+                    className={css.lunarLane}
+                    style={{ width: lane * 100 + "%" }}
+                  >
+                    {moons.map((moon) => {
+                      const phase =
+                        (360 * children.indexOf(moon)) / children.length;
+                      return (
+                        <div
+                          key={moon.slug}
+                          className={css.moonArm}
+                          style={{ rotate: phase + "deg" }}
+                        >
+                          {display(moon, {
+                            width: (2.55 * 100) / (lane * diameter) + "%",
+                            rotate: -phase + "deg",
+                          })}
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            </div>
+          );
+        })}
+        {rocks.map((rock, i) => {
+          if (!matches.includes(rock)) return null;
+          const clock = timing(
+            rocks.length === 3
+              ? [0.1175, 0.2425, 0.7425][i]
+              : 0.1175 + i / rocks.length,
+          );
+          return (
+            <div
+              key={rock.slug}
+              className={css.path}
+              style={{ ...clock, inset: "26%", border: 0 }}
+            >
+              <div className={css.body} style={{ ...clock, width: "7%" }}>
+                {display(rock)}
+              </div>
             </div>
           );
         })}
