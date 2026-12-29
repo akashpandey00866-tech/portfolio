@@ -6,10 +6,10 @@ const feedback: Record<string, string> = {
   unavailable: "Your message could not be confirmed. Please try again later.",
   invalid: "Check the fields and try again.",
 };
-export function ContactForm({ status }: { status?: string }) {
+export function ContactForm({ status,copy }: { status?: string;copy?:{title:string;body:string} }) {
   return (
     <section id="contact" className="chapter">
-      <h1>Contact me</h1>
+      <h1>{copy?.title??"Contact me"}</h1>{copy?.body&&<p>{copy.body}</p>}
       <form method="post" action="/inquiry" className="fields">
         {status && (
           <p id="feedback" role={status === "received" ? "status" : "alert"}>

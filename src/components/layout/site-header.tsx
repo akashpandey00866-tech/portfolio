@@ -109,6 +109,7 @@ export function SiteHeader() {
               </a>
             );
           })}
+          <Link href="/admin/login" prefetch={false} className="rounded-full border border-emerald-300/30 px-3 py-2 text-[.8rem] whitespace-nowrap text-emerald-200 hover:bg-emerald-400/10">Admin login</Link>
         </nav>
 
         <div className="flex items-center gap-1.5 sm:gap-2">
@@ -118,7 +119,7 @@ export function SiteHeader() {
             type="button"
             onClick={openCommandPalette}
             title="Open command deck"
-            className="hidden h-9 items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3 text-xs text-muted-foreground transition-[color,border-color,background-color] duration-300 outline-none hover:border-primary/35 hover:bg-white/[0.07] hover:text-foreground focus-visible:ring-2 focus-visible:ring-primary/70 md:inline-flex"
+            className="hidden h-9 items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3 text-xs text-muted-foreground transition-[color,border-color,background-color] duration-300 outline-none hover:border-primary/35 hover:bg-white/[0.07] hover:text-foreground focus-visible:ring-2 focus-visible:ring-primary/70 xl:inline-flex"
           >
             <Search className="size-3.5" aria-hidden="true" />
             <span className="sr-only xl:not-sr-only">Quick jump</span>
@@ -131,7 +132,7 @@ export function SiteHeader() {
             type="button"
             onClick={openCommandPalette}
             aria-label="Open command deck"
-            className="inline-flex size-9 items-center justify-center rounded-full border border-white/10 bg-white/[0.04] text-muted-foreground transition-colors outline-none hover:border-primary/35 hover:text-foreground focus-visible:ring-2 focus-visible:ring-primary/70 md:hidden"
+            className="inline-flex size-9 items-center justify-center rounded-full border border-white/10 bg-white/[0.04] text-muted-foreground transition-colors outline-none hover:border-primary/35 hover:text-foreground focus-visible:ring-2 focus-visible:ring-primary/70 xl:hidden"
           >
             <Search className="size-3.5" aria-hidden="true" />
           </button>
@@ -201,6 +202,7 @@ export function SiteHeader() {
                   />
                 </a>
               ))}
+              <Link href="/admin/login" prefetch={false} onClick={()=>setMobileOpen(false)} className="py-3 text-xl text-emerald-200">Admin login</Link>
             </nav>
 
             <div className="mt-6 flex flex-col gap-2.5">

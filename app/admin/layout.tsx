@@ -1,3 +1,4 @@
+import "./room.css";
 export const metadata = {
   robots: { index: false, follow: false },
   title: "Command Center",
@@ -8,5 +9,5 @@ export default function AdminLayout({
 }: {
   children: React.ReactNode;
 }) {
-  return children;
+  return <div className="room">{children}</div>;
 }

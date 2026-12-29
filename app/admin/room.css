@@ -1,0 +1,263 @@
+/* Local command room */
+.room {
+  --phosphor: #6affa1;
+  --alert: #ff6570;
+  min-height: 100svh;
+  color-scheme: dark;
+  background:
+    linear-gradient(90deg, transparent 49%, #56ff9907 50%, transparent 51%) 0
+      0/52px 52px,
+    linear-gradient(#68ffa308 1px, transparent 1px) 0 0/52px 52px,
+    radial-gradient(ellipse at 2% 4%, #07341eda, transparent 43%),
+    radial-gradient(ellipse at 99% 4%, #490912c9, transparent 44%),
+    #020607;
+}
+.room .console {
+  background: transparent;
+}
+.room .console h1 {
+  font: 400 clamp(1.85rem, 4vw, 3rem)/1.2 var(--font-mono-family);
+  color: #e0ffeb;
+  letter-spacing: -0.055em;
+}
+.room .console h2 {
+  color: var(--phosphor);
+}
+.room .console .eyebrow {
+  color: var(--phosphor);
+  letter-spacing: 0.18em;
+}
+.room .console :is(button, .controls a) {
+  border-radius: 5px;
+  background: #071911;
+  border: 1px solid #4aff9760;
+  color: #97ffbb;
+  font: 400 0.84rem var(--font-mono-family);
+}
+.room .console :is(button, .controls a):hover {
+  background: #143e24;
+  color: white;
+}
+.room .console header form button,
+.room .console [role="alert"] {
+  color: #ff959d;
+  border-color: #ff4e6466;
+  background: #260b12;
+}
+.room .console .fields button:first-of-type {
+  background: var(--phosphor);
+  color: #001c0d;
+}
+.room .console .fields :is(input, textarea, select) {
+  background: #020b07;
+  border: 1px solid #5fe99b50;
+  color: #e4ffed;
+}
+.room .console :focus-visible {
+  outline: 2px solid #abffcb;
+  outline-offset: 3px;
+}
+.room .local-editor header {
+  border-bottom: 1px solid #65fd943d;
+  padding-bottom: 1.35rem;
+}
+.room .local-editor [role="navigation"] {
+  font-family: var(--font-mono-family);
+  border: 1px solid #6eff9c29;
+  border-radius: 9px;
+  padding: 10px;
+  background: #020907cc;
+  align-self: start;
+}
+.room .local-editor [role="navigation"] a {
+  color: #bad6c8;
+  border-radius: 4px;
+  font-size: 0.84rem;
+}
+.room .local-editor [role="navigation"] a:hover {
+  color: white;
+  background: #49e07e19;
+}
+.room .local-editor [role="navigation"] a[aria-current] {
+  color: var(--phosphor);
+  box-shadow: inset 3px 0 var(--phosphor);
+  background: #0a2c1a;
+}
+.room .local-editor [role="navigation"] a[aria-current]::before {
+  content: "> ";
+  color: var(--phosphor);
+}
+.room .console .fields,
+.room .signin-panel {
+  background: #040f0cf5;
+  border-color: #69ff953d;
+}
+.room .local-editor .module {
+  display: grid;
+  grid-template-columns: 36px 1fr;
+  align-items: center;
+  column-gap: 14px;
+  row-gap: 5px;
+  position: relative;
+  background: linear-gradient(130deg, #0b2117d9, #030b09f5);
+  border-radius: 7px;
+  border: 1px solid #5aff9d38;
+  transition: border-color 0.2s;
+}
+.room .module svg {
+  grid-row: span 2;
+  color: var(--phosphor);
+  width: 29px;
+  height: 29px;
+  stroke-width: 1.35;
+}
+.room .module > span {
+  margin: 0;
+  color: #bad2c7;
+}
+.room .module > span:first-of-type {
+  color: #e2fff1;
+  font: 400 1rem var(--font-mono-family);
+}
+.room .module > span span {
+  color: var(--phosphor);
+}
+.room .local-editor .module:hover {
+  border-color: var(--phosphor);
+  box-shadow: 0 0 20px #00ff7710;
+}
+.room .module[href*="inbox"],
+.room .module[href*="sound"] {
+  --phosphor: #ff7982;
+  border-color: #ff526744;
+  background: linear-gradient(135deg, #280f14, #0d090b);
+}
+.room .brief {
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+  padding: 1.5rem;
+  margin-bottom: 1.2rem;
+  border: 1px solid #49e78344;
+  border-radius: 8px;
+  background: linear-gradient(112deg, #03100df7 40%, #09150c99 60%, #460c1670);
+}
+.room .brief p {
+  max-width: 48ch;
+  color: #b4d4bf;
+  line-height: 1.6;
+}
+.room .brief .controls {
+  margin-bottom: 0;
+  justify-content: flex-start;
+}
+.room .brief h2 {
+  font-family: var(--font-mono-family);
+  font-size: clamp(1.2rem, 2vw, 1.55rem);
+}
+.scanner {
+  width: 216px;
+  aspect-ratio: 1;
+  position: absolute;
+  right: 6%;
+  top: 50%;
+  translate: 0 -50%;
+  border: 1px solid #79ff9666;
+  border-radius: 50%;
+  z-index: -1;
+  background:
+    radial-gradient(circle at 30% 30%, #ff4052 2px, transparent 4px),
+    radial-gradient(circle at 75% 62%, #7dff89 3px, transparent 5px),
+    radial-gradient(circle at 42% 76%, #ff6062 2px, transparent 4px),
+    linear-gradient(90deg, transparent 49.7%, #71fc8b70 50%, transparent 50.4%),
+    linear-gradient(transparent 49.7%, #71fc8b70 50%, transparent 50.4%),
+    repeating-radial-gradient(#03181177 0 20px, #55ff884f 21px 22px);
+}
+.scanner::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(transparent 70%, #47ff8144 97%, #79ff83 100%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.motion-off) .scanner::after {
+    animation: sweep 7s infinite linear;
+  }
+}
+@keyframes sweep {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@media (max-width: 740px) {
+  .scanner {
+    opacity: 0.18;
+    right: -100px;
+  }
+  .room .brief {
+    padding: 1rem;
+  }
+  .room .local-editor [role="navigation"] {
+    padding: 5px;
+  }
+  .room .local-editor [role="navigation"] a {
+    padding: 0.55rem;
+  }
+}
+
+.room .frontend {
+  min-width: 0;
+  scroll-margin-top: 1rem;
+  border: 1px dashed #56fe9f85;
+  padding: 1rem;
+  border-radius: 8px;
+  display: grid;
+  gap: 0.85rem;
+  background: #061910;
+}
+.room .frontend legend {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding-inline: 0.5rem;
+  color: var(--phosphor);
+  font: 1.05rem var(--font-mono-family);
+}
+.room .frontend p {
+  font-size: 0.88rem;
+}
+.room .frontend input[type="file"] {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  padding: 0.45rem;
+  text-transform: none;
+}
+.room .frontend input::file-selector-button {
+  padding: 0.55rem 0.75rem;
+  border-radius: 5px;
+  background: var(--phosphor);
+  color: #061b0f;
+  cursor: pointer;
+  margin-right: 0.65rem;
+}
+.room .frontend .shots {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 135px), 1fr));
+  gap: 0.8rem;
+  font-size: 0.8rem;
+}
+.room .shots img {
+  width: 100%;
+  height: 100px;
+  object-fit: contain;
+  background: #020907;
+}
+.room .frontend label {
+  min-width: 0;
+  text-transform: none;
+}
+.room .frontend button:disabled {
+  opacity: 0.55;
+}

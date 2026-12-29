@@ -43,7 +43,11 @@ export async function proxy(req: NextRequest) {
     } else
       found =
         process.env.NEXT_PUBLIC_SAMPLE_MODE !== "false" &&
-        projects.some((p) => p.slug === slug);
+        (projects.some((p) => p.slug === slug) ||
+         (process.env.NEXORA_LOOPBACK === "1" &&
+          req.headers.get("host") === "127.0.0.1:3310" &&
+          /^work-[a-f0-9-]{36}$/.test(slug)));
+      // The project page checks the local catalog and returns notFound for unknown IDs.
   }
   return found
     ? NextResponse.next()

@@ -7,7 +7,7 @@ export const inquiry = z.object({
 });
 export const link = z
   .url({ protocol: /^https$/ })
-  .refine((v) => !new URL(v).username && !new URL(v).password);
+  .refine((v) => URL.canParse(v) && !new URL(v).username && !new URL(v).password);
 export function csvCell(value: string) {
   return (
     '"' +

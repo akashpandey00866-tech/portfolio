@@ -1,16 +1,19 @@
+import { localEnabled } from "@/lib/local-account";
+import { receiveLocal } from "@/lib/local-inbox";
 import { issueReceipt } from "@/lib/receipt";
 import { NextResponse } from "next/server";
 import { limited } from "@/lib/supabase/server";
 import { inquiry } from "@/lib/validation";
 import { siteConfig } from "@/data/portfolio";
 export async function POST(req: Request) {
+  const local = await localEnabled();
+  const origin = local
+    ? "http://127.0.0.1:3310"
+    : new URL(siteConfig.url).origin;
   const result = (code: string) =>
-    NextResponse.redirect(
-      new URL("/contact?inquiry=" + code, siteConfig.url),
-      303,
-    );
+    NextResponse.redirect(new URL("/contact?inquiry=" + code, origin), 303);
   if (
-    req.headers.get("origin") !== new URL(siteConfig.url).origin ||
+    req.headers.get("origin") !== origin ||
     !req.headers
       .get("content-type")
       ?.startsWith("application/x-www-form-urlencoded") ||
@@ -21,6 +24,10 @@ export async function POST(req: Request) {
     const fields = inquiry.safeParse(Object.fromEntries(await req.formData()));
     if (!fields.success)
       return result(fields.error.issues[0].path[0]?.toString() || "invalid");
+    if (local)
+      return result(
+        (await receiveLocal(fields.data)) ? "received" : "unavailable",
+      );
     const db = await limited("inquiry", 5);
     if (!db) return result("unavailable");
     const { name, email, message } = fields.data;

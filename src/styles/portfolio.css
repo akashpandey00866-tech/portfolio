@@ -544,3 +544,7 @@ body {
 :is(.universe,.professional,.console) :is(p,li,dd) { color: #c7deff; }
 :is(.universe,.professional,.console) .hero-title > span:not(.text-aurora) { color: #9deaff; }
 .universe .chapter article:not(.skill-detail) p,.console p { color: #c7deff; }
+
+.console.local-editor [role="navigation"] a,.console.local-editor section > div.grid > a {text-decoration:none}
+
+.sky-mixer{display:flex;align-items:center;gap:.6rem;border:1px solid #8fffd648;border-radius:2rem;padding:.42rem .85rem;background:#041711;color:#b5ffe4}.sky-mixer select{font-size:.86rem;background:#041711;color:inherit}.sky-mixer input{width:5rem;accent-color:#55efbd}

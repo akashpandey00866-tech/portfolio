@@ -138,13 +138,14 @@ export function Showcase({ project: p }: { project: Project }) {
           {a} connects to {b}.
         </details>
       ))}
-      {p.media?.slice(1).map((src) => (
+      {p.cover.startsWith("/local-cover/")&&<h2 className="mt-6 mb-3">Frontend screenshots</h2>}
+      {p.media?.slice(p.cover.startsWith("/local-cover/")?0:1).map((src,index) => (
         <a data-measure="screenshot" key={src} href={src} target="_blank" rel="noreferrer"><Image
           src={src}
           unoptimized
           width={900}
           height={600}
-          alt={p.title + " screenshot"}
+          className="mb-4 h-auto w-full rounded-xl" alt={p.title + " screenshot " + (index+1)}
         /></a>
       ))}
       <dialog

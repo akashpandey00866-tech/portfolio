@@ -1,3 +1,4 @@
+import {localContent} from "./local-content";
 import {localProjects} from "./local-projects";
 import { cache } from "react";
 import { type Project } from "@/data/portfolio";
@@ -85,8 +86,11 @@ function project(row: Entry): Project {
 export const catalog = cache(async () => {
   const sample = !configured && process.env.NEXT_PUBLIC_SAMPLE_MODE !== "false";
   const content: Record<string, Content[]> = {};
-  if (!configured)
-    return { sample, content, projects: sample ? await localProjects() : ([] as Project[]) };
+  if (!configured) {
+    const projects=sample?await localProjects():[];
+    if(sample) Object.assign(content,await localContent(projects));
+    return {sample,content,projects};
+  }
   const db = visitor();
   const chapters = Promise.all(
     [

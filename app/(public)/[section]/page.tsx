@@ -1,3 +1,4 @@
+import {personalNotes} from "@/lib/local-content";
 import Link from "next/link";
 import {readMoons} from "@/lib/moon-store";
 import {moonSettingsId} from "@/lib/moons";
@@ -22,16 +23,11 @@ export default async function Section({params,searchParams}:Props){
  if(!Object.hasOwn(sectionTitles,section))notFound();
  const {content,projects}=await catalog();
   const profileLinks = [
-    ...siteConfig.socials,
-    {label:"School portal",href:"https://github.com/akashpandey00866-tech/schoolportal"},
+    ...content.socials?.map(x=>({label:x.title,href:x.url!}))??[...siteConfig.socials,
+    {label:"School portal",href:"https://github.com/akashpandey00866-tech/schoolportal"}],
     ...(content.profiles ?? []).flatMap(x=>x.url && link.safeParse(x.url).success ? [{label:x.title,href:x.url}] : []),
   ].filter((item,i,links)=>links.findIndex(x=>x.href===item.href)===i);
-  const personalNotes: Record<string,string> = {
-    experiences: "I built a school portal with React, Node.js and Express. Teachers manage records and students check their results.",
-    services: "I build web interfaces, APIs and database-backed apps with React, Express and Cloud Firestore.",
-    site_settings: "In this portfolio I'm exploring how planets and stars can help people find my projects and skills.",
-    resumes: "Akash Pandey - Second-year B.Tech student at AKTU - Ghaziabad. My work includes a school results portal and this interactive portfolio.",
-  };
+  
   function chapter(id: string, title: string, key: string) {
     const items = content[key]?.filter((x) => x.title !== "SEO" && x.id !== moonSettingsId);
     return (
@@ -77,7 +73,7 @@ export default async function Section({params,searchParams}:Props){
  case "services":return chapter("services","Services","services");
  case "ideas":return chapter("innovation","Ideas","site_settings");
  case "resume":return chapter("resume","Resume","resumes");
- case "contact":return <ContactForm status={(await searchParams).inquiry}/>;
+ case "contact":return <ContactForm copy={content.contact?.[0]} status={(await searchParams).inquiry}/>;
  case "projects":return <Projects projects={projects}/>;
  case "skills":return <Constellation skills={skillMap(content.technologies??[],projects,await readMoons(content.site_settings))}/>;
  default:notFound();

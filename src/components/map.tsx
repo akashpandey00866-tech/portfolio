@@ -1,12 +1,13 @@
 "use client";
 import type { Moon } from "@/lib/moons";
+import {SkyAudio} from "./sky-audio";
 import { SolarMap } from "./solar";
 import Image from "next/image";
 import { track } from "@/lib/analytics";
-import { useState, useEffect, useMemo, useSyncExternalStore } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { UniverseCanvas } from "./three/UniverseCanvas";
 import { planetFor } from "@/lib/planet";
-import { getAudioPreference, playTone, setAudioPreference } from "@/lib/sound";
+import { playTone } from "@/lib/sound";
 import { useProfessional } from "./mode";
 import { useExperience } from "./providers/experience-provider";
 import type { Project } from "@/data/portfolio";
@@ -25,20 +26,12 @@ const core = [
     },
   },
 ];
-export function MapStage({moons}:{moons:(Moon|null)[]}) {
+export function MapStage({moons,trackUrl}:{trackUrl?:string;moons:(Moon|null)[]}) {
   const [map, setMap] = useState(true),
 
     [intro, play] = useState(false),
     [blackHole, setBlackHole] = useState(false),
     [resetKey, setResetKey] = useState(0);
-  const audioSaved = useSyncExternalStore(
-    (fn) => {
-      window.addEventListener("nx:audio", fn);
-      return () => window.removeEventListener("nx:audio", fn);
-    },
-    getAudioPreference,
-    () => false,
-  );
   const professional = useProfessional();
   const { motionEnabled } = useExperience();
   useEffect(() => {
@@ -121,16 +114,7 @@ export function MapStage({moons}:{moons:(Moon|null)[]}) {
             {intro ? "Skip intro" : "Play intro"}
           </button>
         )}
-        <button
-          aria-pressed={audioSaved}
-          onClick={() => {
-            setAudioPreference(!audioSaved);
-            window.dispatchEvent(new Event("nx:audio"));
-            if (!audioSaved) playTone("toggle");
-          }}
-        >
-          {audioSaved ? "Sound on" : "Sound off"}
-        </button>
+        <SkyAudio src={trackUrl??""}/>
         {blackHole && (
           <button
             onClick={() => {
