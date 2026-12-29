@@ -1,3 +1,4 @@
+import { PublicFlights } from "@/components/sections/contact-flight";
 import {Analytics} from "@/components/analytics"
 import { CommandPalette } from "@/components/layout/command-palette";
 import { CosmicBackdrop } from "@/components/layout/cosmic-backdrop";
@@ -15,6 +16,7 @@ export default async function PublicLayout({
   const { projects, sample } = await catalog();
   return (
     <Mode>
+      <PublicFlights />
       <CosmicBackdrop />
       <ScrollProgress />
 

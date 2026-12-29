@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ArrowUpRight, Menu, Search } from "lucide-react";
 
@@ -18,7 +19,7 @@ import { navItems, siteConfig } from "@/data/portfolio";
 import { openCommandPalette } from "@/lib/command";
 import { cn } from "@/lib/utils";
 
-const SECTION_IDS = ["home", ...navItems.map((item) => item.id)];
+
 
 function ShortcutHint() {
   return (
@@ -34,7 +35,7 @@ export function SiteHeader() {
   const pathname = usePathname();
   const { motionEnabled, toggleMotion } = useExperience();
   const [scrolled, setScrolled] = useState(false);
-  const [activeSection, setActiveSection] = useState("");
+
   const [mobileOpen, setMobileOpen] = useState(false);
   const frameRef = useRef(0);
 
@@ -43,24 +44,7 @@ export function SiteHeader() {
       frameRef.current = 0;
       setScrolled(window.scrollY > 18);
 
-      if (pathname !== "/") {
-        setActiveSection("");
-        return;
-      }
 
-      const probe = window.innerHeight * 0.42;
-      let current = "";
-
-      for (const id of SECTION_IDS) {
-        const element = document.getElementById(id);
-        if (!element) continue;
-        const rect = element.getBoundingClientRect();
-        if (rect.top <= probe && rect.bottom > probe) {
-          current = id === "home" ? "" : id;
-        }
-      }
-
-      setActiveSection(current);
     };
 
     const schedule = () => {
@@ -80,9 +64,7 @@ export function SiteHeader() {
     };
   }, [pathname]);
 
-  const sectionHref = (id: string) =>
-    pathname === "/" ? `#${id}` : `/#${id}`;
-  const contactHref = pathname === "/" ? "#contact" : "/#contact";
+  const contactHref = "/contact";
 
   return (
     <header className="pointer-events-none fixed inset-x-0 top-0 z-40 px-3 pt-3 sm:px-5 sm:pt-4">
@@ -109,12 +91,12 @@ export function SiteHeader() {
         >
           {navItems.map((item) => {
             const active =
-              pathname === "/" && activeSection === item.id;
+              pathname===item.href || pathname.startsWith(item.href+"/");
 
             return (
               <a
                 key={item.id}
-                href={sectionHref(item.id)}
+                href={item.href}
                 aria-current={active ? "location" : undefined}
                 className={cn(
                   "relative rounded-full px-3.5 py-2 text-[0.8rem] font-medium tracking-[-0.005em] transition-colors duration-300 outline-none focus-visible:ring-2 focus-visible:ring-primary/70",
@@ -155,10 +137,10 @@ export function SiteHeader() {
           </button>
 
           <Button asChild size="sm" className="hidden h-9 px-4 md:inline-flex">
-            <a href={contactHref}>
+            <Link href={contactHref}>
               Let&apos;s talk
               <ArrowUpRight aria-hidden="true" />
-            </a>
+            </Link>
           </Button>
 
           <button
@@ -198,10 +180,10 @@ export function SiteHeader() {
               {navItems.map((item, index) => (
                 <a
                   key={item.id}
-                  href={sectionHref(item.id)}
+                  href={item.href}
                   onClick={() => setMobileOpen(false)}
                   aria-current={
-                    pathname === "/" && activeSection === item.id
+                    pathname===item.href || pathname.startsWith(item.href+"/")
                       ? "location"
                       : undefined
                   }
@@ -223,10 +205,10 @@ export function SiteHeader() {
 
             <div className="mt-6 flex flex-col gap-2.5">
               <Button asChild size="lg" className="w-full">
-                <a href={contactHref} onClick={() => setMobileOpen(false)}>
+                <Link href={contactHref} onClick={() => setMobileOpen(false)}>
                   Start a conversation
                   <ArrowUpRight aria-hidden="true" />
-                </a>
+                </Link>
               </Button>
               <div className="grid grid-cols-2 gap-2.5">
                 <Button

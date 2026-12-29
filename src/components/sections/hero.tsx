@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { ContactShip } from "./contact-flight";
 import type { CSSProperties } from "react";
 import { ArrowDownRight } from "lucide-react";
@@ -49,7 +50,7 @@ export function Hero() {
               className="hero-in mt-4 max-w-xl text-[0.95rem] leading-relaxed text-muted-foreground sm:text-base"
               style={delay(310)}
             >
-              I’m Akash Pandey, a second-year B.Tech student at AKTU in Ghaziabad. Scroll down to see my projects.
+              I’m Akash Pandey, a second-year B.Tech student at AKTU in Ghaziabad. Choose a planet to explore my work.
             </p>
 
             <div
@@ -57,10 +58,10 @@ export function Hero() {
               style={delay(380)}
             >
               <Button asChild size="lg">
-                <a href="#missions">
+                <Link href="/projects">
                   View projects
                   <ArrowDownRight aria-hidden="true" />
-                </a>
+                </Link>
               </Button>
               <ContactShip/>
             </div>
@@ -84,15 +85,7 @@ export function Hero() {
               ))}
             </dl>
 
-            <div
-              className="hero-in mt-10 hidden items-center gap-3 sm:flex"
-              style={delay(540)}
-            >
-              <span className="scroll-cue" aria-hidden="true" />
-              <span className="font-mono text-[0.6rem] tracking-[0.22em] text-muted-foreground/60 uppercase">
-                Scroll to browse projects
-              </span>
-            </div>
+
           </div>
         </div>
       </div>

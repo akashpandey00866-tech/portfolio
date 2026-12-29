@@ -6,7 +6,7 @@ import { siteConfig } from "@/data/portfolio";
 export async function POST(req: Request) {
   const result = (code: string) =>
     NextResponse.redirect(
-      new URL("/?inquiry=" + code + "#contact", siteConfig.url),
+      new URL("/contact?inquiry=" + code, siteConfig.url),
       303,
     );
   if (

@@ -8,7 +8,8 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { usePathname, useRouter } from "next/navigation";
+import { jumpWithShip } from "../sections/contact-flight";
+import { useRouter } from "next/navigation";
 import {
   ArrowUpRight,
   Compass,
@@ -43,13 +44,11 @@ interface CommandItem {
   perform: () => void;
 }
 
-function prefersReducedMotion() {
-  return document.documentElement.classList.contains("motion-off");
-}
+
 
 export function CommandPalette({projects}:{projects:Project[]}) {
   const router = useRouter();
-  const pathname = usePathname();
+
   const { motionEnabled, toggleMotion } = useExperience();
 
   const [open, setOpen] = useState(false);
@@ -98,35 +97,10 @@ export function CommandPalette({projects}:{projects:Project[]}) {
     (target: string) => {
       setOpen(false);
 
-      if (target === "/") {
-        if (pathname === "/") {
-          window.scrollTo({
-            top: 0,
-            behavior: prefersReducedMotion() ? "auto" : "smooth",
-          });
-        } else {
-          router.push("/");
-        }
-        return;
-      }
-
-      if (target.startsWith("/#")) {
-        const id = target.slice(2);
-        if (pathname === "/") {
-          document.getElementById(id)?.scrollIntoView({
-            behavior: prefersReducedMotion() ? "auto" : "smooth",
-            block: "start",
-          });
-          window.history.replaceState(null, "", target);
-        } else {
-          router.push(target);
-        }
-        return;
-      }
-
+      if (jumpWithShip(target)) return;
       router.push(target);
     },
-    [pathname, router],
+    [router],
   );
 
   const handleCopyEmail = useCallback(async () => {
@@ -149,7 +123,7 @@ export function CommandPalette({projects}:{projects:Project[]}) {
         id: `nav-${item.id}`,
         group: "Navigate" as const,
         label: item.label,
-        hint: `/#${item.id}`,
+        hint: item.href,
         keywords: `${item.label} section jump`,
         icon: <Compass aria-hidden="true" />,
         perform: () => goTo(item.href),

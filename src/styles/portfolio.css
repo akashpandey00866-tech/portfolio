@@ -470,7 +470,7 @@ body {
  .landing:has(.exploring) .hero-title > span + span:before {content:" "}
  .landing:has(.exploring) .hero-copy p.mt-4 {font-size:.85rem}
  .landing:has(.exploring) .hero-copy .hero-in.mt-8 {display:flex}
- .landing:has(.exploring) .hero-copy .hero-in.mt-8 a[href="#missions"] {display:none}
+ .landing:has(.exploring) .hero-copy .hero-in.mt-8 a[href="/projects"] {display:none}
  .landing .stage.exploring {margin-top:.9rem}
 }
 
@@ -509,3 +509,20 @@ body {
  .landing:has(.exploring){padding-inline:5%;grid-template-columns:36% minmax(0,1fr)}
  .landing:has(.exploring) .hero-title{font-size:clamp(3rem,5.3vw,5rem)}
 }
+
+.portfolio-page{padding-top:7.5rem;min-height:85svh}
+.orbit-back{display:block;margin:auto;width:min(100% - 2.5rem,76rem);padding-block:.8rem;color:#85f4d8}
+.portfolio-page .chapter{padding-block:1.5rem 4rem}
+.portfolio-page h1{color:#fff;font-size:clamp(2rem,4vw,3.5rem);font-weight:600;letter-spacing:-.045em;line-height:1.1;margin-bottom:1rem}
+.portfolio-page #missions{padding-top:2rem}
+.portfolio-page #contact{max-width:760px}
+.portfolio-page #contact .fields{margin-top:1.5rem}
+
+.skill-detail{display:flow-root;max-width:960px}
+.skill-detail small{color:#72ebce;font: .8rem monospace;text-transform:uppercase;letter-spacing:.14em}
+.skill-detail h1{margin-top:1rem;overflow-wrap:anywhere}
+.skill-detail h2{font-size:1.35rem;margin:1.8rem 0 .4rem}
+.skill-detail p{max-width:66ch;line-height:1.8;margin-bottom:.75rem;color:#bdcdd2}
+.skill-project{display:block;clear:both;padding-block:1rem;border-top:1px solid #9af5dd35}
+
+.portfolio-page{pointer-events:auto}

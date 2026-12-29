@@ -143,7 +143,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
             </li>
             <li>
               <Link
-                href="/#missions"
+                href="/projects"
                 className="rounded-md transition-colors outline-none hover:text-primary focus-visible:text-primary"
               >
                 Missions
@@ -644,7 +644,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
                     it&apos;s stuck.
                   </p>
                   <Button asChild className="mt-5 w-full">
-                    <Link href="/#contact">
+                    <Link href="/contact">
                       Contact me
                       <ArrowUpRight aria-hidden="true" />
                     </Link>
@@ -724,7 +724,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
 
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <Button asChild variant="secondary">
-              <Link href="/#missions">
+              <Link href="/projects">
                 <ArrowLeft aria-hidden="true" />
                 All projects
               </Link>

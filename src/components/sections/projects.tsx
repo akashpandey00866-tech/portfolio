@@ -11,33 +11,24 @@ import { Button } from "@/components/ui/button";
 import { type Project, type ProjectCategory } from "@/data/portfolio";
 import { cn } from "@/lib/utils";
 
-import type { Moon } from "@/lib/moons";
-import { Constellation } from "../constellation";
 import { Galaxy } from "../map";
 import { useProfessional } from "../mode";
 type Filter = "All" | ProjectCategory;
 
 export function Projects({
   projects,
-  moons,
-  skills,
 }: {
   projects: Project[];
-  moons: Moon[];
-  skills: string[];
 }) {
   const projectCategories = useMemo(
     () => ["All", ...new Set(projects.map((p) => p.category))],
     [projects],
   );
   const [q, search] = useState(""),
-    [tech, choose] = useState(""),
     [sort, order] = useState("Featured"),
     [galaxy, show] = useState(false);
   const professional = useProfessional();
-  const tools = Array.from(
-    new Set([...skills, ...projects.flatMap((p) => p.stack)]),
-  );
+
 
   const [filter, setFilter] = useState<Filter>("All");
 
@@ -59,7 +50,6 @@ export function Projects({
         .filter(
           (p) =>
             (filter === "All" || p.category === filter) &&
-            (!tech || p.stack.includes(tech)) &&
             [p.title, p.summary, ...p.stack]
               .join(" ")
               .toLowerCase()
@@ -72,17 +62,12 @@ export function Projects({
               ? b.year.localeCompare(a.year)
               : Number(!!b.featured) - Number(!!a.featured),
         ),
-    [q, tech, filter, sort, projects],
+    [q, filter, sort, projects],
   );
 
   return (
     <>
-      <Constellation moons={moons}
-        tools={tools}
-        projects={projects}
-        tech={tech}
-        choose={choose}
-      />
+
       <section
         id="missions"
         aria-labelledby="missions-title"
@@ -124,7 +109,6 @@ export function Projects({
                 <option key={x}>{x}</option>
               ))}
             </select>
-            {tech && <button onClick={() => choose("")}>Clear {tech} ×</button>}
             {!professional && (
               <button onClick={() => show(!galaxy)}>
                 {galaxy ? "Close galaxy" : "Open galaxy"}
@@ -137,7 +121,7 @@ export function Projects({
             galaxy &&
             !professional && (
               <Galaxy
-                key={JSON.stringify([tech, q, filter, sort])}
+                key={JSON.stringify([q, filter, sort])}
                 projects={filteredProjects}
               />
             )
@@ -324,10 +308,10 @@ export function Projects({
                 variant="secondary"
                 className="shrink-0 self-start sm:self-auto"
               >
-                <a href="#contact">
+                <Link href="/contact">
                   Contact me
                   <ArrowUpRight aria-hidden="true" />
-                </a>
+                </Link>
               </Button>
             </div>
           </Reveal>

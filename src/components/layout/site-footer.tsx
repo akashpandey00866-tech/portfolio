@@ -40,7 +40,7 @@ export function SiteFooter() {
               {navItems.map((item) => (
                 <li key={item.id}>
                   <a
-                    href={`/#${item.id}`}
+                    href={item.href}
                     className="group inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:text-foreground"
                   >
                     {item.label}
@@ -63,7 +63,7 @@ export function SiteFooter() {
               that needs a home? My inbox is open.
             </p>
             <Link
-              href="/#contact"
+              href="/contact"
               className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-foreground transition-colors outline-none hover:text-primary focus-visible:text-primary"
             >
               <Mail className="size-4 text-primary" aria-hidden="true" />
@@ -82,7 +82,7 @@ export function SiteFooter() {
               Next.js · R3F · GLSL
             </span>
             <Link
-              href="/#home"
+              href="/"
               className="group inline-flex items-center gap-1.5 font-medium text-muted-foreground transition-colors outline-none hover:text-primary focus-visible:text-primary"
             >
               Back to orbit

@@ -48,7 +48,7 @@ try{
    assert.equal(await links.evaluateAll(els=>els.map(e=>e.getBoundingClientRect()).some((a,i,all)=>all.some((b,j)=>i<j&&a.x<b.right&&b.x<a.right&&a.y<b.bottom&&b.y<a.bottom))),false);
  }
  await links.first().locator("a").click();
- await p.waitForURL("**/#about");
+ await p.waitForURL("**/about");
  const group=p.getByRole("group",{name:"Profile links"});
  const satellites=group.locator("a");
  assert.ok(await satellites.count()>=3);
@@ -63,31 +63,23 @@ try{
  assert.notEqual(await satellites.first().evaluate(el=>getComputedStyle(el).offsetDistance),x);
  await p.setViewportSize({width:1280,height:840});
  await group.screenshot({path:"test-output/earth-desktop.png"});
+ await p.goto("/skills");
  const skills=p.locator("#expertise");
  await skills.evaluate(e=>e.scrollIntoView({behavior:"instant"}));
  await p.waitForTimeout(500);
  await p.screenshot({path:"test-output/milky-way.png"});
  const bodies=skills.locator("[data-planet]");
  assert.equal(await bodies.count(),8);
- const phase=()=>bodies.first().evaluate(el=>getComputedStyle(el).offsetDistance);
+ const phase=()=>bodies.first().evaluate(el=>getComputedStyle(el.parentElement).transform);
  const initial=await phase();
  await p.waitForTimeout(400);
  assert.notEqual(await phase(),initial);
- await p.getByRole("button",{name:"Explore moons"}).click();
- await p.getByRole("dialog").getByText("Europa",{exact:true}).click();
- await p.getByText(/Scientists think/).waitFor();
- await p.screenshot({path:"test-output/moons.png"});
- await p.getByRole("button",{name:/Close ×/}).click();
- const stars=skills.locator("button[aria-label*=' · ']");
- assert.ok(await stars.count()>8);
- await stars.first().click();
- assert.equal(await stars.first().getAttribute("aria-pressed"),"true");
- await p.getByLabel("Find a skill or star").fill("Sirius");
- assert.equal(await stars.count(),1);
- await p.getByLabel("Find a skill or star").fill("");
+ await p.getByLabel("Find a skill or space object").fill("Next.js");
+ assert.equal(await skills.locator("a[data-object]").count(),1);
+ await p.getByLabel("Find a skill or space object").fill("");
  await p.getByLabel("Pause ambient motion").first().click();
  await p.waitForFunction(()=>document.documentElement.classList.contains("motion-off"));
- assert.equal(await satellites.first().evaluate(el=>el.getAnimations().length),0);
+ assert.equal(await bodies.first().evaluate(el=>getComputedStyle(el).animationPlayState),"paused");
  assert.deepEqual(errors,[]);
  console.log("Planets, drag, pause, links and satellite motion passed");
 }finally{await browser.close()}

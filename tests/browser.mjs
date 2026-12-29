@@ -92,7 +92,7 @@ try {
   await p.keyboard.press("Control+k");
   await p.getByRole("dialog").waitFor();
   await p.keyboard.press("Escape");
-  await p.getByRole("button", { name:"Explore moons" }).waitFor();
+  await p.getByRole("button", { name:"Planet moons" }).waitFor();
   await p.getByRole("link", {name:/Projects.*Saturn/}).focus();
   await wait(650);
   await shot("orbit");
@@ -101,6 +101,7 @@ try {
   await p.getByLabel("Enable ambient motion").first().waitFor();
   await p.waitForFunction(() => document.documentElement.classList.contains("motion-off"));
   assert.equal(await movingOrbits(), 0);
+  await p.goto("/projects");
   await p.getByText("Open galaxy", { exact: true }).click();
   await p.locator(".galaxy canvas").waitFor();
   await p.locator(".galaxy button").first().click();
@@ -236,7 +237,7 @@ try {
   await p.setViewportSize({ width: 390, height: 844 });
   await shot("login-mobile");
   const off = await browser.newPage({ javaScriptEnabled: false });
-  await off.goto(origin);
+  await off.goto(new URL("/contact",origin).href);
   assert.equal(await off.locator("form").getAttribute("method"), "post");
   await off.fill("[name=name]", "Isolated QA");
   await off.fill("[name=email]", "qa@example.org");

@@ -113,11 +113,11 @@ export const siteConfig = {
   ] as SocialLink[],
 };
 export const navItems: NavItem[] = [
-  { label: "About", href: "/#about", id: "about" },
-  { label: "Skills", href: "/#expertise", id: "expertise" },
-  { label: "Projects", href: "/#missions", id: "missions" },
-  { label: "Experience", href: "/#journey", id: "journey" },
-  { label: "Contact", href: "/#contact", id: "contact" },
+  { label: "About", href: "/about", id: "about" },
+  { label: "Skills", href: "/skills", id: "expertise" },
+  { label: "Projects", href: "/projects", id: "missions" },
+  { label: "Experience", href: "/experience", id: "journey" },
+  { label: "Contact", href: "/contact", id: "contact" },
 ];
 
 export const heroStats = [

@@ -9,7 +9,7 @@ const feedback: Record<string, string> = {
 export function ContactForm({ status }: { status?: string }) {
   return (
     <section id="contact" className="chapter">
-      <h2>Contact me</h2>
+      <h1>Contact me</h1>
       <form method="post" action="/inquiry" className="fields">
         {status && (
           <p id="feedback" role={status === "received" ? "status" : "alert"}>
