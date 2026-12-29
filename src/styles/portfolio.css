@@ -450,7 +450,29 @@ body {
 .universe .stage.exploring {
  position:relative;inset:auto;transform:none;display:flex;flex-direction:column;width:100%;padding:7.75rem 0 1rem;
 }
-.stage.exploring + #home {display:none}
+
+.landing:has(.exploring) {max-width:1520px;margin:auto;display:grid;grid-template-columns:35% minmax(0,1fr);padding:7.5rem 2% 2rem;align-items:center}
+.landing .stage.exploring {grid-area:1/2;position:relative;padding:0;min-width:0}
+.landing:has(.exploring) #home {grid-area:1/1;min-width:0}
+.landing:has(.exploring) .hero-shell {padding:0;min-height:auto}
+.landing:has(.exploring) .hero-title {font-size:clamp(3rem,5.8vw,5.5rem)}
+.landing:has(.exploring) .hero-copy .hero-in:has(.scroll-cue) {display:none}
+.landing:has(.exploring) .hero-copy .hero-in {margin-top:1rem}
+.landing .stage.exploring .controls {order:1;margin-top:.45rem}
+@media(max-width:1000px){
+ .landing:has(.exploring) {display:flex;flex-direction:column;align-items:stretch;padding:9.8rem 1% 1rem}
+ .landing:has(.exploring) #home {text-align:center;order:-1}
+ .landing:has(.exploring) .hero-copy {max-width:none;margin:auto}
+ .landing:has(.exploring) .hero-copy .hero-in {margin:.45rem auto;justify-content:center}
+ .landing:has(.exploring) .hero-copy :is(dl,.hero-in:first-child,p.mt-6) {display:none}
+ .landing:has(.exploring) .hero-title {font-size:clamp(1.95rem,7.2vw,3.2rem)}
+ .landing:has(.exploring) .hero-title > span {display:inline}
+ .landing:has(.exploring) .hero-title > span + span:before {content:" "}
+ .landing:has(.exploring) .hero-copy p.mt-4 {font-size:.85rem}
+ .landing:has(.exploring) .hero-copy .hero-in.mt-8 {display:none}
+ .landing .stage.exploring {margin-top:.9rem}
+}
+
 .stage.exploring .controls {order:-1;justify-content:center;margin-block:.25rem .75rem}
 @media(max-width:850px){.universe .stage.exploring {padding-top:9.5rem}}
 

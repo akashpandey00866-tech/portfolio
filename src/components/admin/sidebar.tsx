@@ -30,6 +30,7 @@ const groups = [
     ["categories", "Categories", Tags],
     ["skills", "Skills", CodeXml],
     ["universe", "Planet editor", Orbit],
+    ["moons", "Planet moons", Orbit],
     ["media", "Media", Images],
     ["profile", "Profile", UserRound],
     ["experience", "Experience", Briefcase],

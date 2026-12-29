@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { useExperience } from "./providers/experience-provider";
 import { useProfessional } from "./mode";
 import { track } from "@/lib/analytics";
+import type { Moon } from "@/lib/moons";
 import css from "./solar.module.css";
 
 // All maps are equirectangular. Cache longitude, latitude and lighting per
@@ -91,7 +92,11 @@ export const destinations=[
   ["Uranus","Contact","contact",0.92],
 ] as const;
 
-export function SolarMap(){
+export function SolarMap({moons}:{moons:Moon[]}){
+  const panel=useRef<HTMLDialogElement>(null);
+  const [selected,select]=useState<Moon>();
+  const [reading,read]=useState(false);
+  function show(moon:Moon){select(moon);read(true);panel.current?.showModal()}
   const ref=useRef<HTMLDivElement>(null);
   const {motionEnabled}=useExperience();
   const angle=useRef(-0.35);
@@ -100,14 +105,14 @@ export function SolarMap(){
   const [paused,pause]=useState(false);
   useEffect(()=>{
     const host=ref.current!;
-    const nodes=Array.from(host.querySelectorAll<HTMLElement>("a"));
+    const nodes=Array.from(host.querySelectorAll<HTMLElement>("[data-world]"));
     let lastAngle=NaN, lastTilt=NaN;
     let frame=0, previous=0;
     function tick(now:number){
       const dt=Math.min(0.05,(now-previous)/1000);
       if(dt>=0.032 || drag.current!==null){
         previous=now;
-        if(motionEnabled&&!paused&&drag.current===null&&!host.matches(":focus-within, :has(a:hover)"))angle.current+=dt*0.095;
+        if(motionEnabled&&!paused&&!reading&&drag.current===null&&!host.matches(":focus-within, :has([data-world]:hover)"))angle.current+=dt*0.095;
         if(lastAngle===angle.current && lastTilt===tilt.current){frame=requestAnimationFrame(tick);return;}
         lastAngle=angle.current;lastTilt=tilt.current;
         host.style.setProperty("--track", (47*Math.sin(tilt.current))+"%");
@@ -127,26 +132,42 @@ export function SolarMap(){
     });
     observer.observe(host);
     return ()=>{observer.disconnect();cancelAnimationFrame(frame)};
-  },[motionEnabled,paused]);
+  },[motionEnabled,paused,reading]);
   return <div className={css.map}>
     <div className={css.toolbar}>
-      <p>Drag to turn or tilt the orbit. Select a planet to visit a section.</p>
+      {moons.length>0 && <button onClick={()=>show(moons[0])}>Explore moons</button>}
       {motionEnabled&&<button onClick={()=>pause(!paused)}>{paused?"Resume orbit":"Pause orbit"}</button>}
       <button onClick={()=>{angle.current=-0.35;tilt.current=0.87}}>Reset view</button>
     </div>
-    <div ref={ref} className={css.sky}
-      onPointerDown={e=>{if((e.target as Element).closest("a"))return;drag.current={x:e.clientX,y:e.clientY};e.currentTarget.setPointerCapture(e.pointerId)}}
+    <div ref={ref} className={css.sky} data-moving={motionEnabled&&!paused&&!reading}
+      onPointerDown={e=>{if((e.target as Element).closest("a,button"))return;drag.current={x:e.clientX,y:e.clientY};e.currentTarget.setPointerCapture(e.pointerId)}}
       onPointerMove={e=>{if(drag.current!==null){angle.current+=(e.clientX-drag.current.x)*0.009;tilt.current=Math.max(0.65,Math.min(0.97,tilt.current+(e.clientY-drag.current.y)*0.005));drag.current={x:e.clientX,y:e.clientY}}}}
       onLostPointerCapture={()=>{drag.current=null}}>
       <div className={css.sun}><Globe name="sun" paused={paused}/></div>
       {destinations.map(([name,label,id,radius])=>
-        <a key={id} href={"#"+id} onClick={()=>track("planet","Navigation")}>
+        <div key={id} data-world={name} className={css.world}>
+        <a href={"#"+id} onClick={()=>track("planet","Navigation")}>
           <div className={name==="Saturn"?css.saturn:css.planet} style={{width:radius*82+"%"}}>
             <Globe name={name.toLowerCase()} paused={paused}/>
           </div>
           <strong>{label}</strong><small>{name}</small>
-        </a>)}
+        </a>
+        {moons.filter(m=>m.planet===name).map((m,i,list)=>
+          <button className={css.moon} key={i} title={m.name} aria-label={m.name+" around "+name} onClick={()=>show(m)}
+            style={{animationDelay:-18*i/list.length+"s",offsetDistance:100*i/list.length+"%"}} />)}
+        </div>)}
     </div>
+    <p className={css.hint}>Drag to turn the orbit. Pick a planet to visit a section.</p>
+    <dialog ref={panel} className={css.reader} onClose={()=>read(false)}>
+      <form method="dialog"><button>Close ×</button></form>
+      <h2>Explore moons</h2>
+      {selected && <div aria-live="polite" className={css.fact}>
+        <div className={css.lunar}><Globe name="moon" paused={!reading}/></div>
+        <div><small>{selected.planet}</small><h3>{selected.name}</h3><p>{selected.fact}</p></div>
+      </div>}
+      <div className={css.choices}>{moons.map((m,i)=><button key={i} aria-pressed={selected===m} onClick={()=>select(m)}>{m.name}</button>)}</div>
+      <p className={css.hint}>Selected moons, shown at an enlarged size. Mercury and Venus have no natural moons. The Moon texture is illustrative.</p>
+    </dialog>
   </div>
 }
 

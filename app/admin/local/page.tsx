@@ -28,7 +28,7 @@ export default async function LocalEditor({searchParams}:{searchParams:Promise<{
   return <main className="console mx-auto w-full max-w-6xl px-5 py-10">
     <div className="flex flex-wrap items-center justify-between gap-4">
       <div><p className="eyebrow">Nexora Universe · Local admin</p><h1>Project editor</h1></div>
-      <div className="controls"><Link href="/">Portfolio ↗</Link><form action={signOut}><button>Sign out</button></form></div>
+      <div className="controls"><Link href="/admin/moons">Planet moons</Link><Link href="/">Portfolio ↗</Link><form action={signOut}><button>Sign out</button></form></div>
     </div>
     <p className="my-4 text-slate-300">Changes appear in this computer’s sample portfolio. Supabase data is separate.</p>
     <div className="grid gap-6 md:grid-cols-[16rem_1fr]">

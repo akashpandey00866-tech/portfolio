@@ -92,7 +92,7 @@ try {
   await p.keyboard.press("Control+k");
   await p.getByRole("dialog").waitFor();
   await p.keyboard.press("Escape");
-  await p.getByText("Explore orbit", { exact: true }).click();
+  await p.getByText("Explore moons", { exact: true }).waitFor();
   await p.getByRole("link", {name:/Projects.*Saturn/}).focus();
   await wait(650);
   await shot("orbit");
@@ -194,6 +194,7 @@ try {
     "",
     "projects",
     "projects/new",
+    "moons",
     "projects/test/edit",
     "skills",
     "categories",
@@ -248,6 +249,7 @@ try {
     HTMLCanvasElement.prototype.getContext = () => null;
   });
   await fallback.goto(origin);
+  await fallback.getByText("3D planet",{exact:true}).click();
   await fallback.getByText(/3D unavailable/).waitFor({ timeout: 8000 });
   assert.ok(
     await fallback.evaluate(() =>

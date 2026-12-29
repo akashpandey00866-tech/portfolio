@@ -1,3 +1,5 @@
+import {readMoons} from "@/lib/moon-store";
+import {moonSettingsId} from "@/lib/moons";
 import {ProfileOrbit} from "@/components/solar";
 import { siteConfig } from "@/data/portfolio";
 import { Hero } from "@/components/sections/hero";
@@ -26,7 +28,7 @@ export default async function HomePage({
     ...(content.profiles ?? []).flatMap(x=>x.url && link.safeParse(x.url).success ? [{label:x.title,href:x.url}] : []),
   ].filter((item,i,links)=>links.findIndex(x=>x.href===item.href)===i);
   function chapter(id: string, title: string, key: string) {
-    const items = content[key]?.filter((x) => x.title !== "SEO");
+    const items = content[key]?.filter((x) => x.title !== "SEO" && x.id !== moonSettingsId);
     return (
       <section className="chapter flow-root" id={id}>
         {key === "profiles" && <ProfileOrbit links={profileLinks} />}
@@ -64,8 +66,8 @@ export default async function HomePage({
   }
   return (
     <>
-      <div className="relative">
-        <MapStage />
+      <div className="relative landing">
+        <MapStage moons={(await readMoons(content.site_settings)).filter(m=>m.visible)} />
         <Hero />
       </div>
       {chapter("about", "About me", "profiles")}

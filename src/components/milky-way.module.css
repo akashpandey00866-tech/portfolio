@@ -1,0 +1,36 @@
+.layout {display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;margin-block:1.5rem}
+.frame {position:relative;isolation:isolate;border-radius:24px;border:1px solid #274043;overflow:hidden;background:#010408 radial-gradient(ellipse,#0c2337,#010306 72%);display:grid;place-items:center;min-height:440px;touch-action:pan-y;cursor:grab;user-select:none}
+.frame:active {cursor:grabbing}
+.disc {position:relative;width:95%;aspect-ratio:1;transform:perspective(1000px) rotateZ(-17deg) rotateX(39deg);transform-style:preserve-3d}
+.orbit {position:absolute;inset:0;transform-style:preserve-3d;transform:rotateZ(var(--spin,0deg))}
+.orbit::before {content:"";position:absolute;inset:-6%;background:url("/images/milky-way.jpg") center/cover;mask-image:radial-gradient(circle,#000 42%,transparent 68%)}
+.orbit::after {content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle,#fff8cf75,transparent 12%,transparent 58%);mix-blend-mode:screen}
+.node {position:absolute;width:40px;height:40px;border:0;transform:translate(-50%,-50%) rotateZ(calc(-1 * var(--spin,0deg))) rotateX(-39deg) rotateZ(17deg);cursor:pointer;display:grid;place-items:center;border-radius:50%;color:white}
+.node::after {content:"";position:absolute;width:9px;height:9px;border-radius:50%;background:white;box-shadow:0 0 5px 2px var(--light),0 0 18px 5px var(--light)}
+.node::before {content:"";position:absolute;width:32px;height:32px;clip-path:polygon(50% 0,54% 46%,100% 50%,54% 54%,50% 100%,46% 54%,0 50%,46% 46%);background:white}
+.node:is(:hover,:focus-visible,[aria-pressed=true]) {outline:1px solid #f6cf76;z-index:5}
+.node span {position:absolute;top:98%;background:#01060ee8;color:white;font-weight:600;padding:.24rem .55rem;border-radius:8px;white-space:nowrap;opacity:0;pointer-events:none;font-size:.8rem}
+.node:is(:hover,:focus-visible,[aria-pressed=true]) span {opacity:1}
+.info,.buttons {position:absolute;z-index:3;display:flex;align-items:center;gap:.5rem}
+.info {left:18px;top:16px;font-size:.85rem;color:#a1e7dc;pointer-events:none}
+.buttons {right:14px;bottom:14px}
+.buttons button,.clear {cursor:pointer;padding:.4rem .75rem;border:1px solid #527573;border-radius:999px;background:#051114ed;color:#ccfdec;font-size:.85rem}
+.panel {border:1px solid #274043;background:#041011e8;padding:1rem;border-radius:20px;display:flex;flex-direction:column;gap:.7rem;max-height:660px}
+.panel label {color:white;font-size:1.1rem;font-weight:600}
+.panel input {background:#0d2024;border-radius:10px;color:white;padding:.75rem;width:100%;font-size:1rem}
+.list {overflow:auto;min-height:150px;scrollbar-color:#27705c transparent}
+.list button {display:flex;align-items:center;gap:.45rem;border-bottom:1px solid #183331;width:100%;text-align:left;padding:.75rem .55rem;cursor:pointer;color:#e8f7f3;border-radius:8px}
+.list button:is(:hover,[aria-pressed=true]) {background:#104e41}
+.list small {margin-left:auto;color:#94d8ca}
+.focus {color:#f6d391;overflow-wrap:anywhere}
+.focus a {display:block;font-size:.95rem;margin-top:.4rem}
+.credit {font-size:.78rem;color:#a5b9c2}
+@media(max-width:840px){
+ .layout{grid-template-columns:minmax(0,1fr)}
+ .panel {max-height:435px}
+ .disc {width:100%;transform:rotateZ(-17deg) rotateX(26deg)}
+ .frame {min-height:390px}
+ .node {width:29px;height:29px}
+ .node::after{width:7px;height:7px}
+ .node::before{width:21px;height:21px}
+}

@@ -1,4 +1,5 @@
 "use client";
+import type { Moon } from "@/lib/moons";
 import { SolarMap } from "./solar";
 import Image from "next/image";
 import { track } from "@/lib/analytics";
@@ -24,8 +25,8 @@ const core = [
     },
   },
 ];
-export function MapStage() {
-  const [map, setMap] = useState(false),
+export function MapStage({moons}:{moons:Moon[]}) {
+  const [map, setMap] = useState(true),
 
     [intro, play] = useState(false),
     [blackHole, setBlackHole] = useState(false),
@@ -53,8 +54,8 @@ export function MapStage() {
   }, [intro]);
   useEffect(()=>{
     if(!map)return;
-    document.getElementById("universe")?.scrollIntoView({block:"start",behavior:"instant"});
-    const close=(event:KeyboardEvent)=>{if(event.key==="Escape")setMap(false)};
+
+    const close=(event:KeyboardEvent)=>{if(event.key==="Escape" && !document.querySelector("dialog[open]") && (event.target as Element)?.closest?.("#universe"))setMap(false)};
     window.addEventListener("keydown",close);
     return ()=>window.removeEventListener("keydown",close);
   },[map]);
@@ -66,7 +67,7 @@ export function MapStage() {
           NEXORA
         </div>
       )}
-      {map ? <SolarMap/> : <div className="space hero-planet" title="Drag to rotate">
+      {map ? <SolarMap moons={moons}/> : <div className="space hero-planet" title="Drag to rotate">
         <UniverseCanvas
           hero
           bodies={core}
@@ -93,7 +94,7 @@ export function MapStage() {
             play(false);
           }}
         >
-          {map ? "Back to home" : "Explore orbit"}
+          {map ? "3D planet" : "Explore orbit"}
         </button>
         {!map && (
           <button
