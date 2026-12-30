@@ -130,6 +130,28 @@ export async function logout() {
   await db.auth.signOut({ scope: "local" });
   redirect("/admin/login");
 }
+export async function updateRecoveredPassword(f: FormData) {
+  const { db } = await admin();
+  const parsed = z
+    .object({
+      password: z.string().min(5).max(128),
+      confirm_password: z.string().min(5).max(128),
+    })
+    .safeParse({
+      password: f.get("password"),
+      confirm_password: f.get("confirm_password"),
+    });
+  if (!parsed.success) redirect("/admin/reset-password?notice=format");
+  if (parsed.data.password !== parsed.data.confirm_password)
+    redirect("/admin/reset-password?notice=mismatch");
+  const { error } = await db.auth.updateUser({ password: parsed.data.password });
+  if (error) {
+    const weak = /password|length|characters|weak/i.test(error.message);
+    redirect("/admin/reset-password?notice=" + (weak ? "weak" : "failed"));
+  }
+  await db.auth.signOut({ scope: "local" });
+  redirect("/admin/login?notice=reset-done");
+}
 export async function password(f: FormData) {
   const { db } = await admin();
   const parsed = z

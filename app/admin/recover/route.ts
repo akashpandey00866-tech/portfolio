@@ -7,7 +7,7 @@ export async function GET(req: Request) {
   if (configured) {
     const db = await session();
     if (code && !(await db.auth.exchangeCodeForSession(code)).error) {
-      redirect("/admin/account");
+      redirect("/admin/reset-password");
     }
     if (
       tokenHash &&
@@ -18,7 +18,7 @@ export async function GET(req: Request) {
         })
       ).error
     ) {
-      redirect("/admin/account");
+      redirect("/admin/reset-password");
     }
   }
   redirect("/admin/login?notice=failed");
