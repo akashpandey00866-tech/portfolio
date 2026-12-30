@@ -10,7 +10,7 @@ const notices: Record<string, string> = {
   "otp-sent":
     "If that account exists, a reset OTP code and link have been sent to your email.",
   "otp-invalid":
-    "Invalid or expired OTP code, or passwords do not match (min 12 chars).",
+    "Invalid or expired OTP code, or passwords do not match (min 5 chars).",
   "reset-done": "Password updated successfully. You can now login.",
   limited: "Too many attempts. Please wait and try again later.",
   failed: "Login unavailable. Verify your details or try later.",
@@ -74,7 +74,7 @@ export default async function Login({
                 className="mt-4 block text-sm text-emerald-200 underline-offset-4 hover:underline"
                 href="/admin/login?mode=otp"
               >
-                Forgot password? Reset with OTP
+                Forgot password? Reset with link or OTP
               </Link>
             )}
           </>
@@ -91,7 +91,7 @@ export default async function Login({
                   required
                 />
               </label>
-              <button disabled={!configured}>Send OTP code</button>
+              <button disabled={!configured}>Send reset link &amp; OTP</button>
             </form>
             <form action={resetWithOtp} className="fields border-t border-white/10 pt-4">
               <label>
@@ -117,11 +117,11 @@ export default async function Login({
                 />
               </label>
               <label>
-                New password (min 12 chars)
+                New password (min 5 chars)
                 <input
                   name="password"
                   type="password"
-                  minLength={12}
+                  minLength={5}
                   maxLength={128}
                   autoComplete="new-password"
                   required
@@ -132,7 +132,7 @@ export default async function Login({
                 <input
                   name="confirm_password"
                   type="password"
-                  minLength={12}
+                  minLength={5}
                   maxLength={128}
                   autoComplete="new-password"
                   required

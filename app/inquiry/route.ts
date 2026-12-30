@@ -28,7 +28,7 @@ export async function POST(req: Request) {
       return result(
         (await receiveLocal(fields.data)) ? "received" : "unavailable",
       );
-    const db = await limited("inquiry", 5, 3600);
+    const db = await limited("inquiry", 6, 3600);
     if (!db) return result("unavailable");
     const { name, email, message } = fields.data;
     const { error } = await db

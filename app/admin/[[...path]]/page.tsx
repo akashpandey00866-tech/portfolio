@@ -171,7 +171,7 @@ export default async function Dashboard({
               name="password"
               type="password"
               autoComplete="new-password"
-              minLength={12}
+              minLength={5}
               maxLength={128}
               required
             />
@@ -182,7 +182,7 @@ export default async function Dashboard({
               name="confirm_password"
               type="password"
               autoComplete="new-password"
-              minLength={12}
+              minLength={5}
               maxLength={128}
               required
             />

@@ -13,11 +13,11 @@ import { prepareUpload } from "@/lib/upload";
 export async function login(f: FormData) {
   if(await localEnabled()) redirect(await signInLocal(f) ? "/admin/local" : "/admin/login?notice=failed");
   const email = z.email().safeParse(f.get("email"));
-  if (!email.success || !configured || !(await limited("login", 8, 900)))
+  if (!email.success || !configured || !(await limited("login", 6, 900)))
     redirect("/admin/login?notice=failed");
   const db = await session();
   if (f.get("intent") === "recover") {
-    if (!(await limited("recover", 3, 3600)))
+    if (!(await limited("recover", 6, 3600)))
       redirect("/admin/login?notice=limited");
     await db.auth.resetPasswordForEmail(email.data, {
       redirectTo: siteConfig.url + "/admin/recover",
@@ -38,7 +38,7 @@ export async function requestOtp(f: FormData) {
   const email = z.email().safeParse(f.get("email"));
   if (!email.success || !configured)
     redirect("/admin/login?notice=failed&mode=otp");
-  if (!(await limited("recover", 3, 3600)))
+  if (!(await limited("recover", 6, 3600)))
     redirect("/admin/login?notice=limited&mode=otp");
   const db = await session();
   await db.auth.resetPasswordForEmail(email.data, {
@@ -51,14 +51,14 @@ export async function requestOtp(f: FormData) {
 }
 export async function resetWithOtp(f: FormData) {
   if (!configured) redirect("/admin/login?notice=failed&mode=otp");
-  if (!(await limited("verify_otp", 5, 900)))
+  if (!(await limited("verify_otp", 6, 900)))
     redirect("/admin/login?notice=limited&mode=otp");
   const parsed = z
     .object({
       email: z.email(),
       otp: z.string().trim().regex(/^[0-9]{6,8}$/),
-      password: z.string().min(12).max(128),
-      confirm_password: z.string().min(12).max(128),
+      password: z.string().min(5).max(128),
+      confirm_password: z.string().min(5).max(128),
     })
     .refine((v) => v.password === v.confirm_password)
     .safeParse({
@@ -94,8 +94,8 @@ export async function password(f: FormData) {
   const { db } = await admin();
   const parsed = z
     .object({
-      password: z.string().min(12).max(128),
-      confirm_password: z.string().min(12).max(128),
+      password: z.string().min(5).max(128),
+      confirm_password: z.string().min(5).max(128),
     })
     .refine((v) => v.password === v.confirm_password)
     .safeParse({
