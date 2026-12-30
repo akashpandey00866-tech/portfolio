@@ -43,16 +43,21 @@ export async function admin() {
     redirect("/admin/login");
   return { db, user };
 }
-export async function limited(scope: string, max: number) {
+export async function limited(scope: string, max: number, windowSeconds = 600) {
   if (!configured || !secret) return null;
   const h = await headers(),
-    ip = process.env.TRUSTED_IP_HEADER
+    rawIp = process.env.TRUSTED_IP_HEADER
       ? h.get(process.env.TRUSTED_IP_HEADER)
       : null;
+  const ip = rawIp?.split(",")[0]?.trim() || null;
   const bucket_id = createHmac("sha256", secret)
-    .update(scope + ":" + (ip || "shared"))
+    .update(scope + ":" + windowSeconds + ":" + (ip || "shared"))
     .digest("hex");
   const db = createClient(url!, secret, options);
-  const { data } = await db.rpc("consume", { bucket_id, maximum: max });
+  const { data } = await db.rpc("consume", {
+    bucket_id,
+    maximum: max,
+    window_seconds: windowSeconds,
+  });
   return data === true ? db : null;
 }

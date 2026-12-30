@@ -109,7 +109,7 @@ export function SiteHeader() {
               </a>
             );
           })}
-          <Link href="/admin/login" prefetch={false} className="rounded-full border border-emerald-300/30 px-3 py-2 text-[.8rem] whitespace-nowrap text-emerald-200 hover:bg-emerald-400/10">Admin login</Link>
+          <Link href="/admin/login" prefetch={false} className="rounded-full border border-emerald-300/30 px-3 py-2 text-[.8rem] whitespace-nowrap text-emerald-200 hover:bg-emerald-400/10">Login</Link>
         </nav>
 
         <div className="flex items-center gap-1.5 sm:gap-2">
@@ -202,7 +202,7 @@ export function SiteHeader() {
                   />
                 </a>
               ))}
-              <Link href="/admin/login" prefetch={false} onClick={()=>setMobileOpen(false)} className="py-3 text-xl text-emerald-200">Admin login</Link>
+              <Link href="/admin/login" prefetch={false} onClick={()=>setMobileOpen(false)} className="py-3 text-xl text-emerald-200">Login</Link>
             </nav>
 
             <div className="mt-6 flex flex-col gap-2.5">

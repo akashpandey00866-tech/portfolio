@@ -16,6 +16,9 @@ await db.exec(
 await db.exec(
   readFileSync("supabase/migrations/202612280004_case_study_parity.sql", "utf8"),
 );
+await db.exec(
+  readFileSync("supabase/migrations/202612310001_rate_limits.sql", "utf8"),
+);
 const rows = async (sql) => (await db.query(sql)).rows;
 if (process.argv.includes("--types")) {
   const tables = {};
@@ -80,6 +83,11 @@ await db.exec(
 assert.equal((await rows("select count(*) from client_inquiries"))[0].count, 1);
 for (const expected of [true, false])
   assert.equal((await rows("select consume('test',1)"))[0].consume, expected);
+for (const expected of [true, true, true, true, true, false])
+  assert.equal(
+    (await rows("select consume('inquiry-hour',5,3600)"))[0].consume,
+    expected,
+  );
 await db.exec(
   `set role authenticated; select save_project('{"title":"Example","slug":"example","state":"published","body":"brief","featured":false}',null,'{}','{Feature}','[["UI","API"]]');set role anon;`,
 );

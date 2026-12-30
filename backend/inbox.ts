@@ -12,7 +12,7 @@ export async function receiveLocal(data: typeof inquiry._output) {
   const messages = await files();
   if (
     data.website ||
-    messages.filter((f) => Number(f.split("-")[1]) > Date.now() - 60000)
+    messages.filter((f) => Number(f.split("-")[1]) > Date.now() - 3600000)
       .length >= 5
   )
     return false;

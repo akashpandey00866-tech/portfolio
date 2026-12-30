@@ -13,14 +13,16 @@ import { prepareUpload } from "@/lib/upload";
 export async function login(f: FormData) {
   if(await localEnabled()) redirect(await signInLocal(f) ? "/admin/local" : "/admin/login?notice=failed");
   const email = z.email().safeParse(f.get("email"));
-  if (!email.success || !configured || !(await limited("login", 12)))
+  if (!email.success || !configured || !(await limited("login", 8, 900)))
     redirect("/admin/login?notice=failed");
   const db = await session();
   if (f.get("intent") === "recover") {
+    if (!(await limited("recover", 3, 3600)))
+      redirect("/admin/login?notice=limited");
     await db.auth.resetPasswordForEmail(email.data, {
       redirectTo: siteConfig.url + "/admin/recover",
     });
-    redirect("/admin/login?notice=recovery");
+    redirect("/admin/login?notice=otp-sent&email=" + encodeURIComponent(email.data));
   }
   const { error } = await db.auth.signInWithPassword({
     email: email.data,
@@ -31,6 +33,57 @@ export async function login(f: FormData) {
     redirect("/admin/login?notice=failed");
   }
   redirect("/admin");
+}
+export async function requestOtp(f: FormData) {
+  const email = z.email().safeParse(f.get("email"));
+  if (!email.success || !configured)
+    redirect("/admin/login?notice=failed&mode=otp");
+  if (!(await limited("recover", 3, 3600)))
+    redirect("/admin/login?notice=limited&mode=otp");
+  const db = await session();
+  await db.auth.resetPasswordForEmail(email.data, {
+    redirectTo: siteConfig.url + "/admin/recover",
+  });
+  redirect(
+    "/admin/login?notice=otp-sent&mode=otp&email=" +
+      encodeURIComponent(email.data),
+  );
+}
+export async function resetWithOtp(f: FormData) {
+  if (!configured) redirect("/admin/login?notice=failed&mode=otp");
+  if (!(await limited("verify_otp", 5, 900)))
+    redirect("/admin/login?notice=limited&mode=otp");
+  const parsed = z
+    .object({
+      email: z.email(),
+      otp: z.string().trim().regex(/^[0-9]{6,8}$/),
+      password: z.string().min(12).max(128),
+      confirm_password: z.string().min(12).max(128),
+    })
+    .refine((v) => v.password === v.confirm_password)
+    .safeParse({
+      email: f.get("email"),
+      otp: f.get("otp"),
+      password: f.get("password"),
+      confirm_password: f.get("confirm_password"),
+    });
+  if (!parsed.success)
+    redirect("/admin/login?notice=otp-invalid&mode=otp");
+  const db = await session();
+  const { error } = await db.auth.verifyOtp({
+    email: parsed.data.email,
+    token: parsed.data.otp,
+    type: "recovery",
+  });
+  if (error || (await db.rpc("is_admin")).data !== true) {
+    await db.auth.signOut({ scope: "local" });
+    redirect("/admin/login?notice=otp-invalid&mode=otp");
+  }
+  const updated = await db.auth.updateUser({ password: parsed.data.password });
+  await db.auth.signOut({ scope: "local" });
+  if (updated.error)
+    redirect("/admin/login?notice=failed&mode=otp");
+  redirect("/admin/login?notice=reset-done");
 }
 export async function logout() {
   const db = await session();
