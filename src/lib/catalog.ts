@@ -1,3 +1,4 @@
+import {skillGroups} from "./skills";
 import {localContent} from "./local-content";
 import {localProjects} from "./local-projects";
 import { cache } from "react";
@@ -6,7 +7,7 @@ import { visitor, configured } from "./supabase/server";
 import type { Tables } from "./supabase/database";
 import { planetSchema, planetFor } from "./planet";
 import { link } from "./validation";
-type Content = Tables["profiles"];
+type Content = (Tables["profiles"] & {identity?:import("./local-sections").Identity;concepts?:string;example?:string});
 type Entry = Tables["projects"] & {
   project_categories: Content | null;
   project_features: { title: string }[];
@@ -87,9 +88,12 @@ export const catalog = cache(async () => {
   const sample = !configured && process.env.NEXT_PUBLIC_SAMPLE_MODE !== "false";
   const content: Record<string, Content[]> = {};
   if (!configured) {
-    const projects=sample?await localProjects():[];
-    if(sample) Object.assign(content,await localContent());
-    return {sample,content,projects};
+    const projects=sample?(await localProjects()).filter(p=>!p.hidden):[];
+    if(sample) {
+      Object.assign(content,await localContent());
+      content.technologies ??= Object.values(skillGroups).flat().map(title=>({title,body:"",url:null,id:title} as Content));
+    }
+    return {sample:false,content,projects};
   }
   const db = visitor();
   const chapters = Promise.all(

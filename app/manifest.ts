@@ -4,8 +4,8 @@ import { siteConfig } from "@/data/portfolio";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "NEXORA UNIVERSE",
-    short_name: "NEXORA",
+    name: "Explore with me",
+    short_name: "Explore",
     description: siteConfig.description,
     start_url: "/",
     display: "standalone",

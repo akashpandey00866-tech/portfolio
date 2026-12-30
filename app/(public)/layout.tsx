@@ -1,3 +1,4 @@
+import {PublicFooter} from "@/components/professional-page";
 import { PublicFlights } from "@/components/sections/contact-flight";
 import {Analytics} from "@/components/analytics"
 import { CommandPalette } from "@/components/layout/command-palette";
@@ -13,9 +14,9 @@ export default async function PublicLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const { projects, sample } = await catalog();
+  const { projects, sample, content } = await catalog();
   return (
-    <Mode>
+    <Mode identity={content.home?.[0]?.identity} name={content.home?.[0]?.title}>
       <PublicFlights />
       <CosmicBackdrop />
       <ScrollProgress />
@@ -32,7 +33,7 @@ export default async function PublicLayout({
         )}
         {children}
       </main>
-      <SiteFooter /><Analytics/>
+      <PublicFooter><SiteFooter brand={content.home?.[0]?.identity?.brand} name={content.home?.[0]?.title}/></PublicFooter><Analytics/>
       <CommandPalette projects={projects} />
     </Mode>
   );

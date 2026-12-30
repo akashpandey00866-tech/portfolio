@@ -413,7 +413,7 @@ export function CommandPalette({projects}:{projects:Project[]}) {
             <span className="ml-1 hidden sm:inline">select</span>
           </span>
           <span className="font-mono text-[0.58rem] tracking-[0.2em] text-primary/65 uppercase">
-            NEXORA command deck
+            Find a page
           </span>
         </div>
       </DialogContent>

@@ -36,7 +36,7 @@ export function Showcase({ project: p }: { project: Project }) {
     <div className="showcase mb-12" ref={box}>
       <div className="controls">
         <button onClick={() => dialog.current?.showModal()}>
-          Client presentation
+          View project
         </button>
         {!professional && (
           <button onClick={() => toggle(!device)}>3D device</button>
@@ -44,7 +44,7 @@ export function Showcase({ project: p }: { project: Project }) {
         {demo ? (
           <button onClick={() => {if(!preview)track("demo","Opened");open(!preview)}}>Live preview</button>
         ) : (
-          <span>No authorized live preview</span>
+          null
         )}
       </div>
       {device && !professional && (

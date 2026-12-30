@@ -5,7 +5,7 @@ import { Logo } from "@/components/shared/brand-mark";
 import { SocialIcon } from "@/components/shared/social-icon";
 import { navItems, siteConfig } from "@/data/portfolio";
 
-export function SiteFooter() {
+export function SiteFooter({brand="Explore with me",name=siteConfig.name}:{brand?:string;name?:string}) {
   return (
     <footer className="pointer-events-auto relative z-10 mt-auto border-t border-white/[0.07] bg-[#04060d]/80 backdrop-blur-xl">
       <div className="mx-auto w-full max-w-7xl px-5 py-14 sm:px-8 sm:py-16">
@@ -75,7 +75,7 @@ export function SiteFooter() {
 
         <div className="mt-12 flex flex-col gap-4 border-t border-white/[0.07] pt-6 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-xs leading-relaxed text-muted-foreground/75">
-            © 2026 NEXORA UNIVERSE. Crafted by {siteConfig.name}. <Link href="/privacy">Privacy settings</Link>
+            © 2026 {brand}. Crafted by {name}. <Link href="/privacy">Privacy settings</Link>
           </p>
           <div className="flex shrink-0 items-center gap-5 text-xs">
             <span className="font-mono text-[0.6rem] tracking-[0.14em] text-muted-foreground/55 uppercase">

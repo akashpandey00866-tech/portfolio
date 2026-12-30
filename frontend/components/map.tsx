@@ -14,7 +14,7 @@ import type { Project } from "@/data/portfolio";
 const core = [
   {
     id: "Nexora",
-    title: "Nexora",
+    title: "Explore with me",
     settings: {
       ...planetFor("NX"),
       style: "ocean" as const,
@@ -57,7 +57,7 @@ export function MapStage({moons,trackUrl}:{trackUrl?:string;moons:(Moon|null)[]}
     <div className={map ? "stage exploring" : "stage"} id="universe">
       {intro && motionEnabled && (
         <div className="arrival" aria-hidden="true">
-          NEXORA
+          Explore
         </div>
       )}
       {map ? <SolarMap moons={moons}/> : <div className="space hero-planet" title="Drag to rotate">

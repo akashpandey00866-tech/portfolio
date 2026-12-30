@@ -7,22 +7,23 @@ import { siteConfig } from "@/data/portfolio";
 import "@/styles/globals.css";
 import "@/styles/portfolio.css";
 import "@/styles/studio.css";
+import "@/styles/professional.css";
 
 const bootScript = `(function(){try{var d=document.documentElement;d.classList.add('js');var p=(navigator.userAgentData&&navigator.userAgentData.platform)||navigator.platform||'';d.dataset.platform=/Mac|iPhone|iPad|iPod/i.test(p)?'mac':'pc';var s=localStorage.getItem('nexora-motion');var r=s?s==='off':window.matchMedia('(prefers-reduced-motion: reduce)').matches;if(r)d.classList.add('motion-off');}catch(e){}})();`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
   title: {
-    default: "NEXORA UNIVERSE — Interactive 3D Portfolio",
-    template: "%s · NEXORA UNIVERSE",
+    default: "Explore with me — Interactive 3D Portfolio",
+    template: "%s · Explore with me",
   },
   description: siteConfig.description,
-  applicationName: "NEXORA UNIVERSE",
+  applicationName: "Explore with me",
   authors: [{ name: siteConfig.name, url: siteConfig.url }],
   creator: siteConfig.name,
   publisher: siteConfig.name,
   keywords: [
-    "NEXORA UNIVERSE",
+    "Explore with me",
     "creative technologist",
     "full-stack engineer",
     "3D portfolio",
@@ -38,13 +39,13 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_US",
     url: "/",
-    siteName: "NEXORA UNIVERSE",
-    title: "NEXORA UNIVERSE — Explore My Universe of Innovation.",
+    siteName: "Explore with me",
+    title: "Explore with me — Akash Pandey",
     description: siteConfig.description,
   },
   twitter: {
     card: "summary_large_image",
-    title: "NEXORA UNIVERSE — Explore My Universe of Innovation.",
+    title: "Explore with me — Akash Pandey",
     description: siteConfig.description,
   },
   robots: {

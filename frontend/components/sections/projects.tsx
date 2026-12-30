@@ -100,7 +100,7 @@ export function Projects({
               value={q}
               onChange={(e) => search(e.target.value)}
             />
-            <select
+            {projects.length>2 && <select
               aria-label="Sort projects"
               value={sort}
               onChange={(e) => order(e.target.value)}
@@ -108,7 +108,7 @@ export function Projects({
               {["Featured", "Title", "Newest"].map((x) => (
                 <option key={x}>{x}</option>
               ))}
-            </select>
+            </select>}
             {!professional && (
               <button onClick={() => show(!galaxy)}>
                 {galaxy ? "Close galaxy" : "Open galaxy"}
@@ -126,7 +126,7 @@ export function Projects({
               />
             )
           )}
-          <Reveal className="mt-10" delay={80}>
+          {(projectCategories.length>2 || q) && <Reveal className="mt-10" delay={80}>
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div
                 role="group"
@@ -170,7 +170,7 @@ export function Projects({
                 Showing {filteredProjects.length} of {projects.length} projects
               </p>
             </div>
-          </Reveal>
+          </Reveal>}
 
           <div
             key={filter}
@@ -210,9 +210,9 @@ export function Projects({
                       />
                       {project.category}
                     </span>
-                    <span className="rounded-full border border-white/10 bg-[#050812]/55 px-2.5 py-1.5 font-mono text-[0.58rem] tracking-[0.14em] text-foreground/65 uppercase backdrop-blur-md">
+                    {project.year && <span className="rounded-full border border-white/10 bg-[#050812]/55 px-2.5 py-1.5 font-mono text-[0.58rem] tracking-[0.14em] text-foreground/65 uppercase backdrop-blur-md">
                       {project.year}
-                    </span>
+                    </span>}
                   </div>
                 </div>
 
@@ -253,7 +253,7 @@ export function Projects({
                   </ul>
 
                   <div className="mt-auto pt-5">
-                    <div className="flex items-baseline gap-2.5 border-t border-white/[0.07] pt-4">
+                    {project.metrics.length>0 && <div className="flex items-baseline gap-2.5 border-t border-white/[0.07] pt-4">
                       <span
                         className="font-display text-xl leading-none font-semibold tracking-[-0.03em]"
                         style={{ color: project.accent }}
@@ -263,7 +263,7 @@ export function Projects({
                       <span className="line-clamp-1 text-xs text-muted-foreground">
                         {project.metrics[0]?.label}
                       </span>
-                    </div>
+                    </div>}
 
                     <div className="mt-4 flex items-center justify-between gap-4">
                       <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-foreground transition-colors duration-300 group-hover:text-primary">

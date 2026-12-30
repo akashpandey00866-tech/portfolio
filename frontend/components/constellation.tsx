@@ -1,5 +1,6 @@
 "use client";
 import { useState, useRef } from "react";
+import { SkillList } from "./professional-page";
 import { useProfessional } from "./mode";
 import { useExperience } from "./providers/experience-provider";
 import { SkillSystem } from "./solar";
@@ -15,6 +16,7 @@ export function Constellation({ skills }: { skills: Skill[] }) {
   const professional = useProfessional();
   const { motionEnabled } = useExperience();
   const start = useRef(0);
+  if(professional)return <SkillList skills={skills}/>;
   const matches = skills.filter((s) =>
     [s.name, s.parent, s.kind, s.body]
       .join(" ")

@@ -1,3 +1,5 @@
+import { prepareUpload } from "../src/lib/upload.ts";
+import { identityDefaults, type Identity } from "../src/lib/local-sections.ts";
 import {
   sections,
   keys,
@@ -15,8 +17,24 @@ import { link } from "../src/lib/validation.ts";
 import { skillMap } from "../src/lib/skills.ts";
 import type { Tables } from "../src/lib/supabase/database";
 
-type Row = Tables["profiles"];
+type Row = Tables["profiles"] & {
+  identity?: Identity;
+  concepts?: string;
+  example?: string;
+};
 const fields = z.object({
+  resume: z.uuid().optional(),
+  concepts: z.string().trim().max(1000).optional(),
+  example: z.string().trim().max(1000).optional(),
+  identity: z
+    .object({
+      brand: z.string().trim().min(1).max(28),
+      role: z.string().trim().min(1).max(60),
+      location: z.string().trim().min(1).max(80),
+      pitch: z.string().trim().min(1).max(160),
+      portrait: z.union([z.literal(""), z.uuid()]),
+    })
+    .optional(),
   title: z.string().trim().min(1).max(100),
   body: z.string().trim().max(4000),
   url: z.union([z.literal(""), link.max(1000)]),
@@ -62,7 +80,7 @@ export async function localContent(projects: Project[]) {
   ].map((x, i) => entry("link-" + i, x.label, "", x.href));
   for (const [key, body] of Object.entries(personalNotes))
     result[key] = [entry("main", sections[key as Section][0], body)];
-  result.technologies = skillMap([], projects, []).map((s) =>
+  result.technologies = skillMap([], projects, [], true).map((s) =>
     entry("tech-" + Buffer.from(s.name.toLowerCase()).toString("hex"), s.name),
   );
   const files = (await readdir(".nexora-local"))
@@ -81,6 +99,12 @@ export async function localContent(projects: Project[]) {
       index = list.findIndex((r) => r.id === id);
     const { title, body, url } = rows[i];
     const row = entry(id, title, body, url);
+    if (key === "resumes" && rows[i].resume) row.path = rows[i].resume + ".pdf";
+    if (key === "technologies") {
+      row.concepts = rows[i].concepts;
+      row.example = rows[i].example;
+    }
+    if (key === "home") row.identity = rows[i].identity;
     if (key === "technologies" && index < 0) {
       const match = list.findIndex(
         (r) => r.title.toLowerCase() === title.toLowerCase(),
@@ -104,7 +128,22 @@ export async function saveContent(
   const rows = (await localContent(projects))[key];
   const prior = rows.find((r) => r.id === id);
   if (!prior && (id !== "new" || single(key))) throw Error();
+  const identity = prior?.identity ?? identityDefaults;
   const data = fields.parse({
+    concepts:
+      key === "technologies" ? (form.get("concepts") ?? undefined) : undefined,
+    example:
+      key === "technologies" ? (form.get("example") ?? undefined) : undefined,
+    identity:
+      key === "home"
+        ? {
+            brand: form.get("brand") ?? identity.brand,
+            role: form.get("role") ?? identity.role,
+            location: form.get("location") ?? identity.location,
+            pitch: form.get("pitch") ?? identity.pitch,
+            portrait: form.has("resetPhoto") ? "" : identity.portrait,
+          }
+        : undefined,
     title: form.get("title"),
     body: form.get("body") ?? "",
     url: form.get("url") ?? "",
@@ -120,6 +159,27 @@ export async function saveContent(
       new Set(skills.map((x) => x.slug)).size !== skills.length
     )
       throw Error();
+  }
+  const photo = form.get("portrait");
+  if (data.identity && photo instanceof File && photo.size) {
+    const bytes = await prepareUpload(photo, "media");
+    data.identity.portrait = randomUUID();
+    await writeFile(
+      ".nexora-local/" + data.identity.portrait + ".webp",
+      bytes,
+      { flag: "wx" },
+    );
+  }
+  if (key === "resumes") {
+    const file = form.get("pdf");
+    if (file instanceof File && file.size) {
+      const bytes = await prepareUpload(file, "resume");
+      data.resume = randomUUID();
+      await writeFile(".nexora-local/" + data.resume + ".pdf", bytes, {
+        flag: "wx",
+      });
+    } else if (prior?.path && !form.has("removePdf"))
+      data.resume = prior.path.slice(0, -4);
   }
   const saved = prior?.id ?? randomUUID();
   const path = ".nexora-local/entry-" + key + "-" + saved + ".json";

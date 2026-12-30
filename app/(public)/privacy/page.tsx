@@ -1,3 +1,4 @@
+import {ProfessionalPage} from "@/components/professional-page";
 import { Choices } from "@/components/analytics";
 export const metadata = {
   title: "Privacy settings",
@@ -5,7 +6,7 @@ export const metadata = {
 };
 export default function Privacy() {
   return (
-    <section className="chapter privacy">
+    <ProfessionalPage section="privacy"><section className="chapter privacy">
       <h1>Privacy settings</h1>
       <p>
         Analytics are optional and off until you agree. You can browse every
@@ -37,6 +38,6 @@ export default function Privacy() {
         Analytics only count successful submissions, without the form fields or
         an inquiry ID.
       </p>
-    </section>
+    </section></ProfessionalPage>
   );
 }

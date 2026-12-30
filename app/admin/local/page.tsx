@@ -1,3 +1,15 @@
+import { guides } from "@/lib/skills";
+import Image from "next/image";
+import { Find, Steps, Save } from "./tools";
+import { Signal } from "../signal";
+import { identityDefaults } from "@/lib/local-sections";
+import {
+  LayoutDashboard,
+  ArrowUpRight,
+  Plus,
+  ExternalLink,
+  LogOut,
+} from "lucide-react";
 import {
   FolderKanban,
   House,
@@ -43,9 +55,7 @@ async function save(form: FormData) {
     ? "/admin/local?section=" + key + "&id="
     : "/admin/local?project=";
   try {
-    id = key
-      ? await saveContent(form)
-      : await updateLocal(form);
+    id = key ? await saveContent(form) : await updateLocal(form);
   } catch {
     redirect(path + encodeURIComponent(id) + "&error=1");
   }
@@ -71,8 +81,8 @@ export default async function LocalEditor({
 }) {
   if (!(await signedIn())) redirect("/admin/login");
   const { section: requested, id, project, saved, error } = await searchParams;
-  const list = await localProjects();
-  const content = await localContent();
+  const [list, content] = await Promise.all([localProjects(), localContent()]);
+  const identity = content.home[0]?.identity ?? identityDefaults;
   const key = section(requested);
   const editing = project !== undefined;
   const p =
@@ -91,6 +101,8 @@ export default async function LocalEditor({
     id === "new" && key && !single(key)
       ? undefined
       : (rows.find((r) => r.id === id) ?? rows[0]);
+  const guide =
+    key === "technologies" && row ? guides[row.title.toLowerCase()] : undefined;
   const items = editing
     ? list.map((x) => ({ id: x.slug, title: x.title }))
     : rows;
@@ -106,6 +118,7 @@ export default async function LocalEditor({
     ["Planet moons", "/admin/moons"],
   ];
   const icons: Record<string, typeof House> = {
+    Dashboard: LayoutDashboard,
     Projects: FolderKanban,
     Home: House,
     "About me": UserRound,
@@ -122,272 +135,506 @@ export default async function LocalEditor({
   };
   const active = key ? sections[key][0] : editing ? "Projects" : "Dashboard";
   return (
-    <main className="console local-editor mx-auto w-full max-w-7xl px-4 py-8 sm:px-8">
-      <header className="mb-7 flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <p className="eyebrow">Nexora Universe / Local admin</p>
-          <h1>{active}</h1>
-        </div>
-        <div className="controls">
-          <Link href="/">View portfolio</Link>
-          <form action={signOut}>
-            <button>Sign out</button>
-          </form>
-        </div>
-      </header>
-      <div className="grid gap-6 lg:grid-cols-[13rem_minmax(0,1fr)]">
-        <div
-          role="navigation"
-          aria-label="Manage portfolio"
-          className="flex flex-wrap content-start gap-1 lg:flex-col"
-        >
-          {nav.map(([title, href]) => (
-            <Link
-              key={title}
-              href={href}
-              aria-current={title === active ? "page" : undefined}
-              className="rounded-lg px-3 py-2 text-sm text-slate-200 hover:bg-white/10 aria-[current=page]:bg-emerald-300/15 aria-[current=page]:text-emerald-200"
-            >
-              {title}
-            </Link>
-          ))}
-        </div>
-        {!key && !editing ? (
-          <section>
-            <div className="brief">
-              <div aria-hidden="true" className="scanner" />
-              <h2>Portfolio control room</h2>
-              <p className="my-3">
-                Saved changes appear immediately on this computer. Cloud content
-                is managed separately.
-              </p>
-              <div className="controls mb-6">
-                <Link href="/admin/local?project=new">+ Add project</Link>
+    <main className="console local-editor studio-shell">
+      <aside>
+        <Link className="studio-brand" href="/admin/local">
+          <span aria-hidden="true">{"///"}</span>Portfolio Studio
+        </Link>
+        <nav aria-label="Manage portfolio">
+          {nav.map(([title, href], i) => {
+            const Icon = icons[title] ?? Globe;
+            return (
+              <div key={title}>
+                {i === 1 && <small>Content</small>}
+                {i === 11 && <small>Tools</small>}
                 <Link
-                  href={"/admin/local?project=" + list[0].slug + "#frontend"}
+                  href={href}
+                  aria-current={title === active ? "page" : undefined}
                 >
-                  Upload frontend
-                </Link>
-                <Link href="/admin/local?section=technologies&id=new">
-                  + Add skill
+                  <Icon size={17} />
+                  {title}
                 </Link>
               </div>
-            </div>
-            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-              {nav.slice(1).map(([title, href]) => {
-                const Icon = icons[title] ?? Globe;
-                const k = keys.find((x) => sections[x][0] === title);
-                const count = k
-                  ? content[k].length
-                  : title === "Projects"
-                    ? list.length
-                    : null;
-                return (
-                  <Link
-                    key={title}
-                    href={href}
-                    className="module rounded-2xl border border-emerald-200/15 bg-emerald-950/20 p-5 hover:border-emerald-300/60"
-                  >
-                    <Icon aria-hidden="true" />
-                    <span className="flex justify-between text-lg text-emerald-200">
-                      {title}
-                      <span aria-hidden="true">&#8599;</span>
-                    </span>
-                    <span className="mt-3 block text-sm text-slate-300">
-                      {count === null
-                        ? title === "Sound"
-                          ? "Landing page audio"
-                          : title === "Inbox"
-                            ? "Read contact messages"
-                            : "Names, facts and visibility"
-                        : count + " " + (count === 1 ? "entry" : "entries")}
-                    </span>
+            );
+          })}
+        </nav>
+        <form action={signOut}>
+          <button>
+            <LogOut size={16} />
+            Sign out
+          </button>
+        </form>
+      </aside>
+      <div className="studio-main">
+        <header>
+          <Find
+            items={[
+              ...nav.map(([label, href]) => ({ label, href })),
+              ...list.map((p) => ({
+                label: p.title,
+                href: "/admin/local?project=" + p.slug,
+              })),
+              ...content.technologies.map((t) => ({
+                label: t.title,
+                href: "/admin/local?section=technologies&id=" + t.id,
+              })),
+            ]}
+          />
+          <Link href="/" target="_blank">
+            View portfolio <ExternalLink size={15} />
+          </Link>
+        </header>
+        <div className="desk">
+          <div className="desk-heading">
+            <h1>{active}</h1>
+            <span>Local workspace</span>
+          </div>
+          {!key && !editing ? (
+            <section>
+              <div className="welcome">
+                <Signal />
+                <div>
+                  <small>{identity.brand}</small>
+                  <h2>Welcome, {content.home[0].title.split(" ")[0]}.</h2>
+                  <p>Changes you save appear on your local portfolio.</p>
+                  <div className="controls">
+                    <Link href="/admin/local?section=home">
+                      Edit homepage <ArrowUpRight size={16} />
+                    </Link>
+                    <Link href="/admin/local?project=new">
+                      <Plus size={16} /> Add project
+                    </Link>
+                  </div>
+                </div>
+              </div>
+              <div className="studio-metrics">
+                {[
+                  [
+                    "Projects",
+                    list.filter((p) => !p.hidden).length,
+                    "/admin/local?project=",
+                  ],
+                  [
+                    "Skills",
+                    content.technologies.length,
+                    "/admin/local?section=technologies",
+                  ],
+                  [
+                    "Social links",
+                    content.socials.length,
+                    "/admin/local?section=socials",
+                  ],
+                ].map(([label, count, href]) => {
+                  const Icon = icons[String(label)];
+                  return (
+                    <Link key={label} href={String(href)}>
+                      <Icon />
+                      <span>{label}</span>
+                      <strong>{count}</strong>
+                      <ArrowUpRight size={16} />
+                    </Link>
+                  );
+                })}
+              </div>
+              <div className="workspace">
+                <div className="shelf">
+                  <h2>Projects</h2>
+                  {list.map((item) => (
+                    <Link
+                      key={item.slug}
+                      href={"/admin/local?project=" + item.slug}
+                    >
+                      <Image
+                        alt=""
+                        src={item.cover}
+                        unoptimized
+                        width={78}
+                        height={54}
+                      />
+                      <span>
+                        {item.title}
+                        <small>{item.hidden ? "Hidden" : item.category}</small>
+                      </span>
+                      <ArrowUpRight size={18} />
+                    </Link>
+                  ))}
+                </div>
+                <div className="shelf">
+                  <h2>Quick actions</h2>
+                  {(
+                    [
+                      [
+                        "Upload screenshots",
+                        "/admin/local?project=" + list[0].slug + "#frontend",
+                        FolderKanban,
+                      ],
+                      [
+                        "Add a skill",
+                        "/admin/local?section=technologies&id=new",
+                        CodeXml,
+                      ],
+                      [
+                        "Update resume",
+                        "/admin/local?section=resumes",
+                        FileText,
+                      ],
+                      ["Read messages", "/admin/local/inbox", Inbox],
+                    ] as const
+                  ).map(([label, href, Icon]) => (
+                    <Link key={String(label)} href={String(href)}>
+                      <Icon size={18} />
+                      {String(label)}
+                      <ArrowUpRight size={15} />
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            </section>
+          ) : (
+            <section className="min-w-0">
+              <div className="controls mb-4">
+                {(!key || !single(key)) && (
+                  <Link href={base + "new"}>
+                    + Add{" "}
+                    {key === "technologies"
+                      ? "skill"
+                      : key
+                        ? "entry"
+                        : "project"}
                   </Link>
-                );
-              })}
-            </div>
-          </section>
-        ) : (
-          <section className="min-w-0">
-            <div className="controls mb-4">
-              {(!key || !single(key)) && (
-                <Link href={base + "new"}>
-                  + Add{" "}
-                  {key === "technologies" ? "skill" : key ? "entry" : "project"}
+                )}
+                <Link href={key ? sections[key][1] : "/projects"}>
+                  View page
                 </Link>
-              )}
-              <Link href={key ? sections[key][1] : "/projects"}>View page</Link>
-            </div>
-            <div className="grid gap-4 md:grid-cols-[minmax(10rem,14rem)_minmax(0,1fr)]">
+              </div>
               <div
-                role="navigation"
-                aria-label={active}
-                className="flex max-h-52 flex-col gap-1 overflow-auto md:max-h-[70vh]"
+                className={
+                  items.length === 1 && id !== "new" && project !== "new"
+                    ? "single-item"
+                    : "grid gap-4 md:grid-cols-[minmax(10rem,14rem)_minmax(0,1fr)]"
+                }
               >
-                {items.map((x) => (
-                  <Link
-                    key={x.id}
-                    href={base + x.id}
-                    aria-current={
-                      x.id === (key ? row?.id : p.slug) ? "page" : undefined
-                    }
-                    className="rounded-lg border border-white/10 p-3 break-words aria-[current=page]:bg-emerald-900"
-                  >
-                    {x.title}
-                  </Link>
-                ))}
-              </div>
-              {key ? (
-                <form
-                  action={save}
-                  key={key + (row?.id ?? "new")}
-                  className="fields min-w-0 rounded-2xl border border-white/10 bg-emerald-950/20 p-5"
+                <div
+                  role="navigation"
+                  aria-label={active}
+                  className="flex max-h-52 flex-col gap-1 overflow-auto md:max-h-[70vh]"
                 >
-                  <input type="hidden" name="section" value={key} />
-                  <input type="hidden" name="id" value={row?.id ?? "new"} />
-                  {saved && <p role="status">Changes saved.</p>}
-                  {error && (
-                    <p role="alert">
-                      Could not save. Use a unique skill name and a valid HTTPS
-                      link.
-                    </p>
-                  )}
-                  <label>
-                    {key === "home"
-                      ? "Your name"
-                      : key === "technologies"
-                        ? "Skill name"
-                        : "Title"}
-                    <input
-                      required
-                      name="title"
-                      maxLength={100}
-                      defaultValue={row?.title}
-                      readOnly={row?.id.startsWith("tech-")}
-                    />
-                  </label>
-                  {row?.id.startsWith("tech-") && (
-                    <p>
-                      To rename this skill, update the skills listed in its
-                      projects.
-                    </p>
-                  )}
-                  {key !== "socials" && (
+                  {items.map((x) => (
+                    <Link
+                      key={x.id}
+                      href={base + x.id}
+                      aria-current={
+                        x.id === (key ? row?.id : p.slug) ? "page" : undefined
+                      }
+                      className="rounded-lg border border-white/10 p-3 break-words aria-[current=page]:bg-emerald-900"
+                    >
+                      {x.title}
+                    </Link>
+                  ))}
+                </div>
+                {key ? (
+                  <form
+                    action={save}
+                    key={key + (row?.id ?? "new")}
+                    className="fields min-w-0 rounded-2xl border border-white/10 bg-emerald-950/20 p-5"
+                  >
+                    <input type="hidden" name="section" value={key} />
+                    <input type="hidden" name="id" value={row?.id ?? "new"} />
+                    {saved && <p role="status">Changes saved.</p>}
+                    {error && (
+                      <p role="alert">
+                        Check required fields, link format and file size. Skill
+                        names must be unique.
+                      </p>
+                    )}
                     <label>
-                      {key === "home" ? "Introduction" : "Description"}
-                      <textarea
-                        name="body"
-                        rows={7}
-                        maxLength={4000}
-                        defaultValue={row?.body}
-                        required={key !== "contact"}
+                      {key === "home"
+                        ? "Your name"
+                        : key === "technologies"
+                          ? "Skill name"
+                          : "Title"}
+                      <input
+                        required
+                        name="title"
+                        maxLength={100}
+                        defaultValue={row?.title}
+                        readOnly={row?.id.startsWith("tech-")}
                       />
                     </label>
-                  )}
-                  {!single(key) && (
+                    {key === "home" && (
+                      <>
+                        <label>
+                          Portfolio heading
+                          <input
+                            name="brand"
+                            required
+                            maxLength={28}
+                            defaultValue={identity.brand}
+                          />
+                        </label>
+                        <label>
+                          Job title
+                          <input
+                            name="role"
+                            required
+                            maxLength={60}
+                            defaultValue={identity.role}
+                          />
+                        </label>
+                        <label>
+                          Location
+                          <input
+                            name="location"
+                            required
+                            maxLength={80}
+                            defaultValue={identity.location}
+                          />
+                        </label>
+                        <label>
+                          Short headline
+                          <textarea
+                            name="pitch"
+                            required
+                            maxLength={160}
+                            defaultValue={identity.pitch}
+                          />
+                        </label>
+                        <div className="photo-row">
+                          <Image
+                            src={
+                              identity.portrait
+                                ? "/local-cover/" + identity.portrait
+                                : "/akash-portrait.png"
+                            }
+                            alt="Current portrait"
+                            width={72}
+                            height={84}
+                            unoptimized
+                          />
+                          <label>
+                            Profile photo (PNG, JPG or WebP up to 5 MB)
+                            <input
+                              type="file"
+                              accept="image/png,image/webp,image/jpeg"
+                              name="portrait"
+                            />
+                          </label>
+                        </div>
+                        {identity.portrait && (
+                          <label className="check">
+                            <input type="checkbox" name="resetPhoto" />
+                            Restore original photo
+                          </label>
+                        )}
+                      </>
+                    )}
+                    {row?.id.startsWith("tech-") && (
+                      <p>
+                        This name connects the skill to projects. You can change
+                        its description and link.
+                      </p>
+                    )}
+                    {key !== "socials" && (
+                      <label>
+                        {key === "home" ? "Introduction" : "Description"}
+                        <textarea
+                          name="body"
+                          rows={7}
+                          maxLength={4000}
+                          defaultValue={row?.body || guide?.[0]}
+                          required={key !== "contact"}
+                        />
+                      </label>
+                    )}
+                    {key === "technologies" && (
+                      <>
+                        <label>
+                          Key concepts
+                          <textarea
+                            name="concepts"
+                            rows={2}
+                            maxLength={1000}
+                            defaultValue={row?.concepts ?? guide?.[1]}
+                          />
+                        </label>
+                        <label>
+                          Example
+                          <textarea
+                            name="example"
+                            rows={3}
+                            maxLength={1000}
+                            defaultValue={row?.example ?? guide?.[2]}
+                          />
+                        </label>
+                      </>
+                    )}
+                    {key === "resumes" && (
+                      <>
+                        <label>
+                          Resume PDF (up to 5 MB)
+                          <input
+                            type="file"
+                            name="pdf"
+                            accept="application/pdf"
+                          />
+                        </label>
+                        {row?.path && (
+                          <>
+                            <a href={"/assets/" + row.path}>
+                              Download current PDF
+                            </a>
+                            <label className="check">
+                              <input type="checkbox" name="removePdf" />
+                              Remove PDF from portfolio
+                            </label>
+                          </>
+                        )}
+                      </>
+                    )}
+                    {!single(key) && (
+                      <label>
+                        HTTPS link {key !== "socials" && "(optional)"}
+                        <input
+                          type="url"
+                          pattern="https://.+"
+                          name="url"
+                          required={key === "socials"}
+                          defaultValue={row?.url ?? ""}
+                        />
+                      </label>
+                    )}
+                    <Save text="Save changes" />
+                  </form>
+                ) : (
+                  <form
+                    key={p.slug}
+                    className="fields min-w-0 rounded-2xl border border-white/10 bg-emerald-950/20 p-5"
+                    action={save}
+                  >
+                    {saved && <p role="status">Changes saved.</p>}
+                    {error && (
+                      <p role="alert">
+                        Check the project fields, HTTPS link and images. Use
+                        PNG, JPEG or WebP up to 16 megapixels each and 5 MB
+                        total per save.
+                      </p>
+                    )}
+                    {p.slug !== "new" && (
+                      <Link href={"/projects/" + p.slug}>
+                        View case study ↗
+                      </Link>
+                    )}
+                    <label className="check">
+                      <input
+                        type="checkbox"
+                        name="featured"
+                        defaultChecked={p.featured}
+                      />
+                      Feature on homepage
+                    </label>
+                    <label className="check">
+                      <input
+                        type="checkbox"
+                        name="hidden"
+                        defaultChecked={p.hidden}
+                      />
+                      Hide from the portfolio
+                    </label>
+                    <FrontendUpload
+                      projectName={p.slug === "new" ? "" : p.title}
+                      key={[p.slug, p.cover, ...(p.media ?? [])].join(":")}
+                      cover={p.cover}
+                      pages={p.media?.slice(1) ?? []}
+                      demo={p.links.find((l) => l.kind === "live")?.href ?? ""}
+                    />
+                    <input type="hidden" name="slug" value={p.slug} />
                     <label>
-                      HTTPS link {key !== "socials" && "(optional)"}
+                      Project title
+                      <input
+                        required
+                        name="title"
+                        defaultValue={p.title}
+                        maxLength={120}
+                      />
+                    </label>
+                    <label>
+                      Short card description
+                      <input
+                        name="tagline"
+                        maxLength={180}
+                        defaultValue={p.tagline.slice(0, 180)}
+                      />
+                    </label>
+                    <label>
+                      GitHub or source link
                       <input
                         type="url"
+                        name="source"
                         pattern="https://.+"
-                        name="url"
-                        required={key === "socials"}
-                        defaultValue={row?.url ?? ""}
+                        placeholder="https://github.com/..."
+                        defaultValue={
+                          p.links.find((l) => l.kind === "code")?.href ?? ""
+                        }
                       />
                     </label>
-                  )}
-                  <button>Save changes</button>
-                </form>
-              ) : (
-                <form
-                  key={p.slug}
-                  className="fields min-w-0 rounded-2xl border border-white/10 bg-emerald-950/20 p-5"
-                  action={save}
-                >
-                  {saved && <p role="status">Changes saved.</p>}
-                  {error && (
-                    <p role="alert">
-                      Check the project fields, HTTPS link and images. Use PNG,
-                      JPEG or WebP up to 16 megapixels each and 5 MB total per
-                      save.
-                    </p>
-                  )}
-                  {p.slug !== "new" && (
-                    <Link href={"/projects/" + p.slug}>View case study ↗</Link>
-                  )}
-                  <FrontendUpload
-                    projectName={p.slug === "new" ? "" : p.title}
-                    key={[p.slug, p.cover, ...(p.media ?? [])].join(":")}
-                    cover={p.cover}
-                    pages={p.media?.slice(1) ?? []}
-                    demo={p.links.find((l) => l.kind === "live")?.href ?? ""}
-                  />
-                  <input type="hidden" name="slug" value={p.slug} />
-                  <label>
-                    Project title
-                    <input
-                      required
-                      name="title"
-                      defaultValue={p.title}
-                      maxLength={120}
-                    />
-                  </label>
-                  <label>
-                    Category
-                    <input
-                      name="category"
-                      required
-                      maxLength={60}
-                      defaultValue={p.category}
-                    />
-                  </label>
-                  <label>
-                    Skills, separated by commas
-                    <input name="stack" defaultValue={p.stack.join(", ")} />
-                  </label>
-                  <label>
-                    Galaxy symbol
-                    <select name="symbol" defaultValue={symbol}>
-                      <option value="planet">Planet</option>
-                      <option value="asteroid">Asteroid</option>
-                      <option value="black-hole">Black hole</option>
-                    </select>
-                  </label>
+                    <label>
+                      Category
+                      <input
+                        name="category"
+                        required
+                        maxLength={60}
+                        defaultValue={p.category}
+                      />
+                    </label>
+                    <label>
+                      Skills, separated by commas
+                      <input name="stack" defaultValue={p.stack.join(", ")} />
+                    </label>
+                    <label>
+                      Galaxy symbol
+                      <select name="symbol" defaultValue={symbol}>
+                        <option value="planet">Planet</option>
+                        <option value="asteroid">Asteroid</option>
+                        <option value="black-hole">Black hole</option>
+                      </select>
+                    </label>
 
-                  <label>
-                    Summary
-                    <textarea
-                      name="summary"
-                      defaultValue={p.summary}
-                      required
-                      rows={3}
-                      maxLength={2000}
-                    />
-                  </label>
-                  <label>
-                    Challenge
-                    <textarea
-                      name="challenge"
-                      defaultValue={p.challenge}
-                      rows={4}
-                      maxLength={3000}
-                    />
-                  </label>
-                  <label>
-                    Outcome
-                    <textarea
-                      name="outcome"
-                      defaultValue={p.outcome}
-                      rows={4}
-                      maxLength={3000}
-                    />
-                  </label>
-                  <button>Save project</button>
-                </form>
-              )}
-            </div>
-          </section>
-        )}
+                    <label>
+                      Summary
+                      <textarea
+                        name="summary"
+                        defaultValue={p.summary}
+                        required
+                        rows={3}
+                        maxLength={2000}
+                      />
+                    </label>
+                    <label>
+                      Challenge
+                      <textarea
+                        name="challenge"
+                        defaultValue={p.challenge}
+                        rows={4}
+                        maxLength={3000}
+                      />
+                    </label>
+                    <Steps initial={p.approach} />
+                    <label>
+                      Outcome
+                      <textarea
+                        name="outcome"
+                        defaultValue={p.outcome}
+                        rows={4}
+                        maxLength={3000}
+                      />
+                    </label>
+                    <Save text="Save project" />
+                  </form>
+                )}
+              </div>
+            </section>
+          )}
+        </div>
       </div>
     </main>
   );

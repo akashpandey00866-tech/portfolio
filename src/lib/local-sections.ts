@@ -22,3 +22,10 @@ export const sections = {
 export type Section = keyof typeof sections;
 export const keys = Object.keys(sections) as Section[];
 export const single = (key: Section) => key === "home" || key === "contact";
+
+export const identityDefaults = {
+  brand:"Explore with me", role:"Full-stack web developer",
+  location:"Ghaziabad, India", pitch:"I build websites for schools and students.",
+  portrait:""
+};
+export type Identity = typeof identityDefaults;

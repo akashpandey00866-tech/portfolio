@@ -461,8 +461,8 @@ function Asteroids() {
         return (
           <ellipse
             key={i}
-            cx={radius * Math.cos(angle)}
-            cy={radius * Math.sin(angle)}
+            cx={(radius * Math.cos(angle)).toFixed(8)}
+            cy={(radius * Math.sin(angle)).toFixed(8)}
             rx={0.22 + (i % 5) * 0.095}
             ry={0.2 + (i % 3) * 0.1}
             fill={i % 3 ? "#b39986" : "#f7e5bc"}

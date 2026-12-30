@@ -62,7 +62,7 @@ export function About() {
                   deadlines.
                 </p>
                 <p>
-                  NEXORA UNIVERSE is my own small proof of that philosophy: an
+                  Explore with me is my own small proof of that philosophy: an
                   interactive 3D portfolio that still respects a slow
                   connection, a keyboard and a visitor who would rather not be
                   spun around. The spectacle is optional. The substance
@@ -165,7 +165,7 @@ export function About() {
                     <span className="font-medium text-foreground">
                       Currently:
                     </span>{" "}
-                    building NEXORA, writing about spatial interfaces and
+                    building Explore, writing about spatial interfaces and
                     taking on two new product partnerships for Q1 2027.
                   </p>
                 </div>

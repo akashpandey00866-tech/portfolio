@@ -1,3 +1,4 @@
+import {ProfessionalPage,ModeLabel} from "@/components/professional-page";
 import type { CSSProperties } from "react";
 import type { Metadata } from "next";
 import Image from "next/image";
@@ -80,6 +81,25 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
     notFound();
   }
 
+  if (!project.id) {
+    return <ProfessionalPage section="projects" detail={project.title}>
+      <div className="portfolio-page">
+        <Link className="orbit-back" href="/projects">All projects</Link>
+        <article className="chapter work-story">
+          <h1>{project.title}</h1>
+          <p>{project.summary}</p>
+          <div className="story-links">{project.links.map(l=><a key={l.kind} data-measure={l.kind==="live"?"demo":"source"} href={l.href}>{l.label} &#8599;</a>)}</div>
+          {!project.media?.includes(project.cover) && <Image src={project.cover} alt={project.title} unoptimized width={960} height={540} className="w-full rounded-xl mb-5"/>}
+          <Showcase project={project}/>
+          {project.challenge && <><h2>The problem</h2><p>{project.challenge}</p></>}
+          {!!project.approach.length && <h2>How I built it</h2>}
+          <ol>{project.approach.map((step,i)=><li key={step.title}><h3>{i+1}. {step.title}</h3><p>{step.detail}</p></li>)}</ol>
+          {project.outcome && <><h2>Result</h2><p>{project.outcome}</p></>}
+          {!!project.stack.length && <><h2>Tools I used</h2><p>{project.stack.join(" / ")}</p></>}
+        </article>
+      </div>
+    </ProfessionalPage>
+  }
   const index = projects.indexOf(project),
     previous = projects[index - 1],
     next = projects[index + 1];
@@ -109,8 +129,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
   };
 
   return (
-    <article
-      className="pointer-events-auto relative z-10 pt-24 pb-24 sm:pt-28 sm:pb-32"
+    <ProfessionalPage section="projects" detail={project.title} sample={(await catalog()).sample}><article className="pointer-events-auto relative z-10 pt-24 pb-24 sm:pt-28 sm:pb-32"
       style={
         {
           "--project-accent": project.accent,
@@ -174,7 +193,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
                   {project.category}
                 </span>
                 <span className="rounded-full border border-white/10 bg-white/[0.03] px-3 py-1.5 font-mono text-[0.6rem] tracking-[0.16em] text-muted-foreground uppercase">
-                  Mission · {project.year}
+                  <ModeLabel plain="Case study">Mission</ModeLabel> · {project.year}
                 </span>
               </div>
             </Reveal>
@@ -738,6 +757,6 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
           </div>
         </nav>
       </div>
-    </article>
+    </article></ProfessionalPage>
   );
 }

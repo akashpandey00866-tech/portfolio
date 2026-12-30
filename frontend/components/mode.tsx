@@ -1,4 +1,5 @@
 "use client";
+import {identityDefaults,type Identity} from "@/lib/local-sections";
 import {track} from "@/lib/analytics"
 import {
   useState,
@@ -6,6 +7,8 @@ import {
   createContext,
   useSyncExternalStore,
 } from "react";
+const profile=createContext({...identityDefaults,name:"Akash Pandey"});
+export const useProfile=()=>useContext(profile);
 const context = createContext(false);
 export const useProfessional = () => useContext(context);
 const subscribe = (fn: () => void) => {
@@ -19,12 +22,12 @@ function snapshot() {
     return false;
   }
 }
-export function Mode({ children }: { children: React.ReactNode }) {
+export function Mode({ children,identity=identityDefaults,name="Akash Pandey" }: { children: React.ReactNode;identity?:Identity;name?:string }) {
   const saved = useSyncExternalStore(subscribe, snapshot, () => false);
   const [override, set] = useState<boolean>();
   const professional = override ?? saved;
   return (
-    <context.Provider value={professional}>
+    <profile.Provider value={{...identity,name}}><context.Provider value={professional}>
       <div className={professional ? "professional" : "universe"}>
         <button
           className="mode"
@@ -43,6 +46,6 @@ export function Mode({ children }: { children: React.ReactNode }) {
         </button>
         {children}
       </div>
-    </context.Provider>
+    </context.Provider></profile.Provider>
   );
 }

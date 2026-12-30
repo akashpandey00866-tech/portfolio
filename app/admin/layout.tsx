@@ -1,7 +1,8 @@
 import "./room.css";
+import "./studio-shell.css";
 export const metadata = {
   robots: { index: false, follow: false },
-  title: "Command Center",
+  title: "Portfolio Studio",
 };
 export const dynamic = "force-dynamic";
 export default function AdminLayout({

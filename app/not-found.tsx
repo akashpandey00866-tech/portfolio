@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 
 export const metadata: Metadata = {
   title: "Signal lost — Page not found",
-  description: "This coordinate does not exist in the NEXORA UNIVERSE.",
+  description: "This coordinate does not exist in the Explore with me.",
 };
 
 export default function NotFound() {

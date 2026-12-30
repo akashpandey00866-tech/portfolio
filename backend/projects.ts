@@ -10,6 +10,19 @@ import { planetFor, planetSchema } from "../src/lib/planet.ts";
 import { prepareUpload } from "../src/lib/upload.ts";
 
 const schema = z.object({
+  source: z.union([z.literal(""), link.max(1500)]).optional(),
+  hidden: z.boolean().optional(),
+  featured: z.boolean().optional(),
+  tagline: z.string().trim().max(180).optional(),
+  approach: z
+    .array(
+      z.object({
+        title: z.string().trim().min(1).max(140),
+        detail: z.string().trim().min(1).max(2000),
+      }),
+    )
+    .max(16)
+    .optional(),
   slug: z
     .string()
     .refine(
@@ -28,6 +41,15 @@ const schema = z.object({
   demo: z.union([z.literal(""), link.max(1500)]).optional(),
   image: z.string().uuid().optional(),
 });
+async function schoolCover() {
+  const raw = await readFile(".nexora-local/aether-studio.json", "utf8").catch(
+    () => null,
+  );
+  if (!raw) return;
+  const old = JSON.parse(raw);
+  if (old.title?.toLowerCase() === "school portal")
+    return z.uuid().safeParse(old.image).data;
+}
 export async function localProjects(): Promise<Project[]> {
   const files = new Set(await readdir(".nexora-local"));
   const added = Array.from(files)
@@ -35,13 +57,20 @@ export async function localProjects(): Promise<Project[]> {
     .map((f) => newProject(f.slice(0, -5)));
   return Promise.all(
     [...projects, ...added].map(async (p) => {
-      if (!files.has(p.slug + ".json")) return p;
+      if (!files.has(p.slug + ".json")) {
+        // The original School Portal upload used the old demo slug.
+        if (p.slug === "school-portal" && files.has("aether-studio.json")) {
+          const image = await schoolCover();
+          if (image) return { ...p, cover: "/local-cover/" + image };
+        }
+        return p;
+      }
       const saved = await readFile(
         ".nexora-local/" + p.slug + ".json",
         "utf8",
       ).catch(() => null);
       if (!saved) return p;
-      const { image, symbol, pages, demo, ...data } = schema.parse(
+      const { image, symbol, pages, demo, source, ...data } = schema.parse(
         JSON.parse(saved),
       );
       const cover = image ? "/local-cover/" + image : p.cover;
@@ -52,23 +81,25 @@ export async function localProjects(): Promise<Project[]> {
         stack: data.stack ?? p.stack,
         cover,
         media: [cover, ...pages.map((id) => "/local-cover/" + id)],
-        links:
-          demo === undefined
-            ? p.links
-            : [
-                ...p.links.filter((l) => l.kind !== "live"),
-                ...(demo
-                  ? [
-                      {
-                        kind: "live" as const,
-                        label: "Live website",
-                        href: demo,
-                      },
-                    ]
-                  : []),
-              ],
+        links: [
+          ...p.links.filter(
+            (l) => (l.kind === "code" ? source : demo) === undefined,
+          ),
+          ...(source
+            ? [
+                {
+                  kind: "code" as const,
+                  label: "View code on GitHub",
+                  href: source,
+                },
+              ]
+            : []),
+          ...(demo
+            ? [{ kind: "live" as const, label: "Live website", href: demo }]
+            : []),
+        ],
         overview: [data.summary],
-        tagline: data.summary,
+        tagline: data.tagline || data.summary,
         planet: { ...planetFor(p.slug, p.category), symbol },
       };
     }),
@@ -81,7 +112,18 @@ export async function updateLocal(form: FormData) {
     .split(",")
     .map((t) => t.trim())
     .filter(Boolean);
+  const details = form.getAll("stepDetail");
   const data = schema.parse({
+    source: form.get("source") ?? undefined,
+    hidden: form.has("hidden"),
+    featured: form.has("featured"),
+    tagline: form.get("tagline") ?? undefined,
+    approach: form.has("steps")
+      ? form
+          .getAll("stepTitle")
+          .map((title, i) => ({ title, detail: details[i] }))
+          .filter((step) => step.title || step.detail)
+      : undefined,
     slug,
     category: form.get("category"),
     demo: String(form.get("demo") ?? "").trim(),
@@ -95,7 +137,9 @@ export async function updateLocal(form: FormData) {
   const file = ".nexora-local/" + data.slug + ".json";
   const prior = await readFile(file, "utf8").catch(() => null);
   const previous = prior ? schema.parse(JSON.parse(prior)) : undefined;
-  data.image = previous?.image;
+  data.image =
+    previous?.image ??
+    (slug === "school-portal" ? await schoolCover() : undefined);
   const removed = new Set(form.getAll("removePage"));
   data.pages = (previous?.pages ?? []).filter((id) => !removed.has(id));
   const cover = form.get("cover");

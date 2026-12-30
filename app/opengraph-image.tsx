@@ -2,7 +2,7 @@ import { ImageResponse } from "next/og";
 
 import { siteConfig } from "@/data/portfolio";
 
-export const alt = "NEXORA UNIVERSE — Explore My Universe of Innovation.";
+export const alt = "Explore with me — Akash Pandey";
 export const size = {
   width: 1200,
   height: 630,
@@ -170,8 +170,8 @@ export default function OpenGraphImage() {
             letterSpacing: -4,
           }}
         >
-          <div style={{ display: "flex", color: "#f5f8ff" }}>NEXORA</div>
-          <div style={{ display: "flex", color: "#8eeeff" }}>UNIVERSE</div>
+          <div style={{ display: "flex", color: "#f5f8ff" }}>Explore</div>
+          <div style={{ display: "flex", color: "#8eeeff" }}>with me</div>
         </div>
 
         <div
@@ -184,7 +184,7 @@ export default function OpenGraphImage() {
             letterSpacing: -0.5,
           }}
         >
-          Explore My Universe of Innovation.
+          Akash Pandey
         </div>
 
         <div

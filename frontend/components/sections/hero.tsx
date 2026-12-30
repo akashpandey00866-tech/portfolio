@@ -10,7 +10,7 @@ function delay(ms: number) {
   return { "--hero-delay": `${ms}ms` } as CSSProperties;
 }
 
-export function Hero({name=siteConfig.name as string,intro="I’m Akash Pandey, a second-year B.Tech student at AKTU in Ghaziabad. Choose a planet to explore my work."}:{name?:string;intro?:string}) {
+export function Hero({brand="Explore with me",name=siteConfig.name as string,intro="I’m Akash Pandey, a second-year B.Tech student at AKTU in Ghaziabad. Choose a planet to explore my work."}:{brand?:string;name?:string;intro?:string}) {
   return (
     <section id="home" aria-labelledby="hero-title" className="relative">
       <div className="hero-shell pointer-events-none">
@@ -31,9 +31,9 @@ export function Hero({name=siteConfig.name as string,intro="I’m Akash Pandey, 
 
             <h1 id="hero-title" className="hero-in mt-4" style={delay(180)}>
               <span className="hero-title block">
-                <span className="text-aurora block">Nexora</span>
+                <span className="text-aurora block">{brand.split(" ")[0]}</span>
                 <span className="block text-foreground/95">
-                  Universe<span className="text-primary">.</span>
+                  {brand.split(" ").slice(1).join(" ")}<span className="text-primary">.</span>
                 </span>
               </span>
             </h1>

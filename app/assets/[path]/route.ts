@@ -1,3 +1,5 @@
+import {request} from "@/lib/api";
+import {localEnabled} from "@/lib/local-enabled";
 import { visitor, configured } from "@/lib/supabase/server";
 const MIME: Record<string, string> = {
   pdf: "application/pdf",
@@ -11,6 +13,7 @@ export async function GET(
 ) {
   const { path } = await params;
   const match = path.match(/^[a-f0-9-]{36}\.(pdf|webp|png|jpg)$/);
+  if(match?.[1]==="pdf" && await localEnabled()) return request("/resume/"+path.slice(0,-4));
   if (configured && match) {
     const ext = match[1];
     const { data } = await visitor().storage.from("portfolio").download(path);

@@ -1,3 +1,26 @@
+export const skillGroups = {
+  "Web development": [
+    "HTML",
+    "CSS",
+    "JavaScript",
+    "React.js",
+    "Tailwind CSS",
+    "Vite"
+  ],
+  "Backend and databases": [
+    "Node.js",
+    "Express.js",
+    "MongoDB",
+    "Mongoose",
+    "Firebase",
+    "Cloud Firestore"
+  ],
+  "Payments and hosting": [
+    "Razorpay",
+    "Render",
+    "Vercel"
+  ]
+};
 import type { Moon } from "./moons";
 import type { Project } from "@/data/portfolio";
 export const planets = [
@@ -31,12 +54,15 @@ export function skillMap(
   entries: { title: string }[],
   projects: Project[],
   moons: Moon[],
+  includeProfile = false,
 ): Skill[] {
   const names = [
+    ...(includeProfile ? Object.values(skillGroups).flat() : []),
+
     ...entries.map((e) => e.title),
     ...projects.flatMap((p) => p.stack),
   ]
-    .map((n) => n.trim())
+    .map((n) => /^(react|reactjs)$/i.test(n.trim()) ? "React.js" : n.trim())
     .filter(Boolean);
   const unique = new Map<string, string>();
   for (const name of names)
@@ -79,6 +105,71 @@ export function skillMap(
 }
 
 export const guides: Record<string, [string, string, string]> = {
+  "html": [
+    "HTML gives a web page its structure.",
+    "Headings, links and forms",
+    "A form can ask for an item name and location."
+  ],
+  "css": [
+    "CSS controls how a page looks.",
+    "Colors, spacing and layouts",
+    "A list can switch to one column on a phone."
+  ],
+  "javascript": [
+    "JavaScript makes pages interactive.",
+    "Events, functions and data",
+    "A search box can filter reports as you type."
+  ],
+  "react.js": [
+    "React helps me build screens from reusable parts.",
+    "Components, props and state",
+    "One form can handle both lost and found items."
+  ],
+  "vite": [
+    "Vite runs the app during development and builds it for release.",
+    "Local server and builds",
+    "I can preview a page as I edit it."
+  ],
+  "express.js": [
+    "Express lets a Node.js server handle requests.",
+    "Routes and responses",
+    "A route can return all open reports."
+  ],
+  "mongodb": [
+    "MongoDB stores data as documents.",
+    "Collections, searches and updates",
+    "Each item report has a location, date and status."
+  ],
+  "mongoose": [
+    "Mongoose connects Node.js to MongoDB.",
+    "Models and validation",
+    "A report can require an item name before it is saved."
+  ],
+  "firebase": [
+    "Firebase provides tools for building apps.",
+    "Sign-in and data storage",
+    "A school can use Firebase to store student records."
+  ],
+  "cloud firestore": [
+    "Cloud Firestore is a database in Firebase.",
+    "Documents and collections",
+    "A teacher can update a saved mark."
+  ],
+  "razorpay": [
+    "Razorpay helps websites accept online payments.",
+    "Orders, checkout and payment status",
+    "A site can show a receipt after the server confirms a payment."
+  ],
+  "render": [
+    "Render hosts websites and servers.",
+    "Web services and static sites",
+    "I hosted both parts of Lost and Found on Render."
+  ],
+  "vercel": [
+    "Vercel publishes websites from a Git repository.",
+    "Builds, previews and deployments",
+    "A preview link lets me check a change before publishing."
+  ],
   "next.js": [
     "Next.js builds websites with React. It can prepare pages on a server and send interactive parts to the browser.",
     "Routes, server rendering and data loading",

@@ -1,3 +1,4 @@
+import {ProfessionalPage} from "@/components/professional-page";
 import {personalNotes} from "@/lib/local-content";
 import Link from "next/link";
 import {readMoons} from "@/lib/moon-store";
@@ -21,7 +22,7 @@ export async function generateMetadata({params}:Props){
 export default async function Section({params,searchParams}:Props){
  const {section}=await params;
  if(!Object.hasOwn(sectionTitles,section))notFound();
- const {content,projects}=await catalog();
+ const {content,projects,sample}=await catalog();
   const profileLinks = [
     ...content.socials?.map(x=>({label:x.title,href:x.url!}))??[...siteConfig.socials,
     {label:"School portal",href:"https://github.com/akashpandey00866-tech/schoolportal"}],
@@ -78,5 +79,5 @@ export default async function Section({params,searchParams}:Props){
  case "skills":return <Constellation skills={skillMap(content.technologies??[],projects,await readMoons(content.site_settings))}/>;
  default:notFound();
  }}
- return <div className="portfolio-page"><Link className="orbit-back" href="/">&#8592; Back to orbit</Link>{await render()}</div>
+ return <ProfessionalPage section={section} sample={sample} links={profileLinks} title={section==="contact"?content.contact?.[0]?.title:undefined}><div className="portfolio-page"><Link className="orbit-back" href="/">&#8592; Back to orbit</Link>{await render()}</div></ProfessionalPage>
 }

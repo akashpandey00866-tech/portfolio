@@ -10,6 +10,12 @@ import { inquiry } from "../src/lib/validation.ts";
 import { soundtrack, changeTrack, file } from "./ambience.ts";
 import { readMoons, saveMoons } from "./moons.ts";
 
+async function isPublishedImage(id: string, src: string) {
+  const projects = await localProjects();
+  if (projects.some((p) => p.cover === src || p.media?.includes(src)))
+    return true;
+  return (await localContent(projects)).home[0]?.identity?.portrait === id;
+}
 const address = "127.0.0.1:3311";
 const json = (data: unknown) => Response.json(data);
 const missing = () => new Response(null, { status: 404 });
@@ -64,15 +70,23 @@ async function route(req: IncomingMessage) {
           ? json(await inbox())
           : new Response(null, { status: 401 });
     }
+    if (path.startsWith("/resume/")) {
+      const id = path.slice(8);
+      if (!z.uuid().safeParse(id).success) return missing();
+      const { resumes } = await localContent(await localProjects());
+      if (!resumes.some((row) => row.path === id + ".pdf")) return missing();
+      const pdf = await readFile(".nexora-local/" + id + ".pdf");
+      return new Response(new Uint8Array(pdf), {
+        headers: {
+          "Content-Type": "application/pdf",
+          "Content-Disposition": 'attachment; filename="resume.pdf"',
+        },
+      });
+    }
     if (path.startsWith("/cover/")) {
       const id = path.slice(7);
       const src = "/local-cover/" + id;
-      if (
-        z.uuid().safeParse(id).success &&
-        (await localProjects()).some(
-          (p) => p.cover === src || p.media?.includes(src),
-        )
-      ) {
+      if (z.uuid().safeParse(id).success && (await isPublishedImage(id, src))) {
         const bytes = await readFile(".nexora-local/" + id + ".webp");
         return new Response(new Uint8Array(bytes), {
           headers: { "Content-Type": "image/webp" },

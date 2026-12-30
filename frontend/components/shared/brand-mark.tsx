@@ -1,3 +1,5 @@
+"use client";
+import {useProfile} from "../mode";
 import Link from "next/link";
 
 import { cn } from "@/lib/utils";
@@ -20,7 +22,7 @@ export function BrandMark({ className }: { className?: string }) {
         strokeWidth="1"
       />
       <path
-        d="M15.5 33V15l17 18V15"
+        d="M33 15H16v18h17M16 24h13"
         stroke="#00D9A3"
         strokeWidth="3.2"
         strokeLinecap="round"
@@ -44,6 +46,7 @@ interface LogoProps {
 }
 
 export function Logo({ className, onClick }: LogoProps) {
+  const [first,...rest]=useProfile().brand.split(" ");
   return (
     <Link
       href="/"
@@ -57,10 +60,10 @@ export function Logo({ className, onClick }: LogoProps) {
       <BrandMark className="size-9 transition-transform duration-700 group-hover:rotate-[22deg]" />
       <span className="flex flex-col leading-none">
         <span className="font-display text-[1.02rem] font-bold tracking-[0.24em] text-foreground">
-          NEXORA
+          {first}
         </span>
         <span className="mt-1.5 font-mono text-[0.5rem] font-medium tracking-[0.46em] text-primary/70">
-          UNIVERSE
+          {rest.join(" ")}
         </span>
       </span>
     </Link>
