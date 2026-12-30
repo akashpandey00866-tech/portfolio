@@ -30,7 +30,7 @@ const notices: Record<string, { text: string; ok?: boolean }> = {
     text: "Could not send email right now. Check Supabase Auth settings or try again shortly.",
   },
   limited: {
-    text: "Too many attempts (limit: 6). Please wait and try again later.",
+    text: "Too many attempts (limit: 10). Please wait and try again later.",
   },
   failed: {
     text: "Login unavailable. Verify your email/password or try again.",
@@ -178,7 +178,7 @@ export default async function Login({
               Send reset link
             </SubmitButton>
             <p className="text-xs text-slate-400">
-              Limit: up to 6 reset requests per hour. Check Spam/Junk if you don&apos;t see the email.
+              Limit: up to 10 reset requests per hour. Check Spam/Junk if you don&apos;t see the email.
             </p>
           </form>
         )}

@@ -13,11 +13,11 @@ import { prepareUpload } from "@/lib/upload";
 export async function login(f: FormData) {
   if(await localEnabled()) redirect(await signInLocal(f) ? "/admin/local" : "/admin/login?notice=failed");
   const email = z.email().safeParse(f.get("email"));
-  if (!email.success || !configured || !(await limited("login", 6, 900)))
+  if (!email.success || !configured || !(await limited("login", 10, 900)))
     redirect("/admin/login?notice=failed");
   const db = await session();
   if (f.get("intent") === "recover") {
-    if (!(await limited("recover", 6, 3600)))
+    if (!(await limited("recover", 10, 3600)))
       redirect("/admin/login?notice=limited");
     await db.auth.resetPasswordForEmail(email.data, {
       redirectTo: siteConfig.url + "/admin/recover",
@@ -38,7 +38,7 @@ export async function requestResetLink(f: FormData) {
   const email = z.email().safeParse(f.get("email"));
   if (!email.success || !configured)
     redirect("/admin/login?mode=link&notice=failed");
-  if (!(await limited("recover", 6, 3600)))
+  if (!(await limited("recover", 10, 3600)))
     redirect("/admin/login?mode=link&notice=limited");
   const db = await session();
   const { error } = await db.auth.resetPasswordForEmail(email.data, {
@@ -56,7 +56,7 @@ export async function requestOtp(f: FormData) {
   const email = z.email().safeParse(f.get("email"));
   if (!email.success || !configured)
     redirect("/admin/login?mode=otp&notice=failed");
-  if (!(await limited("recover", 6, 3600)))
+  if (!(await limited("recover", 10, 3600)))
     redirect("/admin/login?mode=otp&notice=limited");
   const db = await session();
   const { error } = await db.auth.resetPasswordForEmail(email.data, {
@@ -72,7 +72,7 @@ export async function requestOtp(f: FormData) {
 }
 export async function resetWithOtp(f: FormData) {
   if (!configured) redirect("/admin/login?notice=failed&mode=otp");
-  if (!(await limited("verify_otp", 6, 900)))
+  if (!(await limited("verify_otp", 10, 900)))
     redirect("/admin/login?notice=limited&mode=otp");
   const parsed = z
     .object({

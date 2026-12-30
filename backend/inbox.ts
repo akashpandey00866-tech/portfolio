@@ -13,7 +13,7 @@ export async function receiveLocal(data: typeof inquiry._output) {
   if (
     data.website ||
     messages.filter((f) => Number(f.split("-")[1]) > Date.now() - 3600000)
-      .length >= 6
+      .length >= 10
   )
     return false;
   await writeFile(
