@@ -10,10 +10,10 @@ const bundle = await build({
     resolveDir: process.cwd(),
     contents: `
 import {createRoot} from "react-dom/client"
-import {Sidebar} from "./src/components/admin/sidebar"
-import {AdminHeader} from "./src/components/admin/header"
-import {Overview,resources} from "./src/components/admin/overview"
-import {Reports} from "./src/components/admin/reports"
+import {Sidebar} from "./frontend/components/admin/sidebar"
+import {AdminHeader} from "./frontend/components/admin/header"
+import {Overview,resources} from "./frontend/components/admin/overview"
+import {Reports} from "./frontend/components/admin/reports"
 const empty={groups:[],sessions:0,active:0,engagement:null,arrivals:0,interested:0,launched:0,contacted:0}
 const report=window.location.pathname==="/reports"
 createRoot(document.getElementById("root")).render(<div className="console"><Sidebar active={report?"analytics":""}/><div className="min-w-0"><AdminHeader/><main className="p-5 lg:p-10"><h1>{report?"Analytics":"Overview"}</h1><p>Isolated component preview · Empty workspace</p>{report?<Reports current={empty} previous={empty} tab="overview" days={7} end={new Date().toISOString().slice(0,10)}/>:<Overview counts={Object.keys(resources).map(table=>({table,count:0}))}/>}</main></div></div>)

@@ -4,6 +4,9 @@
   "type": "module",
   "private": true,
   "scripts": {
+    "backend": "node backend/server.ts",
+    "frontend": "node frontend/start.mjs dev",
+    "frontend:start": "node frontend/start.mjs start",
     "local": "node scripts/localhost.mjs",
     "setup:local": "powershell.exe -NoProfile -File scripts/local-admin.ps1",
     "dev": "next dev",

@@ -44,7 +44,7 @@ async function save(form: FormData) {
     : "/admin/local?project=";
   try {
     id = key
-      ? await saveContent(key, id, form, await localProjects())
+      ? await saveContent(form)
       : await updateLocal(form);
   } catch {
     redirect(path + encodeURIComponent(id) + "&error=1");
@@ -72,7 +72,7 @@ export default async function LocalEditor({
   if (!(await signedIn())) redirect("/admin/login");
   const { section: requested, id, project, saved, error } = await searchParams;
   const list = await localProjects();
-  const content = await localContent(list);
+  const content = await localContent();
   const key = section(requested);
   const editing = project !== undefined;
   const p =
@@ -316,6 +316,7 @@ export default async function LocalEditor({
                     <Link href={"/projects/" + p.slug}>View case study ↗</Link>
                   )}
                   <FrontendUpload
+                    projectName={p.slug === "new" ? "" : p.title}
                     key={[p.slug, p.cover, ...(p.media ?? [])].join(":")}
                     cover={p.cover}
                     pages={p.media?.slice(1) ?? []}

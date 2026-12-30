@@ -2,7 +2,36 @@
 
 Next.js App Router portfolio with a Three.js universe, professional browsing mode and a private Supabase content console. This is a server-rendered application. Use a Node host that supports Next.js proxy, server actions and route handlers. A static file host cannot run these features.
 
-## Run locally
+## Run the local portfolio in two terminals
+
+Use Node 24 and npm. Install dependencies once with `npm ci` from the repository root on a fresh checkout. Use `node scripts/local-user.mjs` once if you have no local account. Keep the existing `.nexora-local` folder private. Leave Supabase settings unset for this local mode.
+
+**Terminal 1**
+
+```powershell
+cd E:\portfolio\backend
+npm run dev
+```
+
+Wait for [API health](http://127.0.0.1:3311/health) to report ok.
+
+**Terminal 2**
+
+```powershell
+cd E:\portfolio\frontend
+npm run dev
+```
+
+Open [the portfolio](http://127.0.0.1:3310) or [admin login](http://127.0.0.1:3310/admin/login). Use the exact loopback address for local login. Ctrl+C stops each process in its own terminal. Restart the backend after editing its TypeScript files. The frontend reloads during development.
+
+From the root, the equivalent commands are `npm run backend` and `npm run frontend`. For a production preview, build at the root and use `npm run frontend:start` with the API running. Alternatively `npm run local` starts both after a build. Stop both processes before switching startup modes or running `node tests/frontend-upload.mjs` against a disposable build copy.
+
+- `frontend/` holds the UI components, styles and Next.js launcher.
+- `backend/` runs the local HTTP API for login, projects, content, uploads, music, moons and messages. It reads the existing local data from the project root.
+- `app/` holds Next.js pages, server actions and route handlers. The server-side client in `src/lib/api.ts` connects these to the API. Shared code, public assets and the npm lockfile stay at the root. Both folders run from this repository.
+- Supabase remains a separate configuration. Keep the local services on loopback.
+
+## Run without the local editor
 
 Use Node 24 and npm. Run `npm ci`, then `npm run dev -- --port 3300`. For a production build run `npm run build` and `npm start -- --port 3300`. Open http://localhost:3300. Rebuild after changing public environment variables.
 

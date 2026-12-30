@@ -1,0 +1,9 @@
+{
+  "name": "nexora-frontend",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "npm --prefix .. run frontend",
+    "start": "npm --prefix .. run frontend:start"
+  }
+}

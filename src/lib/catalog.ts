@@ -88,7 +88,7 @@ export const catalog = cache(async () => {
   const content: Record<string, Content[]> = {};
   if (!configured) {
     const projects=sample?await localProjects():[];
-    if(sample) Object.assign(content,await localContent(projects));
+    if(sample) Object.assign(content,await localContent());
     return {sample,content,projects};
   }
   const db = visitor();

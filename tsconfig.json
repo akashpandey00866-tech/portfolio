@@ -18,7 +18,10 @@
         "name": "next"
       }
     ],
+    "allowImportingTsExtensions": true,
     "paths": {
+      "@/components/*":["./frontend/components/*"],
+      "@/styles/*":["./frontend/styles/*"],
       "@/*": ["./src/*"]
     }
   },

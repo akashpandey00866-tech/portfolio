@@ -25,10 +25,12 @@ function Preview({ file }: { file: File }) {
   );
 }
 export function FrontendUpload({
+  projectName,
   cover,
   pages,
   demo,
 }: {
+  projectName: string;
   cover: string;
   pages: string[];
   demo: string;
@@ -49,12 +51,21 @@ export function FrontendUpload({
       <legend>
         <ImagePlus size={21} /> Upload frontend
       </legend>
+      {projectName ? (
+        <p>
+          Selected project{" "}
+          <strong className="text-emerald-200">{projectName}</strong>. Use the
+          project list to switch before choosing files.
+        </p>
+      ) : (
+        <p>
+          New project. Fill in the project title and summary below before
+          saving.
+        </p>
+      )}
       <p>
-        Choose your project on this page. Add screenshots, then click Save
-        frontend.
-      </p>
-      <p>
-        PNG, JPG or WebP. Up to 5 MB per save. You can add more after saving.
+        PNG, JPG or WebP. Up to 5 MB per save. The first image becomes the cover
+        if you have not uploaded one.
       </p>
       {(["cover", "pages"] as const).map((name) => (
         <label key={name}>
@@ -128,7 +139,7 @@ export function FrontendUpload({
         />
       </label>
       <button type="submit" disabled={tooLarge}>
-        Save frontend
+        {projectName ? "Save frontend" : "Save new project"}
       </button>
     </fieldset>
   );
