@@ -7,6 +7,7 @@ import { link } from "@/lib/validation";
 import { planetSchema } from "@/lib/planet";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
+import { headers } from "next/headers";
 import { z } from "zod";
 import { prepareUpload } from "@/lib/upload";
 
@@ -34,6 +35,13 @@ export async function login(f: FormData) {
   }
   redirect("/admin");
 }
+async function recoverUrl() {
+  const origin = (await headers()).get("origin");
+  if (origin && /^https:\/\/[a-z0-9.-]+$/i.test(origin)) {
+    return origin + "/admin/recover";
+  }
+  return siteConfig.url + "/admin/recover";
+}
 export async function requestResetLink(f: FormData) {
   const email = z.email().safeParse(f.get("email"));
   if (!email.success || !configured)
@@ -42,7 +50,7 @@ export async function requestResetLink(f: FormData) {
     redirect("/admin/login?mode=link&notice=limited");
   const db = await session();
   const { error } = await db.auth.resetPasswordForEmail(email.data, {
-    redirectTo: siteConfig.url + "/admin/recover",
+    redirectTo: await recoverUrl(),
   });
   if (error) {
     redirect("/admin/login?mode=link&notice=send-failed");
@@ -60,7 +68,7 @@ export async function requestOtp(f: FormData) {
     redirect("/admin/login?mode=otp&notice=limited");
   const db = await session();
   const { error } = await db.auth.resetPasswordForEmail(email.data, {
-    redirectTo: siteConfig.url + "/admin/recover",
+    redirectTo: await recoverUrl(),
   });
   if (error) {
     redirect("/admin/login?mode=otp&notice=send-failed");
