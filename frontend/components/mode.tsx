@@ -17,13 +17,13 @@ const subscribe = (fn: () => void) => {
 };
 function snapshot() {
   try {
-    return localStorage.getItem("nexora-mode") === "professional";
+    return localStorage.getItem("nexora-mode") !== "universe";
   } catch {
-    return false;
+    return true;
   }
 }
 export function Mode({ children,identity=identityDefaults,name="Akash Pandey" }: { children: React.ReactNode;identity?:Identity;name?:string }) {
-  const saved = useSyncExternalStore(subscribe, snapshot, () => false);
+  const saved = useSyncExternalStore(subscribe, snapshot, () => true);
   const [override, set] = useState<boolean>();
   const professional = override ?? saved;
   return (
