@@ -34,18 +34,39 @@ export async function login(f: FormData) {
   }
   redirect("/admin");
 }
+export async function requestResetLink(f: FormData) {
+  const email = z.email().safeParse(f.get("email"));
+  if (!email.success || !configured)
+    redirect("/admin/login?mode=link&notice=failed");
+  if (!(await limited("recover", 6, 3600)))
+    redirect("/admin/login?mode=link&notice=limited");
+  const db = await session();
+  const { error } = await db.auth.resetPasswordForEmail(email.data, {
+    redirectTo: siteConfig.url + "/admin/recover",
+  });
+  if (error) {
+    redirect("/admin/login?mode=link&notice=send-failed");
+  }
+  redirect(
+    "/admin/login?mode=link&notice=link-sent&email=" +
+      encodeURIComponent(email.data),
+  );
+}
 export async function requestOtp(f: FormData) {
   const email = z.email().safeParse(f.get("email"));
   if (!email.success || !configured)
-    redirect("/admin/login?notice=failed&mode=otp");
+    redirect("/admin/login?mode=otp&notice=failed");
   if (!(await limited("recover", 6, 3600)))
-    redirect("/admin/login?notice=limited&mode=otp");
+    redirect("/admin/login?mode=otp&notice=limited");
   const db = await session();
-  await db.auth.resetPasswordForEmail(email.data, {
+  const { error } = await db.auth.resetPasswordForEmail(email.data, {
     redirectTo: siteConfig.url + "/admin/recover",
   });
+  if (error) {
+    redirect("/admin/login?mode=otp&notice=send-failed");
+  }
   redirect(
-    "/admin/login?notice=otp-sent&mode=otp&email=" +
+    "/admin/login?mode=otp&notice=otp-sent&email=" +
       encodeURIComponent(email.data),
   );
 }
