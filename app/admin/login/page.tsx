@@ -24,7 +24,19 @@ const notices: Record<string, { text: string; ok?: boolean }> = {
     ok: true,
   },
   "otp-invalid": {
-    text: "Invalid or expired OTP code, or passwords do not match (min 5 characters).",
+    text: "This account is not authorized as an admin, or the OTP could not be verified.",
+  },
+  "otp-expired": {
+    text: "OTP code is invalid or already used. Send a fresh OTP (do NOT click the reset link in the same email before entering the OTP).",
+  },
+  "otp-format": {
+    text: "Check your email, 6–8 digit OTP code, and password (minimum 5 characters).",
+  },
+  "password-mismatch": {
+    text: "New password and Confirm password do not match.",
+  },
+  "password-weak": {
+    text: "Password was rejected by Supabase Auth (check Supabase minimum password length — default is 6 characters with letters & digits).",
   },
   "send-failed": {
     text: "Could not send email right now. Check Supabase Auth settings or try again shortly.",
@@ -47,7 +59,14 @@ export default async function Login({
   const { notice, mode, email } = await searchParams;
 
   const activeMode: "login" | "otp" | "link" =
-    !local && (mode === "otp" || notice === "otp-sent" || notice === "otp-invalid")
+    !local &&
+    (mode === "otp" ||
+      notice === "otp-sent" ||
+      notice === "otp-invalid" ||
+      notice === "otp-expired" ||
+      notice === "otp-format" ||
+      notice === "password-mismatch" ||
+      notice === "password-weak")
       ? "otp"
       : !local && (mode === "link" || notice === "link-sent")
         ? "link"

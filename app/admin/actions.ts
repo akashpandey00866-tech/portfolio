@@ -89,7 +89,6 @@ export async function resetWithOtp(f: FormData) {
       password: z.string().min(5).max(128),
       confirm_password: z.string().min(5).max(128),
     })
-    .refine((v) => v.password === v.confirm_password)
     .safeParse({
       email: f.get("email"),
       otp: f.get("otp"),
@@ -97,21 +96,33 @@ export async function resetWithOtp(f: FormData) {
       confirm_password: f.get("confirm_password"),
     });
   if (!parsed.success)
-    redirect("/admin/login?notice=otp-invalid&mode=otp");
+    redirect("/admin/login?notice=otp-format&mode=otp");
+  if (parsed.data.password !== parsed.data.confirm_password)
+    redirect("/admin/login?notice=password-mismatch&mode=otp");
   const db = await session();
-  const { error } = await db.auth.verifyOtp({
-    email: parsed.data.email,
+  const { data, error } = await db.auth.verifyOtp({
+    email: parsed.data.email.trim().toLowerCase(),
     token: parsed.data.otp,
     type: "recovery",
   });
-  if (error || (await db.rpc("is_admin")).data !== true) {
+  if (error || !data.session) {
+    redirect("/admin/login?notice=otp-expired&mode=otp");
+  }
+  const { data: isAdmin } = await db.rpc("is_admin");
+  if (isAdmin !== true) {
     await db.auth.signOut({ scope: "local" });
     redirect("/admin/login?notice=otp-invalid&mode=otp");
   }
   const updated = await db.auth.updateUser({ password: parsed.data.password });
   await db.auth.signOut({ scope: "local" });
-  if (updated.error)
-    redirect("/admin/login?notice=failed&mode=otp");
+  if (updated.error) {
+    const weak = /password|length|characters|weak/i.test(updated.error.message);
+    redirect(
+      "/admin/login?notice=" +
+        (weak ? "password-weak" : "failed") +
+        "&mode=otp",
+    );
+  }
   redirect("/admin/login?notice=reset-done");
 }
 export async function logout() {
