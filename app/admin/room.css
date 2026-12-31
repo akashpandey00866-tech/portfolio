@@ -1,23 +1,23 @@
 /* Local command room */
 .room {
-  --phosphor: #6affa1;
-  --alert: #ff6570;
+  --phosphor: var(--studio-7, #ff5762);
+  --alert: var(--studio-7, #ff6570);
   min-height: 100svh;
   color-scheme: dark;
   background:
-    linear-gradient(90deg, transparent 49%, #56ff9907 50%, transparent 51%) 0
+    linear-gradient(90deg, transparent 49%, color-mix(in srgb, var(--studio-7, #ff475307) 2.75%, transparent) 50%, transparent 51%) 0
       0/52px 52px,
-    linear-gradient(#68ffa308 1px, transparent 1px) 0 0/52px 52px,
-    radial-gradient(ellipse at 2% 4%, #07341eda, transparent 43%),
-    radial-gradient(ellipse at 99% 4%, #490912c9, transparent 44%),
-    #020607;
+    linear-gradient(color-mix(in srgb, var(--studio-7, #ff556008) 3.14%, transparent) 1px, transparent 1px) 0 0/52px 52px,
+    radial-gradient(ellipse at 2% 4%, color-mix(in srgb, var(--studio-2, #36060ada) 85.49%, transparent), transparent 43%),
+    radial-gradient(ellipse at 99% 4%, color-mix(in srgb, var(--studio-3, #490912c9) 78.82%, transparent), transparent 44%),
+    #060203;
 }
 .room .console {
   background: transparent;
 }
 .room .console h1 {
   font: 400 clamp(1.85rem, 4vw, 3rem)/1.2 var(--font-mono-family);
-  color: #e0ffeb;
+  color: var(--studio-9, #ffb8bb);
   letter-spacing: -0.055em;
 }
 .room .console h2 {
@@ -29,59 +29,59 @@
 }
 .room .console :is(button, .controls a) {
   border-radius: 5px;
-  background: #071911;
-  border: 1px solid #4aff9760;
-  color: #97ffbb;
+  background: var(--studio-1, #1a0608);
+  border: 1px solid color-mix(in srgb, var(--studio-7, #ff3d4a60) 37.65%, transparent);
+  color: var(--studio-7, #ff7c84);
   font: 400 0.84rem var(--font-mono-family);
 }
 .room .console :is(button, .controls a):hover {
-  background: #143e24;
+  background: var(--studio-3, #401215);
   color: white;
 }
 .room .console header form button,
 .room .console [role="alert"] {
-  color: #ff959d;
-  border-color: #ff4e6466;
-  background: #260b12;
+  color: var(--studio-7, #ff959d);
+  border-color: color-mix(in srgb, var(--studio-7, #ff4e6466) 40.00%, transparent);
+  background: var(--studio-2, #260b12);
 }
 .room .console .fields button:first-of-type {
   background: var(--phosphor);
-  color: #001c0d;
+  color: var(--studio-1, #1d0002);
 }
 .room .console .fields :is(input, textarea, select) {
-  background: #020b07;
-  border: 1px solid #5fe99b50;
-  color: #e4ffed;
+  background: var(--studio-0, #0b0203);
+  border: 1px solid color-mix(in srgb, var(--studio-7, #f24e5850) 31.37%, transparent);
+  color: var(--studio-9, #ffbbbd);
 }
 .room .console :focus-visible {
-  outline: 2px solid #abffcb;
+  outline: 2px solid var(--studio-7, #ff8c92);
   outline-offset: 3px;
 }
 .room .local-editor header {
-  border-bottom: 1px solid #65fd943d;
+  border-bottom: 1px solid color-mix(in srgb, var(--studio-7, #ff535e3d) 23.92%, transparent);
   padding-bottom: 1.35rem;
 }
 .room .local-editor [role="navigation"] {
   font-family: var(--font-mono-family);
-  border: 1px solid #6eff9c29;
+  border: 1px solid color-mix(in srgb, var(--studio-7, #ff5a6529) 16.08%, transparent);
   border-radius: 9px;
   padding: 10px;
-  background: #020907cc;
+  background: color-mix(in srgb, var(--studio-0, #090203cc) 80.00%, transparent);
   align-self: start;
 }
 .room .local-editor [role="navigation"] a {
-  color: #bad6c8;
+  color: var(--studio-8, #df999b);
   border-radius: 4px;
   font-size: 0.84rem;
 }
 .room .local-editor [role="navigation"] a:hover {
   color: white;
-  background: #49e07e19;
+  background: color-mix(in srgb, var(--studio-7, #e93c4719) 9.80%, transparent);
 }
 .room .local-editor [role="navigation"] a[aria-current] {
   color: var(--phosphor);
   box-shadow: inset 3px 0 var(--phosphor);
-  background: #0a2c1a;
+  background: var(--studio-2, #2e090c);
 }
 .room .local-editor [role="navigation"] a[aria-current]::before {
   content: "> ";
@@ -89,8 +89,8 @@
 }
 .room .console .fields,
 .room .signin-panel {
-  background: #040f0cf5;
-  border-color: #69ff953d;
+  background: color-mix(in srgb, var(--studio-0, #100405f5) 96.08%, transparent);
+  border-color: color-mix(in srgb, var(--studio-7, #ff56613d) 23.92%, transparent);
 }
 .room .local-editor .module {
   display: grid;
@@ -99,9 +99,9 @@
   column-gap: 14px;
   row-gap: 5px;
   position: relative;
-  background: linear-gradient(130deg, #0b2117d9, #030b09f5);
+  background: linear-gradient(130deg, color-mix(in srgb, var(--studio-1, #220a0cd9) 85.10%, transparent), color-mix(in srgb, var(--studio-0, #0b0304f5) 96.08%, transparent));
   border-radius: 7px;
-  border: 1px solid #5aff9d38;
+  border: 1px solid color-mix(in srgb, var(--studio-7, #ff4a5638) 21.96%, transparent);
   transition: border-color 0.2s;
 }
 .room .module svg {
@@ -113,10 +113,10 @@
 }
 .room .module > span {
   margin: 0;
-  color: #bad2c7;
+  color: var(--studio-8, #da999b);
 }
 .room .module > span:first-of-type {
-  color: #e2fff1;
+  color: var(--studio-9, #ffb9bc);
   font: 400 1rem var(--font-mono-family);
 }
 .room .module > span span {
@@ -124,13 +124,13 @@
 }
 .room .local-editor .module:hover {
   border-color: var(--phosphor);
-  box-shadow: 0 0 20px #00ff7710;
+  box-shadow: 0 0 20px color-mix(in srgb, var(--studio-7, #ff001210) 6.27%, transparent);
 }
 .room .module[href*="inbox"],
 .room .module[href*="sound"] {
-  --phosphor: #ff7982;
-  border-color: #ff526744;
-  background: linear-gradient(135deg, #280f14, #0d090b);
+  --phosphor: var(--studio-7, #ff7982);
+  border-color: color-mix(in srgb, var(--studio-7, #ff526744) 26.67%, transparent);
+  background: linear-gradient(135deg, var(--studio-2, #280f14), #0d090b);
 }
 .room .brief {
   isolation: isolate;
@@ -138,13 +138,13 @@
   overflow: hidden;
   padding: 1.5rem;
   margin-bottom: 1.2rem;
-  border: 1px solid #49e78344;
+  border: 1px solid color-mix(in srgb, var(--studio-7, #f03c4844) 26.67%, transparent);
   border-radius: 8px;
-  background: linear-gradient(112deg, #03100df7 40%, #09150c99 60%, #460c1670);
+  background: linear-gradient(112deg, color-mix(in srgb, var(--studio-0, #110304f7) 96.86%, transparent) 40%, color-mix(in srgb, var(--studio-1, #16080999) 60.00%, transparent) 60%, color-mix(in srgb, var(--studio-3, #460c1670) 43.92%, transparent));
 }
 .room .brief p {
   max-width: 48ch;
-  color: #b4d4bf;
+  color: var(--studio-8, #dc9497);
   line-height: 1.6;
 }
 .room .brief .controls {
@@ -162,23 +162,23 @@
   right: 6%;
   top: 50%;
   translate: 0 -50%;
-  border: 1px solid #79ff9666;
+  border: 1px solid color-mix(in srgb, var(--studio-7, #ff636d66) 40.00%, transparent);
   border-radius: 50%;
   z-index: -1;
   background:
-    radial-gradient(circle at 30% 30%, #ff4052 2px, transparent 4px),
-    radial-gradient(circle at 75% 62%, #7dff89 3px, transparent 5px),
-    radial-gradient(circle at 42% 76%, #ff6062 2px, transparent 4px),
-    linear-gradient(90deg, transparent 49.7%, #71fc8b70 50%, transparent 50.4%),
-    linear-gradient(transparent 49.7%, #71fc8b70 50%, transparent 50.4%),
-    repeating-radial-gradient(#03181177 0 20px, #55ff884f 21px 22px);
+    radial-gradient(circle at 30% 30%, var(--studio-7, #ff4052) 2px, transparent 4px),
+    radial-gradient(circle at 75% 62%, var(--studio-7, #ff6771) 3px, transparent 5px),
+    radial-gradient(circle at 42% 76%, var(--studio-7, #ff6062) 2px, transparent 4px),
+    linear-gradient(90deg, transparent 49.7%, color-mix(in srgb, var(--studio-7, #ff5d6770) 43.92%, transparent) 50%, transparent 50.4%),
+    linear-gradient(transparent 49.7%, color-mix(in srgb, var(--studio-7, #ff5d6770) 43.92%, transparent) 50%, transparent 50.4%),
+    repeating-radial-gradient(color-mix(in srgb, var(--studio-1, #19030577) 46.67%, transparent) 0 20px, color-mix(in srgb, var(--studio-7, #ff46524f) 30.98%, transparent) 21px 22px);
 }
 .scanner::after {
   content: "";
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  background: conic-gradient(transparent 70%, #47ff8144 97%, #79ff83 100%);
+  background: conic-gradient(transparent 70%, color-mix(in srgb, var(--studio-7, #ff3a4744) 26.67%, transparent) 97%, var(--studio-7, #ff636d) 100%);
 }
 @media (prefers-reduced-motion: no-preference) {
   html:not(.motion-off) .scanner::after {
@@ -209,12 +209,12 @@
 .room .frontend {
   min-width: 0;
   scroll-margin-top: 1rem;
-  border: 1px dashed #56fe9f85;
+  border: 1px dashed color-mix(in srgb, var(--studio-7, #ff475385) 52.16%, transparent);
   padding: 1rem;
   border-radius: 8px;
   display: grid;
   gap: 0.85rem;
-  background: #061910;
+  background: var(--studio-1, #1a0507);
 }
 .room .frontend legend {
   display: flex;
@@ -238,7 +238,7 @@
   padding: 0.55rem 0.75rem;
   border-radius: 5px;
   background: var(--phosphor);
-  color: #061b0f;
+  color: var(--studio-1, #1c0507);
   cursor: pointer;
   margin-right: 0.65rem;
 }
@@ -252,7 +252,7 @@
   width: 100%;
   height: 100px;
   object-fit: contain;
-  background: #020907;
+  background: var(--studio-0, #090203);
 }
 .room .frontend label {
   min-width: 0;

@@ -1,10 +1,12 @@
+import { sampleAnalytics } from "@/lib/sample-analytics";
 import { notFound } from "next/navigation";
 import { admin } from "@/lib/supabase/server";
 import { StudioNav } from "@/components/admin/studio-nav";
 import { Refresh } from "@/components/admin/refresh";
 import Link from "next/link";
 import { AdminHeader } from "@/components/admin/header";
-import { Reports, type Tab } from "@/components/admin/reports";
+import { Reports, VisitControl } from "@/components/admin/lazy-reports";
+import type { Tab } from "@/components/admin/reports";
 import { range } from "@/lib/analytics";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
@@ -65,16 +67,21 @@ export default async function AnalyticsDashboard({
     tab !== "realtime" && z.iso.date().safeParse(q.end).success && q.end < today
       ? q.end
       : today;
+  const sample = q.sample === "1";
   const period = range(days, new Date(Date.parse(end) + 86400000));
-  const [settings, current, previous, inbox] = await Promise.all([
-    db.from("analytics_settings").select("*").single(),
-    db.rpc("analytics_summary", period),
-    db.rpc("analytics_summary", range(days, new Date(period.since))),
-    db
-      .from("client_inquiries")
-      .select("id", { head: true, count: "exact" })
-      .eq("status", "new"),
-  ]);
+  const [settings, current, previous, inbox, projects, skills, messages] =
+    await Promise.all([
+      db.from("analytics_settings").select("*").single(),
+      db.rpc("analytics_summary", period),
+      db.rpc("analytics_summary", range(days, new Date(period.since))),
+      db
+        .from("client_inquiries")
+        .select("id", { head: true, count: "exact" })
+        .eq("status", "new"),
+      db.from("projects").select("id", { head: true, count: "exact" }),
+      db.from("technologies").select("id", { head: true, count: "exact" }),
+      db.from("client_inquiries").select("id", { head: true, count: "exact" }),
+    ]);
   return (
     <div className="console studio-shell cloud-studio analytics-studio">
       <StudioNav active="analytics" />
@@ -98,66 +105,106 @@ export default async function AnalyticsDashboard({
             </Link>
             <Refresh seconds={tab === "realtime" ? 15 : 60} />
           </div>
-          {settings.error || current.error || previous.error ? (
-            <p role="alert">
-              Reports unavailable. Check the analytics migration and
-              permissions.
-            </p>
+          <div className="signal-strip" aria-label="Portfolio totals">
+            <Link href="/admin/projects">
+              All projects &middot; {projects.count ?? "Unavailable"}
+            </Link>
+            <Link href="/admin/skills">
+              All skills &middot; {skills.count ?? "Unavailable"}
+            </Link>
+            <Link href="/admin/inquiries">
+              All messages &middot; {messages.count ?? "Unavailable"}
+            </Link>
+          </div>
+          <div className="report-source">
+            <Link
+              aria-current={!sample ? "page" : undefined}
+              href={`?days=${days}&end=${end}`}
+            >
+              Live data
+            </Link>
+            <Link
+              aria-current={sample ? "page" : undefined}
+              href={`?sample=1&days=${days}&end=${end}`}
+            >
+              Sample data
+            </Link>
+          </div>
+          {sample ? (
+            <Reports
+              sample
+              key={"sample" + tab + days + end}
+              current={sampleAnalytics(days, end)}
+              previous={sampleAnalytics(days, end, true)}
+              days={days}
+              end={end}
+              tab={tab}
+            />
           ) : (
             <>
-              <details
-                className="telemetry-settings"
-                open={!settings.data.enabled}
-              >
-                <summary>
-                  Collection settings ·{" "}
-                  {settings.data.enabled
-                    ? "Opt-in enabled"
-                    : "Collection paused"}
-                </summary>
-                <form action={privacy} className="fields">
-                  <label>
-                    <input
-                      type="checkbox"
-                      name="enabled"
-                      defaultChecked={settings.data.enabled}
-                    />
-                    Count visits after visitors agree
-                  </label>
-                  <label>
-                    Keep events for this many days
-                    <input
-                      type="number"
-                      name="retention"
-                      min={1}
-                      max={30}
-                      defaultValue={settings.data.retention}
-                      required
-                    />
-                  </label>
-                  <p>
-                    Saving permanently removes events older than this limit.
-                  </p>
-                  <button>Save and run cleanup</button>
-                </form>
-              </details>
-              {q.saved && (
-                <p role="status">Settings saved and cleanup complete.</p>
-              )}
-              {q.failed && (
+              {settings.data?.enabled && <VisitControl />}
+              {settings.error || current.error || previous.error ? (
                 <p role="alert">
-                  Settings or cleanup failed. Check the database.
+                  Reports unavailable. Check the analytics migration and
+                  permissions.
                 </p>
+              ) : (
+                <>
+                  <details
+                    className="telemetry-settings"
+                    open={!settings.data.enabled}
+                  >
+                    <summary>
+                      Collection settings ·{" "}
+                      {settings.data.enabled
+                        ? "Opt-in enabled"
+                        : "Collection paused"}
+                    </summary>
+                    <form action={privacy} className="fields">
+                      <label>
+                        <input
+                          type="checkbox"
+                          name="enabled"
+                          defaultChecked={settings.data.enabled}
+                        />
+                        Count visits after visitors agree
+                      </label>
+                      <label>
+                        Keep events for this many days
+                        <input
+                          type="number"
+                          name="retention"
+                          min={1}
+                          max={30}
+                          defaultValue={settings.data.retention}
+                          required
+                        />
+                      </label>
+                      <p>
+                        Saving permanently removes events older than this limit.
+                      </p>
+                      <button>Save and run cleanup</button>
+                    </form>
+                  </details>
+                  {q.saved && (
+                    <p role="status">Settings saved and cleanup complete.</p>
+                  )}
+                  {q.failed && (
+                    <p role="alert">
+                      Settings or cleanup failed. Check the database.
+                    </p>
+                  )}
+                  <Reports
+                    key={tab + days + end}
+                    enabled={settings.data.enabled}
+                    tab={tab}
+                    current={current.data}
+                    previous={previous.data}
+                    days={days}
+                    end={end}
+                  />
+                </>
               )}
-              <Reports
-                key={tab + days + end}
-                enabled={settings.data.enabled}
-                tab={tab}
-                current={current.data}
-                previous={previous.data}
-                days={days}
-                end={end}
-              />
             </>
           )}
         </main>

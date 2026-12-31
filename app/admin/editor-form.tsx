@@ -28,6 +28,8 @@ export function EditorForm({ children }: { children: ReactNode }) {
           form,
           (event.nativeEvent as SubmitEvent).submitter,
         );
+        const trigger=(event.nativeEvent as SubmitEvent).submitter;
+        trigger?.setAttribute("data-opening","true");
         setError("");
         start(async () => {
           const result = await saveEditor(data).catch((err: unknown) => {
@@ -45,6 +47,7 @@ export function EditorForm({ children }: { children: ReactNode }) {
             };
           });
           if (result.error) {
+            trigger?.removeAttribute("data-opening");
             setError(result.error);
             form.dispatchEvent(new Event("input", { bubbles: true }));
             requestAnimationFrame(() => message.current?.focus());

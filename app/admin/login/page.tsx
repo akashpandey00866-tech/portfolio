@@ -1,3 +1,4 @@
+import { ThemeSwitch } from "@/components/admin/theme";
 import { Portrait } from "@/components/admin/portrait";
 import Link from "next/link";
 import { localEnabled, signedIn } from "@/lib/local-account";
@@ -78,7 +79,7 @@ export default async function Login({
     [
       "flex-1 rounded-lg px-3 py-2 text-center text-sm font-medium transition",
       selected
-        ? "bg-emerald-500/20 text-emerald-100 ring-1 ring-emerald-300/40"
+        ? "bg-red-500/20 text-red-100 ring-1 ring-red-300/40"
         : "text-slate-300 hover:bg-white/5 hover:text-white",
     ].join(" ");
 
@@ -88,7 +89,8 @@ export default async function Login({
         <Portrait />
         <span>Explore with me</span>
       </div>
-      <main className="console signin-panel relative z-10 mx-auto my-auto w-full max-w-md rounded-2xl border border-emerald-200/20 bg-black/80 p-6 shadow-2xl">
+      <main className="console signin-panel relative z-10 mx-auto my-auto w-full max-w-md rounded-2xl border border-red-200/20 bg-black/80 p-6 shadow-2xl">
+        <ThemeSwitch />
         <header className="mb-5 space-y-1">
           <p className="eyebrow">Portfolio Studio</p>
           <h1>
@@ -139,7 +141,7 @@ export default async function Login({
             className={[
               "mb-5 rounded-xl border p-3 text-sm",
               status.ok
-                ? "border-emerald-300/40 bg-emerald-950/40 text-emerald-100"
+                ? "border-red-300/40 bg-red-950/40 text-red-100"
                 : "border-rose-300/40 bg-rose-950/40 text-rose-100",
             ].join(" ")}
           >
@@ -205,7 +207,7 @@ export default async function Login({
         {activeMode === "otp" && (
           <div className="space-y-5">
             <section className="rounded-xl border border-white/10 bg-white/[0.02] p-4">
-              <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-emerald-300">
+              <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-red-300">
                 Step 1 · Send OTP
               </p>
               <form action={requestOtp} className="fields space-y-3">
@@ -230,7 +232,7 @@ export default async function Login({
             </section>
 
             <section className="rounded-xl border border-white/10 bg-white/[0.02] p-4">
-              <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-emerald-300">
+              <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-red-300">
                 Step 2 · Verify &amp; Update Password
               </p>
               <form action={resetWithOtp} className="fields space-y-3">
@@ -291,7 +293,7 @@ export default async function Login({
         )}
 
         <footer className="mt-6 border-t border-white/10 pt-4 text-sm">
-          <Link className="text-emerald-200 hover:underline" href="/">
+          <Link className="text-red-200 hover:underline" href="/">
             ← Back to portfolio
           </Link>
         </footer>

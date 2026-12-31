@@ -1,8 +1,8 @@
 .room .analytics-studio main {
   background:
-    radial-gradient(ellipse at 75% 0%, #17492947, transparent 45%),
-    linear-gradient(90deg, #94ff9005 1px, transparent 1px),
-    linear-gradient(#94ff9005 1px, transparent 1px), #070e0b;
+    radial-gradient(ellipse at 75% 0%, color-mix(in srgb, var(--studio-3, #4c151947) 27.84%, transparent), transparent 45%),
+    linear-gradient(90deg, color-mix(in srgb, var(--studio-7, #ff767e05) 1.96%, transparent) 1px, transparent 1px),
+    linear-gradient(color-mix(in srgb, var(--studio-7, #ff767e05) 1.96%, transparent) 1px, transparent 1px), var(--studio-0, #0f0607);
   background-size:
     auto,
     42px 42px,
@@ -16,7 +16,7 @@
   align-items: center;
   gap: 16px;
   flex-wrap: wrap;
-  color: #c3d9cc;
+  color: var(--studio-8, #e2a0a2);
   font:
     13px ui-monospace,
     monospace;
@@ -26,11 +26,11 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  color: #acfa76;
+  color: var(--studio-7, #ff616b);
 }
 .room .signal-strip .off,
 .room .telemetry .down {
-  color: #ff8188;
+  color: var(--studio-7, #ff8188);
 }
 .signal-strip span:before {
   content: "";
@@ -43,7 +43,7 @@
 }
 .room .signal-strip a,
 .room .telemetry > p a {
-  color: #b4fb90;
+  color: var(--studio-7, #ff767e);
   text-decoration: underline;
   text-underline-offset: 4px;
 }
@@ -52,9 +52,9 @@
 }
 .room .analytics-studio main > details.telemetry-settings {
   padding: 11px 15px;
-  background: #0e1b14;
-  border: 1px solid #2b4936;
-  color: #c2d7cb;
+  background: var(--studio-1, #1c0d0e);
+  border: 1px solid var(--studio-4, #4c272a);
+  color: var(--studio-8, #e09fa1);
   font-size: 14px;
 }
 .room .telemetry-settings summary {
@@ -70,12 +70,12 @@
   flex-wrap: wrap;
   gap: 4px;
   padding-bottom: 10px;
-  border-bottom: 1px solid #2c4738;
+  border-bottom: 1px solid var(--studio-4, #4a282a);
 }
 .room .telemetry .report-tabs a {
   background: transparent;
   border: 1px solid transparent;
-  color: #c1d3c6;
+  color: var(--studio-8, #db9ea0);
   font-size: 13px;
   border-radius: 6px;
   text-transform: capitalize;
@@ -84,12 +84,12 @@
   text-decoration: none;
 }
 .room .telemetry .report-tabs a:hover {
-  background: #1b3023;
+  background: var(--studio-3, #32181a);
 }
 .room .telemetry .report-tabs a[aria-current] {
-  color: #c5ff98;
-  background: #1d361e;
-  border-color: #527e3e;
+  color: var(--studio-7, #ff7d85);
+  background: var(--studio-3, #381a1c);
+  border-color: var(--studio-5, #83383d);
 }
 .room .telemetry .report-tabs a:nth-child(2):before {
   content: "";
@@ -97,7 +97,7 @@
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #ff6978;
+  background: var(--studio-7, #ff6978);
   margin: 0 7px 2px 0;
 }
 .room .telemetry .controls {
@@ -114,7 +114,7 @@
   font-size: 13px;
   display: grid;
   gap: 6px;
-  color: #b7ccbd;
+  color: var(--studio-8, #d49698);
 }
 .room .telemetry :is(input, select),
 .room :is(.telemetry, .inbox-live, .signal-strip) button {
@@ -123,21 +123,21 @@
   align-items: center;
   justify-content: center;
   gap: 7px;
-  border: 1px solid #34533c;
-  background: #0f1e15;
-  color: #d8e9da;
+  border: 1px solid var(--studio-4, #562f32);
+  background: var(--studio-1, #1f0e10);
+  color: var(--studio-9, #f2b1b3);
   padding: 8px 13px;
   border-radius: 7px;
   font-size: 14px;
   cursor: pointer;
 }
 .room .telemetry .date-controls button:first-of-type {
-  background: #b4f77b;
-  color: #101f14;
+  background: var(--studio-7, #ff656e);
+  color: var(--studio-1, #200e10);
   font-weight: 600;
 }
 .room :is(.telemetry, .inbox-live, .signal-strip) button:hover {
-  border-color: #9de87f;
+  border-color: var(--studio-7, #f16870);
 }
 .room .telemetry .signal-cards {
   display: grid;
@@ -148,8 +148,8 @@
 .room .telemetry .signal-cards article,
 .room .telemetry .report-panel,
 .room .metric-scroll {
-  background: #0c1812;
-  border: 1px solid #264534;
+  background: var(--studio-1, #190b0c);
+  border: 1px solid var(--studio-3, #482225);
   border-radius: 12px;
   overflow: hidden;
   min-width: 0;
@@ -157,7 +157,7 @@
   margin: 0;
 }
 .room .telemetry .signal-cards article {
-  background: linear-gradient(120deg, #112419, #0a140f);
+  background: linear-gradient(120deg, var(--studio-2, #250f11), var(--studio-1, #15090a));
   display: grid;
   gap: 12px;
 }
@@ -168,23 +168,23 @@
   gap: 8px;
 }
 .room .signal-cards span {
-  color: #d1e1d3;
+  color: var(--studio-9, #eaabad);
   font-size: 14px;
 }
 .room .signal-cards span svg,
 .room .signal-cards em,
 .room .telemetry h2 svg {
-  color: #aafa78;
+  color: var(--studio-7, #ff626c);
 }
 .room .signal-cards strong {
   font:
     500 clamp(24px, 2.5vw, 36px) ui-monospace,
     monospace;
-  color: #eefff2;
+  color: var(--studio-10, #ffc3c5);
 }
 .room .signal-cards small,
 .room .telemetry .report-panel h2 small {
-  color: #99b7a5;
+  color: var(--studio-7, #be7d80);
   font:
     12px ui-monospace,
     monospace;
@@ -196,7 +196,7 @@
 }
 .room .telemetry .report-panel {
   margin: 18px 0;
-  background: linear-gradient(180deg, #11251966, transparent), #09140f;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--studio-2, #260f1166) 40.00%, transparent), transparent), var(--studio-1, #150809);
 }
 .room .telemetry .report-panel h2 {
   font-size: 18px;
@@ -210,12 +210,12 @@
   gap: 9px;
   text-align: center;
   min-height: 190px;
-  color: #b0f28d;
-  background: repeating-linear-gradient(#31463855 0 1px, transparent 1px 38px);
+  color: var(--studio-7, #fc747c);
+  background: repeating-linear-gradient(color-mix(in srgb, var(--studio-4, #492c2e55) 33.33%, transparent) 0 1px, transparent 1px 38px);
   border-radius: 8px;
 }
 .room .telemetry .no-signal p {
-  color: #afc6b8;
+  color: var(--studio-7, #ce9092);
   max-width: 42ch;
   margin: 0;
 }
@@ -230,14 +230,14 @@
 .room .metric-scroll :is(th, td) {
   padding: 13px 16px;
   overflow-wrap: anywhere;
-  border-color: #263b30;
+  border-color: var(--studio-3, #3d2224);
 }
 .room .metric-scroll th {
-  color: #bbdbca;
-  background: #14281d;
+  color: var(--studio-8, #e4999c);
+  background: var(--studio-2, #2a1214);
 }
 .room .metric-scroll td:nth-child(3) {
-  color: #acfa76;
+  color: var(--studio-7, #ff616b);
   font-family: monospace;
 }
 .room .telemetry input {
@@ -288,3 +288,8 @@
     display: block !important;
   }
 }
+
+.room .report-source{display:inline-flex;gap:4px;border:1px solid var(--line);padding:4px;border-radius:9px;margin:16px 0}
+.room .report-source a{color:var(--dim);padding:9px 14px;border-radius:5px;font-size:14px}
+.room .report-source a[aria-current]{background:var(--primary);color:#080808}
+.room .telemetry p[role=status]{border-left:3px solid var(--primary);padding:12px;color:inherit}

@@ -21,8 +21,10 @@ export function Refresh({ seconds = 30 }: { seconds?: number }) {
         field.closest("form")?.setAttribute("data-edited", "true");
     };
     document.addEventListener("input", markEdited);
+    window.addEventListener("focus",refresh);
     const timer = setInterval(refresh, seconds * 1000);
     return () => {
+      window.removeEventListener("focus",refresh);
       clearInterval(timer);
       document.removeEventListener("input", markEdited);
     };

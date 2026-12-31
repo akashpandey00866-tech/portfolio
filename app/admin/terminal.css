@@ -1,46 +1,46 @@
 /* Portfolio Studio */
 .room:has(.studio-shell, .login-stage) {
-  --phosphor: #bbfa64;
-  --line: #28332a;
-  --dim: #a7b4aa;
-  --card: #101611;
-  background: #080e09;
-  color: #f3f8ed;
-  --primary: #c3fa68;
+  --phosphor: var(--studio-7, #ff545b);
+  --line: var(--studio-3, #352425);
+  --dim: var(--studio-7, #bb9697);
+  --card: var(--studio-1, #170e0f);
+  background: var(--studio-0, #0f0708);
+  color: var(--studio-10, #ffc2c3);
+  --primary: var(--studio-7, #ff6267);
 }
 .room .studio-shell aside,
 .room .studio-shell header {
-  background: #0b110d;
+  background: var(--studio-1, #120a0b);
 }
 .room .studio-shell .studio-brand {
   font-weight: 500;
 }
 .room .studio-shell nav a {
-  color: #bcc8bd;
+  color: var(--studio-8, #d09a9b);
 }
 .room .studio-shell nav a[aria-current],
 .room .studio-shell [role="navigation"] a[aria-current] {
-  color: #d4ff94;
-  background: #233620;
-  border: 1px solid #445d34;
+  color: var(--studio-7, #ff7981);
+  background: var(--studio-3, #381d1f);
+  border: 1px solid var(--studio-4, #612f32);
   box-shadow: none;
 }
 .room .studio-shell [role="navigation"] a:hover,
 .room .studio-shell .studio-find a:hover {
-  background: #1d301e;
+  background: var(--studio-3, #321a1c);
 }
 .room .studio-shell .welcome,
 .room .login-orbit {
   background:
     radial-gradient(
       ellipse at 76% 45%,
-      #519917 0%,
-      #1b500c 29%,
-      #0e290e 53%,
-      #0b180d 78%
+      var(--studio-7, #9f151f) 0%,
+      var(--studio-3, #530b10) 29%,
+      var(--studio-2, #2b0d0f) 53%,
+      var(--studio-1, #190a0b) 78%
     ),
-    #0e200d;
-  border: 1px solid #435d33;
+    var(--studio-1, #210c0e);
+  border: 1px solid var(--studio-4, #612e31);
   border-radius: 12px;
   isolation: isolate;
   position: relative;
@@ -54,7 +54,7 @@
 }
 .room .welcome:before,
 .room .login-orbit:before {
-  background: radial-gradient(circle, #d9ff925c 0.7px, transparent 1px) 0 0/5px
+  background: radial-gradient(circle, color-mix(in srgb, var(--studio-7, #ff78805c) 36.08%, transparent) 0.7px, transparent 1px) 0 0/5px
     5px;
   mask-image: linear-gradient(115deg, transparent 12%, #0009 66%, transparent);
 }
@@ -87,7 +87,7 @@
   content: "";
   position: absolute;
   inset: 0;
-  background: #75e83f;
+  background: var(--studio-7, #f13440);
   mix-blend-mode: multiply;
   z-index: 1;
 }
@@ -97,8 +97,8 @@
   inset: 0;
   z-index: 2;
   background:
-    repeating-linear-gradient(0deg, transparent 0 2px, #07170933 3px),
-    linear-gradient(90deg, transparent 49.9%, #dbff9755 50%, transparent 50.2%);
+    repeating-linear-gradient(0deg, transparent 0 2px, color-mix(in srgb, var(--studio-1, #18060833) 20.00%, transparent) 3px),
+    linear-gradient(90deg, transparent 49.9%, color-mix(in srgb, var(--studio-7, #ff7c8455) 33.33%, transparent) 50%, transparent 50.2%);
 }
 .studio-portrait .beam {
   position: absolute;
@@ -108,13 +108,13 @@
   background: linear-gradient(
     90deg,
     transparent 12%,
-    #9eff32aa 43%,
-    #74ff4044 67%,
+    color-mix(in srgb, var(--studio-7, #ff2938aa) 66.67%, transparent) 43%,
+    color-mix(in srgb, var(--studio-7, #ff344244) 26.67%, transparent) 67%,
     transparent 88%
   );
   mix-blend-mode: screen;
   z-index: 4;
-  box-shadow: 0 1px #d3ff5966;
+  box-shadow: 0 1px color-mix(in srgb, var(--studio-7, #ff495566) 40.00%, transparent);
 }
 .scope {
   position: absolute;
@@ -123,8 +123,8 @@
   transform: translate(-50%, -50%);
   width: 67px;
   aspect-ratio: 1;
-  border: 1px solid #f9ffc578;
-  background: linear-gradient(#ddff5270, transparent);
+  border: 1px solid color-mix(in srgb, var(--studio-9, #ffa2a778) 47.06%, transparent);
+  background: linear-gradient(color-mix(in srgb, var(--studio-7, #ff435070) 43.92%, transparent), transparent);
   z-index: 5;
 }
 .scope:before,
@@ -136,7 +136,7 @@
   transform: translate(-50%, -50%);
   height: 1px;
   width: 125%;
-  background: #edff90;
+  background: var(--studio-7, #ff767e);
 }
 .scope:after {
   transform: rotate(90deg);
@@ -152,7 +152,7 @@
   letter-spacing: -0.055em;
   text-transform: uppercase;
   font-weight: 400;
-  color: #eaffca;
+  color: var(--studio-9, #ffa6aa);
   margin: 17px 0;
   max-width: 54%;
 }
@@ -161,15 +161,15 @@
   color: var(--phosphor);
 }
 .room .welcome p {
-  color: #d1e0c7;
+  color: var(--studio-8, #e9a3a5);
   max-width: 48%;
 }
 .room .studio-shell .desk-heading span:before {
   background: var(--phosphor);
-  box-shadow: 0 0 9px #caff5e88;
+  box-shadow: 0 0 9px color-mix(in srgb, var(--studio-7, #ff4d5988) 53.33%, transparent);
 }
 .room .studio-shell .studio-metrics svg:first-child {
-  background: #22321b;
+  background: var(--studio-3, #34181a);
   border-radius: 9px;
 }
 .room .studio-shell .studio-metrics a,
@@ -179,7 +179,7 @@
   border-radius: 12px;
 }
 .room .studio-shell .studio-metrics a:hover {
-  border-color: #7caa52;
+  border-color: var(--studio-6, #b14a51);
 }
 .room .studio-shell :is(.shelf a, header a, .studio-find a):hover {
   color: var(--phosphor);
@@ -188,27 +188,27 @@
   .studio-shell
   :is(.studio-find, .studio-find > div, .frontend, .story-steps > div),
 .room .console .fields :is(input, textarea, select) {
-  background: #0b120e;
-  border-color: #334237;
+  background: var(--studio-1, #130a0b);
+  border-color: var(--studio-4, #452e30);
 }
 .room .console :is(button, .controls a) {
-  background: #172019;
-  border-color: #38493b;
+  background: var(--studio-2, #211516);
+  border-color: var(--studio-4, #4c3234);
   border-radius: 7px;
-  color: #e8f0e3;
+  color: var(--studio-9, #fababb);
 }
 .room .console :is(button, .controls a):hover {
-  background: #243b25;
+  background: var(--studio-3, #3d2022);
 }
 .room .console .fields button:first-of-type,
 .room .welcome .controls a:first-child {
   background: var(--phosphor);
-  color: #112009;
-  border-color: #e3ffa4;
+  color: var(--studio-1, #21080a);
+  border-color: var(--studio-7, #ff868d);
 }
 .room .studio-shell .studio-find kbd {
   font-size: 11px;
-  border: 1px solid #354738;
+  border: 1px solid var(--studio-4, #4a3032);
   white-space: nowrap;
   padding: 2px 5px;
   border-radius: 4px;
@@ -235,15 +235,15 @@
   max-height: 80svh;
   overscroll-behavior: contain;
   margin: auto;
-  background: #111b13;
+  background: var(--studio-1, #1c0f10);
   color: white;
-  border: 1px solid #486444;
+  border: 1px solid var(--studio-4, #683d40);
   border-radius: 15px;
   padding: 0 20px 20px;
   box-shadow: 0 28px 100px #000b;
 }
 .room .studio-shell dialog::backdrop {
-  background: #020803c9;
+  background: color-mix(in srgb, var(--studio-0, #080203c9) 78.82%, transparent);
   backdrop-filter: blur(5px);
 }
 .room .studio-shell dialog a,
@@ -251,15 +251,15 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  border-bottom: 1px solid #354435;
+  border-bottom: 1px solid var(--studio-4, #473032);
   padding: 14px 6px;
-  color: #ebf8e2;
+  color: var(--studio-9, #ffb9bb);
   text-decoration: none;
 }
 .dialog-heading {
   position: sticky;
   top: 0;
-  background: #111b13;
+  background: var(--studio-1, #1c0f10);
   font-size: 19px;
 }
 .room .studio-shell dialog a:hover {
@@ -295,9 +295,9 @@
   border-radius: 0;
   background: radial-gradient(
     ellipse at 45% 44%,
-    #6dae20,
-    #143507 56%,
-    #091809
+    var(--studio-7, #b51d27),
+    var(--studio-2, #37060a) 56%,
+    var(--studio-1, #19080a)
   );
 }
 .room .login-orbit .studio-portrait {
@@ -315,11 +315,11 @@
   max-width: 75%;
   line-height: 0.95;
   text-transform: uppercase;
-  color: #dcffbc;
+  color: var(--studio-9, #ff9a9f);
   font-weight: 400;
 }
 .room .login-stage .signin-panel {
-  background: #0f1610;
+  background: var(--studio-1, #170e0f);
   border: 1px solid var(--line);
   padding: clamp(22px, 3vw, 40px);
 }
@@ -417,7 +417,7 @@
   flex-direction: row;
   flex-wrap: wrap;
   gap: 5px;
-  background: #172017;
+  background: var(--studio-2, #211516);
   padding: 6px;
   border-radius: 10px;
   border: 1px solid var(--line);
@@ -432,10 +432,10 @@
   justify-content: center;
   text-align: center;
   padding: 11px 4px;
-  color: #dbe8d7;
+  color: var(--studio-9, #f1b0b2);
 }
 .room .login-stage .signin-panel nav a[aria-current] {
-  color: #112209;
+  color: var(--studio-1, #23080a);
   background: var(--phosphor);
 }
 .room .login-stage .signin-panel header {
@@ -484,7 +484,7 @@
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 .room .cloud-studio :is(.admin-grid article, .report-panel, main > details) {
-  background: #111912;
+  background: var(--studio-1, #1a0f10);
   border: 1px solid var(--line);
   border-radius: 12px;
 }
@@ -504,7 +504,7 @@
   min-width: 0;
 }
 .room .studio-portrait:before {
-  background: radial-gradient(ellipse, #8df744 0%, #367910 62%, #12290c 95%);
+  background: radial-gradient(ellipse, var(--studio-7, #ff3845) 0%, var(--studio-7, #7e0e16) 62%, var(--studio-2, #2b0b0e) 95%);
 }
 .room .studio-shell .studio-portrait {
   mask-image: linear-gradient(
@@ -573,10 +573,10 @@
 .room .studio-shell .fields[aria-busy=true] button{pointer-events:none;opacity:.65}
 .room .studio-shell .fields [role=alert]{padding:14px;scroll-margin-top:80px}
 .room .studio-shell .fields [role=alert][hidden]{display:none}
-.room .cloud-studio .fields .savebar button[name=intent]{background:var(--phosphor);color:#112009}
+.room .cloud-studio .fields .savebar button[name=intent]{background:var(--phosphor);color:var(--studio-1, #21080a)}
 .room .cloud-studio .fields input[type=checkbox]{width:18px;display:inline-block;vertical-align:middle}
 
 .room .cloud-studio form[aria-busy=true] button{opacity:.55;pointer-events:none}
 .room .cloud-studio form[aria-busy=true]{cursor:progress}
-.room .cloud-studio .savebar:has(button[name=intent]) button:first-child{background:#1d2d21;color:white;border-color:#426247}
+.room .cloud-studio .savebar:has(button[name=intent]) button:first-child{background:var(--studio-3, #2f1a1c);color:white;border-color:var(--studio-4, #663b3e)}
 .room .cloud-studio .fields [role=alert]:not([hidden]){display:block;border-radius:9px;padding:14px}

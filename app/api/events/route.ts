@@ -30,9 +30,10 @@ export async function POST(req: NextRequest) {
     req.headers.get("sec-gpc") === "1" ||
     !ua ||
     /bot|spider|crawler|headless|preview/i.test(ua) ||
-    req.cookies
-      .getAll()
-      .some((c) => c.name.startsWith("sb-") && c.name.includes("auth-token"))
+    (req.cookies.get("nx-owner-visits")?.value !== "on" &&
+      req.cookies
+        .getAll()
+        .some((c) => c.name.startsWith("sb-") && c.name.includes("auth-token")))
   )
     return done();
   if (

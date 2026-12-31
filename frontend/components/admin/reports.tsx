@@ -98,6 +98,7 @@ function tiles(s: Summary) {
   };
 }
 export function Reports({
+  sample = false,
   enabled = true,
   current,
   previous,
@@ -105,6 +106,7 @@ export function Reports({
   days,
   end,
 }: {
+  sample?: boolean;
   enabled?: boolean;
   current: Summary;
   previous: Summary;
@@ -163,29 +165,41 @@ export function Reports({
     );
     const a = document.createElement("a");
     a.href = url;
-    a.download = "nexora-" + tab + ".csv";
+    a.download = (sample ? "sample-" : "nexora-") + tab + ".csv";
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
   const axes = (
     <>
-      <CartesianGrid stroke="#213833" vertical={false} />
+      <CartesianGrid stroke="var(--studio-3, #3a1e20)" vertical={false} />
       <XAxis
         dataKey="metric"
-        tick={{ fontSize: 11, fill: "#b0c4c1" }}
+        tick={{ fontSize: 11, fill: "var(--studio-7, #cc9092)" }}
         tickFormatter={(x) =>
           daily ? String(x).slice(5) : String(x).slice(0, 16)
         }
         minTickGap={16}
       />
-      <YAxis width={36} tick={{ fontSize: 12, fill: "#aac5b6" }} />
+      <YAxis
+        width={36}
+        tick={{ fontSize: 12, fill: "var(--studio-7, #cd8b8d)" }}
+      />
       <Tooltip
-        contentStyle={{ background: "#090e12", borderColor: "#25443d" }}
+        contentStyle={{
+          background: "#090e12",
+          borderColor: "var(--studio-3, #472124)",
+        }}
       />
     </>
   );
   return (
     <section className="reports telemetry">
+      {sample && (
+        <p role="status">
+          <strong>Sample data</strong> &middot; These charts use fictional
+          visits. Portfolio totals above are live.
+        </p>
+      )}
       <div className="report-tabs">
         {Object.keys(tabs).map((k) => (
           <a
@@ -197,7 +211,8 @@ export function Reports({
               "?days=" +
               days +
               "&end=" +
-              end
+              end +
+              (sample ? "&sample=1" : "")
             }
           >
             {k === "realtime" ? "Live" : k}
@@ -205,6 +220,7 @@ export function Reports({
         ))}
       </div>
       <form className="controls date-controls">
+        {sample && <input type="hidden" name="sample" value="1" />}
         <label>
           Period
           <select name="days" defaultValue={days}>
@@ -230,9 +246,9 @@ export function Reports({
         </button>
       </form>
       <p>
-        {days} days through {end} UTC · Previous period uses available retained
-        data only.{" "}
-        {tab === "realtime"
+        {sample ? "Sample period" : "Reporting period"} &middot; {days} days
+        through {end} UTC · Previous period uses available retained data only.{" "}
+        {!sample && tab === "realtime"
           ? "Active in the last five minutes. Updates every 15 seconds."
           : ""}
       </p>
@@ -282,7 +298,15 @@ export function Reports({
       {tab === "overview" && (
         <p>
           Visitor estimates require returning-visit consent.{" "}
-          <Link href="/admin/analytics/reports">See all metrics</Link>
+          <Link
+            href={
+              sample
+                ? "/admin/analytics/reports?sample=1"
+                : "/admin/analytics/reports"
+            }
+          >
+            See all metrics
+          </Link>
         </p>
       )}
       {tab === "conversions" && (
@@ -312,10 +336,14 @@ export function Reports({
               >
                 <defs>
                   <linearGradient id="pulse-fill" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#a1ff6a" stopOpacity={0.5} />
+                    <stop
+                      offset="0%"
+                      stopColor="var(--studio-7, #ff5762)"
+                      stopOpacity={0.5}
+                    />
                     <stop
                       offset="100%"
-                      stopColor="#67ff9a"
+                      stopColor="var(--studio-7, #ff545f)"
                       stopOpacity={0.01}
                     />
                   </linearGradient>
@@ -326,7 +354,7 @@ export function Reports({
                   type="monotone"
                   name="Views"
                   dataKey="amount"
-                  stroke="#acfa76"
+                  stroke="var(--studio-7, #ff616b)"
                   strokeWidth={2.5}
                   fill="url(#pulse-fill)"
                   dot
@@ -341,7 +369,7 @@ export function Reports({
                 <Bar
                   isAnimationActive={false}
                   dataKey="amount"
-                  fill="#acfa76"
+                  fill="var(--studio-7, #ff616b)"
                   radius={[5, 5, 0, 0]}
                 />
               </BarChart>
@@ -366,7 +394,7 @@ export function Reports({
                   ? "Try another search."
                   : current.sessions
                     ? "Try another date range or report."
-                    : "Only visitors who opt in are counted. Signed-in admin visits are excluded."}
+                    : "Only visitors who opt in are counted. Admin pages are excluded. Signed-in public visits are off by default."}
             </p>
           </div>
         )}

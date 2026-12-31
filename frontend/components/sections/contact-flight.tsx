@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect } from "react";
+import { useEffect, useTransition, useState } from "react";
 import { sectionTitles,sectionPath } from "@/lib/public-sections";
 import { useRouter } from "next/navigation";
 import { useExperience } from "../providers/experience-provider";
@@ -29,6 +29,8 @@ function point(el: Element) {
 export function PublicFlights() {
   const { motionEnabled } = useExperience();
   const router = useRouter();
+  const [traveling, startTravel] = useTransition();
+  const [destination, setDestination] = useState("");
 
   useEffect(() => {
     let cancel: (() => void) | undefined;
@@ -131,7 +133,12 @@ export function PublicFlights() {
       const navigation = !!url;
       if (!section && url?.pathname === "/contact")
         focusOnArrival();
-      if (url && !section) router.push(url.pathname + url.search + url.hash);
+      if (url && !section) {
+        const segment = url.pathname.split("/").filter(Boolean).pop() || "Home";
+        setDestination(sectionTitles[segment] ?? segment.replaceAll("-", " "));
+        startTravel(()=>router.push(url.pathname + url.search + url.hash));
+        return;
+      }
       if (!animate) {
         arrive();
         return;
@@ -240,7 +247,7 @@ export function PublicFlights() {
           !source.hasAttribute("download") &&
           (!source.target || source.target === "_self") &&
           (url.pathname === "/" ||
-            url.pathname === "/privacy" || Object.hasOwn(sectionTitles,url.pathname.slice(1)) || url.pathname.startsWith("/skills/") ||
+            url.pathname === "/admin/login" || url.pathname === "/privacy" || Object.hasOwn(sectionTitles,url.pathname.slice(1)) || url.pathname.startsWith("/skills/") ||
             url.pathname.startsWith("/projects/"));
         if (
           internal &&
@@ -281,5 +288,12 @@ export function PublicFlights() {
       window.removeEventListener("touchstart", stop);
     };
   }, [motionEnabled, router]);
-  return null;
+  return traveling ? (
+    <div className={styles.travel} role="status" data-travel="">
+      {motionEnabled && <div className={styles.aircraft} data-flight="navigation" aria-hidden="true">
+        <svg viewBox="0 0 64 64" fill="currentColor"><path d="M59 29Q65 32 59 35L40 37 21 60 15 60 24 37 10 36 4 44 1 44 4 32 1 20 4 20 10 28 24 27 15 4 21 4 40 27Z"/></svg>
+      </div>}
+      <span>Opening {destination}...</span>
+    </div>
+  ) : null;
 }

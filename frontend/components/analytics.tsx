@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { track, type Batch } from "@/lib/analytics";
 
-function choice() {
+export function choice() {
   try {
     return (
       document.cookie.match(
@@ -15,7 +15,7 @@ function choice() {
     return "";
   }
 }
-function subscribe(fn: () => void) {
+export function subscribe(fn: () => void) {
   window.addEventListener("nx:consent", fn);
   window.addEventListener("focus", fn);
   return () => {
@@ -30,6 +30,7 @@ function choose(value: string) {
       value +
       "; Path=/; SameSite=Lax; Max-Age=2592000" +
       (location.protocol === "https:" ? "; Secure" : "");
+    if (value === "off") document.cookie = "nx-owner-visits=off; Path=/; Max-Age=0; SameSite=Lax";
     sessionStorage.removeItem("nx-session");
     localStorage.removeItem("nx-visitor");
   } finally {

@@ -1,0 +1,63 @@
+.room [data-opening="true"],
+.room .fields[aria-busy="true"] button[type="submit"] {
+  outline: 1px solid var(--studio-7, #ff5158) !important;
+  background: var(--studio-3, #58141c) !important;
+  color: white !important;
+  cursor: progress;
+}
+.room [data-opening="true"]::after,
+.room-loading i,
+.room-progress::before {
+  content: "";
+  display: inline-block;
+  flex: none;
+  width: 15px;
+  height: 15px;
+  border: 2px solid color-mix(in srgb, var(--studio-7, #ff919555) 33.33%, transparent);
+  border-top-color: var(--studio-7, #ff535e);
+  border-radius: 50%;
+  animation: admin-spin 0.7s linear infinite;
+}
+.room [data-opening="true"]::after {
+  margin-left: 6px;
+}
+.room-loading,
+.room-progress {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  color: var(--studio-11, #fff0f0);
+  font:
+    14px ui-monospace,
+    monospace;
+}
+.room-loading {
+  min-height: 100svh;
+  justify-content: center;
+  background: radial-gradient(ellipse at center, var(--studio-2, #310b11), #0c0608 65%);
+}
+.room-progress {
+  position: fixed;
+  z-index: 9999;
+  pointer-events: none;
+  right: 18px;
+  bottom: 18px;
+  max-width: calc(100vw - 36px);
+  border: 1px solid var(--studio-5, #87333b);
+  border-radius: 10px;
+  padding: 14px 18px;
+  background: var(--studio-2, #230d12);
+  box-shadow: 0 5px 36px color-mix(in srgb, var(--studio-7, #ff232526) 14.90%, transparent);
+}
+@keyframes admin-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .room [data-opening="true"]::after,
+  .room-loading i,
+  .room-progress::before {
+    animation: none;
+  }
+}

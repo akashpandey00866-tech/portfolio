@@ -1,0 +1,54 @@
+.room[data-theme="green"] {
+  --studio-0: #060c0a;
+  --studio-1: #0b1711;
+  --studio-2: #11271c;
+  --studio-3: #193c29;
+  --studio-4: #286342;
+  --studio-5: #328f54;
+  --studio-6: #43cb73;
+  --studio-7: #61f898;
+  --studio-8: #87f7b0;
+  --studio-9: #abffcc;
+  --studio-10: #d6ffe5;
+  --studio-11: #f0fff7;
+  --color-red-100: #dbffe5;
+  --color-red-200: #abffcc;
+  --color-red-300: #87f7b0;
+  --color-red-400: #61f898;
+  --color-red-500: #43cb73;
+  --color-red-600: #328f54;
+  --color-red-900: #193c29;
+  --color-red-950: #0b1711;
+}
+.room button.studio-theme {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  justify-content: center;
+  background: #0b1711;
+  color: #87f7b0;
+  border: 1px solid #286342;
+  padding: 8px 10px;
+  border-radius: 8px;
+  font:
+    13px ui-monospace,
+    monospace;
+  min-height: 38px;
+}
+.room button.studio-theme[aria-pressed="true"] {
+  background: #210f12;
+  color: #ff969b;
+  border-color: #73333a;
+}
+.room .signin-panel .studio-theme {
+  float: right;
+}
+.room .studio-shell header.studio {
+  flex-wrap: wrap;
+  gap: 10px;
+}
+@media (max-width: 600px) {
+  .room header.studio .studio-find {
+    width: 100%;
+  }
+}

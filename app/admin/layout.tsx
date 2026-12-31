@@ -1,7 +1,12 @@
+import { Suspense } from "react";
+import { NavigationFeedback } from "./navigation-feedback";
+import "./progress.css";
 import "./room.css";
 import "./studio-shell.css";
 import "./terminal.css";
 import "./analytics.css";
+import "./theme.css";
+import { ThemeRoom } from "@/components/admin/theme";
 export const metadata = {
   robots: { index: false, follow: false },
   title: "Portfolio Studio",
@@ -12,5 +17,12 @@ export default function AdminLayout({
 }: {
   children: React.ReactNode;
 }) {
-  return <div className="room">{children}</div>;
+  return (
+    <ThemeRoom>
+      <Suspense fallback={null}>
+        <NavigationFeedback />
+      </Suspense>
+      {children}
+    </ThemeRoom>
+  );
 }

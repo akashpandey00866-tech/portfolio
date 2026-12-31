@@ -54,7 +54,7 @@ export function FrontendUpload({
       {projectName ? (
         <p>
           Selected project{" "}
-          <strong className="text-emerald-200">{projectName}</strong>. Use the
+          <strong className="text-red-200">{projectName}</strong>. Use the
           project list to switch before choosing files.
         </p>
       ) : (

@@ -309,7 +309,7 @@ export default async function LocalEditor({
                       aria-current={
                         x.id === (key ? row?.id : p.slug) ? "page" : undefined
                       }
-                      className="rounded-lg border border-white/10 p-3 break-words aria-[current=page]:bg-emerald-900"
+                      className="rounded-lg border border-white/10 p-3 break-words aria-[current=page]:bg-red-900"
                     >
                       {x.title}
                       {x.state === "draft" && <small> Hidden</small>}
@@ -320,7 +320,7 @@ export default async function LocalEditor({
                   <form
                     action={save}
                     key={key + (row?.id ?? "new")}
-                    className="fields min-w-0 rounded-2xl border border-white/10 bg-emerald-950/20 p-5"
+                    className="fields min-w-0 rounded-2xl border border-white/10 bg-red-950/20 p-5"
                   >
                     <input type="hidden" name="section" value={key} />
                     <input type="hidden" name="id" value={row?.id ?? "new"} />
@@ -502,7 +502,7 @@ export default async function LocalEditor({
                 ) : (
                   <form
                     key={p.slug}
-                    className="fields min-w-0 rounded-2xl border border-white/10 bg-emerald-950/20 p-5"
+                    className="fields min-w-0 rounded-2xl border border-white/10 bg-red-950/20 p-5"
                     action={save}
                   >
                     {saved && <p role="status">Changes saved.</p>}

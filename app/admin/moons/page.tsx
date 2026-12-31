@@ -21,8 +21,8 @@ export default async function MoonEditor({searchParams}:{searchParams:Promise<{s
     {status && <p role="status">{status==="saved"?"Moon settings saved.":"Check the names and facts, then try again."}</p>}
     <form className="fields" style={{maxWidth:"100%"}} action={update}>
       <div className="grid gap-4 sm:grid-cols-2">
-        {list.map((moon,i)=><fieldset key={i} className="rounded-xl border border-emerald-300/20 bg-emerald-950/20 p-4">
-          <legend className="px-2 text-emerald-300">{moon.planet} · {moon.name}</legend>
+        {list.map((moon,i)=><fieldset key={i} className="rounded-xl border border-red-300/20 bg-red-950/20 p-4">
+          <legend className="px-2 text-red-300">{moon.planet} · {moon.name}</legend>
           <label className="flex items-center gap-3"><input style={{width:"auto"}} type="checkbox" name={"visible"+i} defaultChecked={moon.visible}/>Show on homepage</label>
           <label>Moon name<input required name={"name"+i} maxLength={32} defaultValue={moon.name}/></label>
           <label>Short fact<textarea required rows={3} name={"fact"+i} maxLength={240} defaultValue={moon.fact}/></label>

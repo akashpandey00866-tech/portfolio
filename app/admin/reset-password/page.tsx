@@ -36,7 +36,7 @@ export default async function ResetPasswordPage({
         <Signal />
         <span>Explore with me</span>
       </div>
-      <main className="console signin-panel relative z-10 mx-auto my-auto w-full max-w-md rounded-2xl border border-emerald-200/20 bg-black/80 p-6 shadow-2xl">
+      <main className="console signin-panel relative z-10 mx-auto my-auto w-full max-w-md rounded-2xl border border-red-200/20 bg-black/80 p-6 shadow-2xl">
         <header className="mb-5 space-y-2">
           <p className="eyebrow">Portfolio Studio</p>
           <h1>Set new password</h1>
@@ -44,7 +44,7 @@ export default async function ResetPasswordPage({
             Your reset link is verified. Choose a new password to secure your account.
           </p>
           {user.email && (
-            <p className="inline-flex rounded-full border border-emerald-300/30 bg-emerald-950/40 px-3 py-1 text-xs text-emerald-200">
+            <p className="inline-flex rounded-full border border-red-300/30 bg-red-950/40 px-3 py-1 text-xs text-red-200">
               ✓ Verified · {user.email}
             </p>
           )}
@@ -96,7 +96,7 @@ export default async function ResetPasswordPage({
               Cancel &amp; return to login
             </button>
           </form>
-          <Link className="text-emerald-200 hover:underline" href="/">
+          <Link className="text-red-200 hover:underline" href="/">
             Portfolio
           </Link>
         </footer>
