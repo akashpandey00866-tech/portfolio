@@ -1,4 +1,3 @@
-import { sampleAnalytics } from "@/lib/sample-analytics";
 import { notFound } from "next/navigation";
 import { admin } from "@/lib/supabase/server";
 import { StudioNav } from "@/components/admin/studio-nav";
@@ -67,7 +66,6 @@ export default async function AnalyticsDashboard({
     tab !== "realtime" && z.iso.date().safeParse(q.end).success && q.end < today
       ? q.end
       : today;
-  const sample = q.sample === "1";
   const period = range(days, new Date(Date.parse(end) + 86400000));
   const priorPeriod = range(days, new Date(period.since));
   const inquiryCount = (dates: typeof period) =>
@@ -135,104 +133,76 @@ export default async function AnalyticsDashboard({
               All messages &middot; {messages.count ?? "Unavailable"}
             </Link>
           </div>
-          <div className="report-source">
-            <Link
-              aria-current={!sample ? "page" : undefined}
-              href={`?days=${days}&end=${end}`}
-            >
-              Live data
-            </Link>
-            <Link
-              aria-current={sample ? "page" : undefined}
-              href={`?sample=1&days=${days}&end=${end}`}
-            >
-              Sample data
-            </Link>
-          </div>
-          {sample ? (
-            <Reports
-              sample
-              key={"sample" + tab + days + end}
-              current={sampleAnalytics(days, end)}
-              previous={sampleAnalytics(days, end, true)}
-              days={days}
-              end={end}
-              tab={tab}
-            />
+          {settings.data?.enabled && <VisitControl />}
+          <p role="status">
+            Inbox messages in this period (excluding spam) &middot;{" "}
+            {received.count ?? "Unavailable"}{" "}
+            {end !== today && (
+              <Link href="/admin/analytics">Show latest visits</Link>
+            )}
+          </p>
+          {settings.error || current.error || !current.data ? (
+            <p role="alert">
+              Reports unavailable. Check the analytics migration and
+              permissions.
+            </p>
           ) : (
             <>
-              {settings.data?.enabled && <VisitControl />}
-              <p role="status">
-                Inbox messages in this period (excluding spam) &middot;{" "}
-                {received.count ?? "Unavailable"}{" "}
-                {end !== today && (
-                  <Link href="/admin/analytics">Show latest visits</Link>
-                )}
-              </p>
-              {settings.error || current.error || !current.data ? (
-                <p role="alert">
-                  Reports unavailable. Check the analytics migration and
-                  permissions.
-                </p>
-              ) : (
-                <>
-                  <details
-                    className="telemetry-settings"
-                    open={!settings.data.enabled}
-                  >
-                    <summary>
-                      Collection settings ·{" "}
-                      {settings.data.enabled
-                        ? "Opt-in enabled"
-                        : "Collection paused"}
-                    </summary>
-                    <form action={privacy} className="fields">
-                      <label>
-                        <input
-                          type="checkbox"
-                          name="enabled"
-                          defaultChecked={settings.data.enabled}
-                        />
-                        Count visits after visitors agree
-                      </label>
-                      <label>
-                        Keep events for this many days
-                        <input
-                          type="number"
-                          name="retention"
-                          min={1}
-                          max={30}
-                          defaultValue={settings.data.retention}
-                          required
-                        />
-                      </label>
-                      <p>
-                        Saving permanently removes events older than this limit.
-                      </p>
-                      <button>Save and run cleanup</button>
-                    </form>
-                  </details>
-                  {q.saved && (
-                    <p role="status">Settings saved and cleanup complete.</p>
-                  )}
-                  {q.failed && (
-                    <p role="alert">
-                      Settings or cleanup failed. Check the database.
-                    </p>
-                  )}
-                  <Reports
-                    key={tab + days + end}
-                    enabled={settings.data.enabled}
-                    tab={tab}
-                    current={current.data}
-                    previous={previous.data ?? null}
-                    messages={received.count}
-                    priorMessages={priorReceived.count}
-                    days={days}
-                    end={end}
-                  />
-                </>
+              <details
+                className="telemetry-settings"
+                open={!settings.data.enabled}
+              >
+                <summary>
+                  Collection settings ·{" "}
+                  {settings.data.enabled
+                    ? "Opt-in enabled"
+                    : "Collection paused"}
+                </summary>
+                <form action={privacy} className="fields">
+                  <label>
+                    <input
+                      type="checkbox"
+                      name="enabled"
+                      defaultChecked={settings.data.enabled}
+                    />
+                    Count visits after visitors agree
+                  </label>
+                  <label>
+                    Keep events for this many days
+                    <input
+                      type="number"
+                      name="retention"
+                      min={1}
+                      max={30}
+                      defaultValue={settings.data.retention}
+                      required
+                    />
+                  </label>
+                  <p>
+                    Saving permanently removes events older than this limit.
+                  </p>
+                  <button>Save and run cleanup</button>
+                </form>
+              </details>
+              {q.saved && (
+                <p role="status">Settings saved and cleanup complete.</p>
               )}
+              {q.failed && (
+                <p role="alert">
+                  Settings or cleanup failed. Check the database.
+                </p>
+              )}
+              <Reports
+                key={tab + days + end}
+                enabled={settings.data.enabled}
+                tab={tab}
+                current={current.data}
+                previous={previous.data ?? null}
+                messages={received.count}
+                priorMessages={priorReceived.count}
+                days={days}
+                end={end}
+              />
             </>
           )}
         </main>

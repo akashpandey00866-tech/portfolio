@@ -14,13 +14,11 @@ import {StudioNav} from "./frontend/components/admin/studio-nav"
 import {AdminHeader} from "./frontend/components/admin/header"
 import {Overview,resources} from "./frontend/components/admin/overview"
 import {ThemeRoom} from './frontend/components/admin/theme'
-import {sampleAnalytics} from './src/lib/sample-analytics'
 import {Reports} from "./frontend/components/admin/reports"
 const empty={groups:[],sessions:0,active:0,engagement:null,arrivals:0,interested:0,launched:0,contacted:0}
-const sample={...empty,groups:[...[3,7,5,12,8,17,12].map((amount,i)=>({category:"Daily",metric:"2026-12-"+(24+i),amount})),{category:"Events",metric:"page_view",amount:64}],sessions:27,active:2,engagement:58}
+const fixture={...empty,groups:[...[3,7,5,12,8,17,12].map((amount,i)=>({category:"Daily",metric:"2026-12-"+(24+i),amount})),{category:"Events",metric:"page_view",amount:64}],sessions:27,active:2,engagement:58}
 const report=window.location.pathname!=="/admin/overview"
-const preview=window.location.pathname==="/admin/sample"
-createRoot(document.getElementById("root")).render(<ThemeRoom><div className={"console studio-shell cloud-studio"+(report?" analytics-studio":"")}><StudioNav active={report?"analytics":""}/><div className="min-w-0"><AdminHeader/><main className="p-5 lg:p-10"><h1>{report?"Analytics":"Overview"}</h1><p>Isolated component preview</p>{report?<Reports sample={preview} current={preview?sampleAnalytics(7,"2026-12-31"):sample} previous={empty} tab="overview" days={7} end={new Date().toISOString().slice(0,10)}/>:<Overview counts={Object.keys(resources).map(table=>({table,count:0}))}/>}</main></div></div></ThemeRoom>)
+createRoot(document.getElementById("root")).render(<ThemeRoom><div className={"console studio-shell cloud-studio"+(report?" analytics-studio":"")}><StudioNav active={report?"analytics":""}/><div className="min-w-0"><AdminHeader/><main className="p-5 lg:p-10"><h1>{report?"Analytics":"Overview"}</h1><p>Isolated component preview</p>{report?<Reports current={fixture} previous={empty} tab="overview" days={7} end={new Date().toISOString().slice(0,10)}/>:<Overview counts={Object.keys(resources).map(table=>({table,count:0}))}/>}</main></div></div></ThemeRoom>)
 `,
   },
   jsx: "automatic",
@@ -73,7 +71,7 @@ try {
       body: '<!doctype html><div id="root"></div>',
     });
   });
-  for (const view of ["overview", "sample", "reports"]) {
+  for (const view of ["overview", "green", "reports"]) {
     await page.goto("http://localhost/admin/" + view);
     await page.addStyleTag({ content: css });
     await page.addScriptTag({
@@ -94,19 +92,17 @@ try {
       await page.getByRole("button", { name: "Green theme" }).click();
       await page.locator('.room[data-theme="red"]').waitFor({ timeout: 4000 });
     }
-    if (view === "sample") {
+    if (view === "green") {
       await page.getByRole("button", { name: "Green theme" }).click();
       await page
         .locator('.room[data-theme="green"]')
         .waitFor({ timeout: 4000 });
       await page.locator(".recharts-area-curve").waitFor({ timeout: 4000 });
-      assert.match(
-        await page.locator(".reports > p[role=status]").innerText(),
-        /Sample data/,
-      );
-      assert.match(
-        await page.locator(".report-tabs a").last().getAttribute("href"),
-        /sample=1/,
+      assert.equal(
+        await page
+          .locator('.reports [href*="sample="], .reports input[name="sample"]')
+          .count(),
+        0,
       );
     }
     for (const width of [1440, 390]) {

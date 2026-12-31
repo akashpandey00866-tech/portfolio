@@ -100,7 +100,6 @@ function tiles(s: Summary, messages?: number | null) {
 export function Reports({
   messages,
   priorMessages,
-  sample = false,
   enabled = true,
   current,
   previous,
@@ -110,7 +109,6 @@ export function Reports({
 }: {
   messages?: number | null;
   priorMessages?: number | null;
-  sample?: boolean;
   enabled?: boolean;
   current: Summary;
   previous: Summary | null;
@@ -171,7 +169,7 @@ export function Reports({
     );
     const a = document.createElement("a");
     a.href = url;
-    a.download = (sample ? "sample-" : "nexora-") + tab + ".csv";
+    a.download = "nexora-" + tab + ".csv";
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
@@ -200,12 +198,6 @@ export function Reports({
   );
   return (
     <section className="reports telemetry">
-      {sample && (
-        <p role="status">
-          <strong>Sample data</strong> &middot; These charts use fictional
-          visits. Portfolio totals above are live.
-        </p>
-      )}
       {!previous && (
         <p role="alert">Previous period unavailable. Showing current data.</p>
       )}
@@ -220,8 +212,7 @@ export function Reports({
               "?days=" +
               days +
               "&end=" +
-              end +
-              (sample ? "&sample=1" : "")
+              end
             }
           >
             {k === "realtime" ? "Live" : k}
@@ -229,7 +220,6 @@ export function Reports({
         ))}
       </div>
       <form className="controls date-controls">
-        {sample && <input type="hidden" name="sample" value="1" />}
         <label>
           Period
           <select name="days" defaultValue={days}>
@@ -255,9 +245,9 @@ export function Reports({
         </button>
       </form>
       <p>
-        {sample ? "Sample period" : "Reporting period"} &middot; {days} days
-        through {end} UTC · Previous period uses available retained data only.{" "}
-        {!sample && tab === "realtime"
+        Reporting period &middot; {days} days through {end} UTC · Previous
+        period uses available retained data only.{" "}
+        {tab === "realtime"
           ? "Active in the last five minutes. Updates every 15 seconds."
           : ""}
       </p>
@@ -304,25 +294,16 @@ export function Reports({
             );
           })}
       </div>
-      {!sample &&
-        (tab === "reports" || tab === "conversions" || tab === "projects") && (
-          <p>
-            Inquiries count inbox messages excluding spam. Funnel events count
-            only visits with consent.
-          </p>
-        )}
+      {(tab === "reports" || tab === "conversions" || tab === "projects") && (
+        <p>
+          Inquiries count inbox messages excluding spam. Funnel events count
+          only visits with consent.
+        </p>
+      )}
       {tab === "overview" && (
         <p>
           Visitor estimates require returning-visit consent.{" "}
-          <Link
-            href={
-              sample
-                ? "/admin/analytics/reports?sample=1"
-                : "/admin/analytics/reports"
-            }
-          >
-            See all metrics
-          </Link>
+          <Link href="/admin/analytics/reports">See all metrics</Link>
         </p>
       )}
       {tab === "conversions" && (
