@@ -92,6 +92,21 @@ await db.exec(
   `set role authenticated; select save_project('{"title":"Example","slug":"example","state":"published","body":"brief","featured":false}',null,'{}','{Feature}','[["UI","API"]]');set role anon;`,
 );
 assert.equal((await rows("select * from architecture_connections")).length, 1);
+// Check that a private draft stays private until the editor publishes it.
+await db.exec("begin; set role authenticated");
+const draft = (await rows(
+  "select save_project('{\"title\":\"Campus\",\"slug\":\"campus-check\",\"state\":\"draft\",\"body\":\"First\"}',null,'{}','{}','[]') as id"
+))[0].id;
+await db.exec("set role anon");
+assert.equal((await rows("select id from projects where slug='campus-check'")).length, 0);
+await db.exec("set role authenticated");
+await db.query("select save_project($1::jsonb,$2::uuid,'{}','{}','[]')", [
+  JSON.stringify({title:"Campus",slug:"campus-check",state:"published",body:"Updated"}),
+  draft,
+]);
+await db.exec("set role anon");
+assert.deepEqual(await rows("select body from projects where slug='campus-check'"), [{body:"Updated"}]);
+await db.exec("rollback");
 const existing = (await rows("select id from projects where slug='example'"))[0]
   .id;
 await db.exec("set role authenticated");

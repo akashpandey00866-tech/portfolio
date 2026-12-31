@@ -8,7 +8,7 @@ export default async function sitemap() {
   return [
     { url: siteConfig.url },
     ...Object.keys(sectionTitles).map(k=>({url:siteConfig.url+"/"+k})),
-    ...skillMap(content.technologies??[],projects,[]).map(s=>({url:siteConfig.url+"/skills/"+s.slug})),
+    ...skillMap(content.technologies??[],(await catalog()).skillProjects??projects,[]).map(s=>({url:siteConfig.url+"/skills/"+s.slug})),
     ...projects.map((p) => ({ url: siteConfig.url + "/projects/" + p.slug })),
   ];
 }

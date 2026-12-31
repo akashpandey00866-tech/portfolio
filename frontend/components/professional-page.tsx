@@ -99,7 +99,7 @@ export function ProfessionalPage({
           </div>
           {portrait ? (
             <div className="folio-face">
-              <Image src={photo?"/local-cover/"+photo:"/akash-portrait.png"} unoptimized fill sizes="260px" alt="" />
+              <Image loading="eager" src={photo?"/local-cover/"+photo:"/akash-portrait.png"} unoptimized fill sizes="260px" alt="" />
             </div>
           ) : (
             <span className="folio-mark" aria-hidden="true">

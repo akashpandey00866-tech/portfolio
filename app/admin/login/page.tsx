@@ -1,4 +1,4 @@
-import { Signal } from "../signal";
+import { Portrait } from "../portrait";
 import Link from "next/link";
 import { localEnabled, signedIn } from "@/lib/local-account";
 import { redirect } from "next/navigation";
@@ -30,13 +30,13 @@ const notices: Record<string, { text: string; ok?: boolean }> = {
     text: "OTP code is invalid or already used. Send a fresh OTP (do NOT click the reset link in the same email before entering the OTP).",
   },
   "otp-format": {
-    text: "Check your email, 6–8 digit OTP code, and password (minimum 5 characters).",
+    text: "Check your email, 6–8 digit OTP code, and password (minimum 12 characters).",
   },
   "password-mismatch": {
     text: "New password and Confirm password do not match.",
   },
   "password-weak": {
-    text: "Password was rejected by Supabase Auth (check Supabase minimum password length — default is 6 characters with letters & digits).",
+    text: "Choose a stronger password with at least 12 characters.",
   },
   "send-failed": {
     text: "Could not send email right now. Check Supabase Auth settings or try again shortly.",
@@ -85,7 +85,7 @@ export default async function Login({
   return (
     <div className="login-stage">
       <div className="login-orbit">
-        <Signal />
+        <Portrait />
         <span>Explore with me</span>
       </div>
       <main className="console signin-panel relative z-10 mx-auto my-auto w-full max-w-md rounded-2xl border border-emerald-200/20 bg-black/80 p-6 shadow-2xl">
@@ -258,11 +258,11 @@ export default async function Login({
                   />
                 </label>
                 <label>
-                  New Password (min 5 chars)
+                  New Password (min 12 chars)
                   <input
                     name="password"
                     type="password"
-                    minLength={5}
+                    minLength={12}
                     maxLength={128}
                     autoComplete="new-password"
                     required
@@ -273,7 +273,7 @@ export default async function Login({
                   <input
                     name="confirm_password"
                     type="password"
-                    minLength={5}
+                    minLength={12}
                     maxLength={128}
                     autoComplete="new-password"
                     required

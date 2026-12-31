@@ -1,3 +1,4 @@
+import {PublicRefresh} from "@/components/public-refresh";
 import {PublicFooter} from "@/components/professional-page";
 import { PublicFlights } from "@/components/sections/contact-flight";
 import {Analytics} from "@/components/analytics"
@@ -17,7 +18,7 @@ export default async function PublicLayout({
   const { projects, sample, content } = await catalog();
   return (
     <Mode identity={content.home?.[0]?.identity} name={content.home?.[0]?.title}>
-      <PublicFlights />
+      <PublicRefresh/><PublicFlights />
       <CosmicBackdrop />
       <ScrollProgress />
 
@@ -33,7 +34,7 @@ export default async function PublicLayout({
         )}
         {children}
       </main>
-      <PublicFooter><SiteFooter brand={content.home?.[0]?.identity?.brand} name={content.home?.[0]?.title}/></PublicFooter><Analytics/>
+      <PublicFooter><SiteFooter socials={content.socials?.map(s=>({label:s.title,href:s.url!})).filter(s=>s.href)} brand={content.home?.[0]?.identity?.brand} name={content.home?.[0]?.title}/></PublicFooter><Analytics/>
       <CommandPalette projects={projects} />
     </Mode>
   );

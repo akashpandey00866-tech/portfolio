@@ -1,29 +1,79 @@
 "use client";
-import { useState } from "react";
+import { Review } from "./interactive";
+import { useState, useEffect, useRef } from "react";
 import { useFormStatus } from "react-dom";
 import { Search, Check, Plus, X } from "lucide-react";
 import Link from "next/link";
 import type { ProjectApproachStep } from "@/data/portfolio";
-export function Save({ text }: { text: string }) {
+export function Save({
+  text,
+  publish = false,
+}: {
+  text: string;
+  publish?: boolean;
+}) {
   const { pending } = useFormStatus();
+  const bar = useRef<HTMLDivElement>(null);
+  const [visibility, setVisibility] = useState("");
+  useEffect(() => {
+    const select = bar.current
+      ?.closest("form")
+      ?.querySelector<HTMLSelectElement>('select[name="state"]');
+    if (!select) return;
+    const changed = () => setVisibility(select.value);
+    changed();
+    select.addEventListener("change", changed);
+    return () => select.removeEventListener("change", changed);
+  }, []);
+  const label =
+    visibility === "draft"
+      ? "Save draft"
+      : visibility === "published"
+        ? "Publish changes"
+        : visibility === "archived"
+          ? "Save as archived"
+          : text;
   return (
-    <div className="savebar">
+    <div ref={bar} className="savebar">
       <button disabled={pending}>
         <Check size={17} />
-        {pending ? "Saving..." : text}
+        {pending ? "Saving..." : label}
       </button>
+      {publish && visibility === "draft" && (
+        <button disabled={pending} name="intent" value="publish">
+          Publish now
+        </button>
+      )}
+      <Review />
     </div>
   );
 }
 export function Find({ items }: { items: { label: string; href: string }[] }) {
+  const search = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    function focus(e: KeyboardEvent) {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        search.current?.focus();
+      }
+    }
+    window.addEventListener("keydown", focus);
+    return () => window.removeEventListener("keydown", focus);
+  }, []);
   const [q, set] = useState("");
   const matches = items
     .filter((x) => x.label.toLowerCase().includes(q.trim().toLowerCase()))
     .slice(0, 7);
   return (
-    <div className="studio-find">
+    <div
+      className="studio-find"
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget)) set("");
+      }}
+    >
       <Search size={17} />
       <input
+        ref={search}
         type="search"
         aria-label="Search dashboard"
         placeholder="Search dashboard"
@@ -33,6 +83,7 @@ export function Find({ items }: { items: { label: string; href: string }[] }) {
           if (e.key === "Escape") set("");
         }}
       />
+      {!q && <kbd>Ctrl K</kbd>}
       {q.trim() && (
         <div>
           {matches.length ? (

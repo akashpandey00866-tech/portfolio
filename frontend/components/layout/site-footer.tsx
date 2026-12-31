@@ -1,3 +1,4 @@
+import {Link2} from "lucide-react";
 import Link from "next/link";
 import { ArrowUp, ArrowUpRight, Mail } from "lucide-react";
 
@@ -5,7 +6,7 @@ import { Logo } from "@/components/shared/brand-mark";
 import { SocialIcon } from "@/components/shared/social-icon";
 import { navItems, siteConfig } from "@/data/portfolio";
 
-export function SiteFooter({brand="Explore with me",name=siteConfig.name}:{brand?:string;name?:string}) {
+export function SiteFooter({socials=siteConfig.socials,brand="Explore with me",name=siteConfig.name}:{socials?:{label:string;href:string;kind?:import("@/data/portfolio").SocialKind}[];brand?:string;name?:string}) {
   return (
     <footer className="pointer-events-auto relative z-10 mt-auto border-t border-white/[0.07] bg-[#04060d]/80 backdrop-blur-xl">
       <div className="mx-auto w-full max-w-7xl px-5 py-14 sm:px-8 sm:py-16">
@@ -17,16 +18,16 @@ export function SiteFooter({brand="Explore with me",name=siteConfig.name}:{brand
               <small className="mt-3 block">Planet maps adapted from <a href="https://www.solarsystemscope.com/textures/" className="underline">Solar System Scope</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></small>
             </p>
             <div className="mt-6 flex items-center gap-2.5">
-              {siteConfig.socials.map((social) => (
+              {socials.map((social) => (
                 <a
-                  key={social.kind}
+                  key={social.href}
                   href={social.href}
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={`${social.label} (opens in a new tab)`}
                   className="inline-flex size-10 items-center justify-center rounded-full border border-white/10 bg-white/[0.03] text-muted-foreground transition-[color,border-color,background-color,transform] duration-300 outline-none hover:-translate-y-0.5 hover:border-primary/35 hover:bg-primary/[0.07] hover:text-primary focus-visible:ring-2 focus-visible:ring-primary/70"
                 >
-                  <SocialIcon kind={social.kind} />
+                  {social.kind?<SocialIcon kind={social.kind}/>:<Link2 size={16}/>}
                 </a>
               ))}
             </div>

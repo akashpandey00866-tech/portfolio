@@ -211,11 +211,11 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
               </p>
             </Reveal>
 
-            <Reveal delay={190}>
+            {project.summary !== project.tagline && <Reveal delay={190}>
               <p className="mt-4 max-w-2xl text-base leading-relaxed text-muted-foreground">
                 {project.summary}
               </p>
-            </Reveal>
+            </Reveal>}
 
             <Reveal delay={250}>
               <ul
@@ -336,7 +336,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
         <div className="mt-16 grid gap-10 lg:mt-20 lg:grid-cols-12 lg:gap-14">
           <div className="lg:col-span-7 xl:col-span-8">
             <Showcase project={project} />
-            <section aria-labelledby="overview-heading">
+            {project.overview.length > 0 && <section aria-labelledby="overview-heading">
               <Reveal>
                 <p className="eyebrow">
                   <span className="text-foreground/40">01</span>
@@ -357,7 +357,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
                   ))}
                 </div>
               </Reveal>
-            </section>
+            </section>}
 
             <section aria-labelledby="challenge-heading" className="mt-14">
               <Reveal>
@@ -543,7 +543,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
               </Reveal>
             </section>
 
-            <Reveal className="mt-14" delay={60}>
+            {project.reflection && project.reflection !== project.outcome && <Reveal className="mt-14" delay={60}>
               <figure
                 className="relative m-0 overflow-hidden rounded-[1.6rem] border border-white/[0.08] p-6 sm:p-8"
                 style={{
@@ -564,7 +564,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
                   Reflection · {siteConfig.name}
                 </figcaption>
               </figure>
-            </Reveal>
+            </Reveal>}
           </div>
 
           <aside className="lg:col-span-5 xl:col-span-4">

@@ -26,6 +26,7 @@ const groups = [
   ],
   [
     "Portfolio",
+    ["home", "Home & links", UserRound],
     ["projects", "Projects", FolderOpen],
     ["categories", "Categories", Tags],
     ["skills", "Skills", CodeXml],
@@ -45,6 +46,12 @@ const groups = [
     ["activity", "Activity", History],
   ],
 ] as const;
+export const adminLinks = groups.flatMap(([, ...items]) =>
+  items.map(([slug, label]) => ({
+    label,
+    href: "/admin" + (slug ? "/" + slug : ""),
+  })),
+);
 export function Sidebar({ active = "" }: { active?: string }) {
   return (
     <nav aria-label="Administration">

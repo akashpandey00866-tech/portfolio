@@ -10,7 +10,7 @@ type Props={params:Promise<{slug:string}>};
 async function lookup(slug:string){
  const {content,projects}=await catalog();
  const entries=content.technologies??[];
- const skill=skillMap(entries,projects,await readMoons(content.site_settings)).find(s=>s.slug===slug);
+ const skill=skillMap(entries,(await catalog()).skillProjects??projects,await readMoons(content.site_settings)).find(s=>s.slug===slug);
  if(!skill)notFound();
  const key=skill.name.toLowerCase();
  return {skill,entry:entries.find(t=>t.title.trim().toLowerCase()===key),guide:guides[key],matches:projects.filter(p=>p.stack.some(t=>t.trim().toLowerCase()===key))};

@@ -1,3 +1,11 @@
+import { PasswordForm } from "../password-form";
+import {EditorForm,ProjectName} from "../editor-form";
+import {CloudHome} from "../cloud-home";
+import {studioId} from "@/lib/studio-home";
+import {moonSettingsId} from "@/lib/moons";
+import {Menu} from "../local/interactive";
+import {Save} from "../local/tools";
+import {adminLinks} from "@/components/admin/sidebar";
 import {signedIn as localSession} from "@/lib/local-account";
 import {redirect as redirectLocal} from "next/navigation";
 import {
@@ -43,7 +51,7 @@ function State({ value }: { value?: string }) {
       Visibility
       <select name="state" defaultValue={value || "draft"}>
         {["draft", "published", "archived"].map((s) => (
-          <option key={s}>{s}</option>
+          <option key={s} value={s}>{s==="published"?"Published - visible to everyone":s==="draft"?"Draft - only admins can see it":"Archived - hidden"}</option>
         ))}
       </select>
     </label>
@@ -54,7 +62,7 @@ function Controls({ area, id }: { area: string; id?: string }) {
     <>
       <input type="hidden" name="area" value={area} />
       <input type="hidden" name="id" value={id || ""} />
-      <button>Save changes</button>
+      <Save text="Save changes" publish={area==="projects"}/>
       {id && (
         <details>
           <summary>Delete record</summary>
@@ -71,6 +79,7 @@ function Controls({ area, id }: { area: string; id?: string }) {
 }
 type Query = {
   notice?: string;
+  slug?:string;
   q?: string;
   status?: string;
   page?: string;
@@ -160,35 +169,15 @@ export default async function Dashboard({
       );
       return <Overview counts={counts} />;
     }
+    if(area==="home"&&!key){
+      const {data,error}=await db.from("site_settings").select("body").eq("id",studioId).maybeSingle();
+      if(error)throw Error("Could not load your homepage");
+      return <CloudHome body={data?.body}/>;
+    }
     if (!section(area) || (key && area !== "projects")) notFound();
     if (area === "account")
       return (
-        <form className="fields" action={password}>
-          <p>{user.email}</p>
-          <label>
-            New password
-            <input
-              name="password"
-              type="password"
-              autoComplete="new-password"
-              minLength={5}
-              maxLength={128}
-              required
-            />
-          </label>
-          <label>
-            Confirm new password
-            <input
-              name="confirm_password"
-              type="password"
-              autoComplete="new-password"
-              minLength={5}
-              maxLength={128}
-              required
-            />
-          </label>
-          <button>Change password and sign out</button>
-        </form>
+        <PasswordForm email={user.email ?? ""} password={password} />
       );
     if (area === "activity") {
       const ascending = query.sort === "oldest";
@@ -375,9 +364,9 @@ export default async function Dashboard({
       const nodes = await list("architecture_nodes");
       const node = (id: string) => nodes.find((n) => n.id === id)?.title;
       return (
-        <form action={save} className="fields">
-          <Field required name="title" value={p?.title} />
-          <Field required name="slug" value={p?.slug} />
+        <EditorForm>
+          <ProjectName title={p?.title} slug={p?.slug}/>
+          <p>Drafts are private. Publish to show this project on the Projects page. Featured projects appear first on the homepage.</p>
           <State value={p?.state} />
           <label>
             <input
@@ -489,7 +478,7 @@ export default async function Dashboard({
               Duplicate as draft
             </button>
           )}
-        </form>
+        </EditorForm>
       );
     }
     const media = area === "media" || area === "resume";
@@ -497,7 +486,7 @@ export default async function Dashboard({
     const projects = area === "media" ? await list("projects") : [];
     function form(r?: (typeof rows)[number]) {
       return (
-        <form className="fields" action={save}>
+        <EditorForm>
           {area === "seo" ? (
             <input type="hidden" name="title" value="SEO" />
           ) : (
@@ -553,7 +542,7 @@ export default async function Dashboard({
             </>
           )}
           <Controls area={area} id={r?.id} />
-        </form>
+        </EditorForm>
       );
     }
     return (
@@ -568,6 +557,7 @@ export default async function Dashboard({
           {form()}
         </details>
         {rows
+          .filter(r=>r.id!==studioId&&r.id!==moonSettingsId)
           .filter((r) =>
             area === "seo"
               ? r.title === "SEO"
@@ -585,8 +575,8 @@ export default async function Dashboard({
     );
   }
   return (
-    <div className="console">
-      <Sidebar active={area} />
+    <div className="console studio-shell cloud-studio">
+      <aside><Link href="/admin" className="studio-brand"><span aria-hidden="true">{"///"}</span>Portfolio Studio</Link><Menu active={adminLinks.find(l=>l.href==="/admin/"+area)?.label??"Overview"} links={adminLinks.map(l=>[l.label,l.href])}/><Sidebar active={area} /></aside>
       <div className="min-w-0">
         <AdminHeader />
         <main className="p-5 lg:p-10">
@@ -595,16 +585,18 @@ export default async function Dashboard({
               ? "Planet editor"
               : area === "inquiries"
                 ? "Inbox"
-                : area || "Overview"}
+                : area==="home"?"Home & links":area || "Overview"}
           </h1>
           <form action={logout}>
             <button>Sign out</button>
           </form>
           {query.notice && (
             <p role="status">
-              {query.notice === "saved"
+              {area === "account" ? (query.notice === "limited" ? "Too many attempts. Try again in 15 minutes." :
+                query.notice === "format" ? "Use a different password with 12 to 128 characters and enter it twice." :
+                "Password unchanged. Check your current password and try a stronger new one.") : query.notice==="published"?<>Published. {area==="projects"&&query.slug&&/^[a-z0-9-]+$/.test(query.slug)?<Link href={"/projects/"+query.slug} target="_blank">View public project</Link>:<Link href="/" target="_blank">View portfolio</Link>}</>:query.notice==="draft"?"Draft saved. Only admins can see it. Choose Published to show it on the public page.":query.notice==="archived"?"Archived. This entry is hidden from visitors.":query.notice==="deleted"?"Deleted.":query.notice === "saved"
                 ? "Saved"
-                : "Operation failed. Check the fields, related records and configuration."}
+                : query.notice==="invalid"?"Check each link has both a name and a valid HTTPS address.": "Operation failed. Check the fields, related records and configuration."}
             </p>
           )}
           {await panel()}

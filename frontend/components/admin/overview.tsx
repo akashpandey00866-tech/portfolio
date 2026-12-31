@@ -1,3 +1,4 @@
+import { Portrait } from "../../../app/admin/portrait";
 import Link from "next/link";
 export const resources = {
   projects: ["Projects", "projects"],
@@ -13,6 +14,22 @@ export function Overview({
 }) {
   return (
     <>
+      <div className="welcome">
+        <Portrait />
+        <div>
+          <small>Portfolio Studio</small>
+          <h2>
+            Manage your
+            <br />
+            portfolio.
+          </h2>
+          <p>Update your homepage or start a project draft.</p>
+          <div className="controls">
+            <Link href="/admin/home">Edit homepage</Link>
+            <Link href="/admin/projects/new">Add project</Link>
+          </div>
+        </div>
+      </div>
       <div className="admin-grid">
         {counts.map(({ table, count }) => (
           <Link key={table} href={"/admin/" + resources[table][1]}>
@@ -31,7 +48,7 @@ export function Overview({
           Published. Drafts are visible only in this workspace.
         </p>
         <div className="controls">
-          <Link href="/admin/projects/new">New project</Link>
+          <Link href="/admin/projects">Manage projects</Link>
           <Link href="/admin/media">Upload screenshots</Link>
           <Link href="/admin/universe">Edit planet</Link>
         </div>

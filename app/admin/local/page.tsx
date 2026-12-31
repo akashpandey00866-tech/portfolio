@@ -1,7 +1,8 @@
 import { guides } from "@/lib/skills";
 import Image from "next/image";
 import { Find, Steps, Save } from "./tools";
-import { Signal } from "../signal";
+import { Menu, UploadPicker } from "./interactive";
+import { Portrait } from "../portrait";
 import { identityDefaults } from "@/lib/local-sections";
 import {
   LayoutDashboard,
@@ -104,7 +105,11 @@ export default async function LocalEditor({
   const guide =
     key === "technologies" && row ? guides[row.title.toLowerCase()] : undefined;
   const items = editing
-    ? list.map((x) => ({ id: x.slug, title: x.title }))
+    ? list.map((x) => ({
+        id: x.slug,
+        title: x.title,
+        state: x.hidden ? "draft" : "published",
+      }))
     : rows;
   const base = key
     ? "/admin/local?section=" + key + "&id="
@@ -140,6 +145,7 @@ export default async function LocalEditor({
         <Link className="studio-brand" href="/admin/local">
           <span aria-hidden="true">{"///"}</span>Portfolio Studio
         </Link>
+        <Menu links={nav} active={active} />
         <nav aria-label="Manage portfolio">
           {nav.map(([title, href], i) => {
             const Icon = icons[title] ?? Globe;
@@ -158,6 +164,7 @@ export default async function LocalEditor({
             );
           })}
         </nav>
+        <Link href="/admin/local/account">Change password</Link>
         <form action={signOut}>
           <button>
             <LogOut size={16} />
@@ -174,10 +181,12 @@ export default async function LocalEditor({
                 label: p.title,
                 href: "/admin/local?project=" + p.slug,
               })),
-              ...content.technologies.map((t) => ({
-                label: t.title,
-                href: "/admin/local?section=technologies&id=" + t.id,
-              })),
+              ...keys.flatMap((k) =>
+                content[k].map((t) => ({
+                  label: sections[k][0] + " / " + t.title,
+                  href: "/admin/local?section=" + k + "&id=" + t.id,
+                })),
+              ),
             ]}
           />
           <Link href="/" target="_blank">
@@ -192,11 +201,15 @@ export default async function LocalEditor({
           {!key && !editing ? (
             <section>
               <div className="welcome">
-                <Signal />
+                <Portrait photo={identity.portrait} />
                 <div>
                   <small>{identity.brand}</small>
-                  <h2>Welcome, {content.home[0].title.split(" ")[0]}.</h2>
-                  <p>Changes you save appear on your local portfolio.</p>
+                  <h2>
+                    Welcome back,
+                    <br />
+                    {content.home[0].title.split(" ")[0]}.
+                  </h2>
+                  <p>Edit your pages and preview changes on this computer.</p>
                   <div className="controls">
                     <Link href="/admin/local?section=home">
                       Edit homepage <ArrowUpRight size={16} />
@@ -216,12 +229,13 @@ export default async function LocalEditor({
                   ],
                   [
                     "Skills",
-                    content.technologies.length,
+                    content.technologies.filter((r) => r.state !== "draft")
+                      .length,
                     "/admin/local?section=technologies",
                   ],
                   [
                     "Social links",
-                    content.socials.length,
+                    content.socials.filter((r) => r.state !== "draft").length,
                     "/admin/local?section=socials",
                   ],
                 ].map(([label, count, href]) => {
@@ -261,13 +275,11 @@ export default async function LocalEditor({
                 </div>
                 <div className="shelf">
                   <h2>Quick actions</h2>
+                  <UploadPicker
+                    projects={list.map(({ title, slug }) => ({ title, slug }))}
+                  />
                   {(
                     [
-                      [
-                        "Upload screenshots",
-                        "/admin/local?project=" + list[0].slug + "#frontend",
-                        FolderKanban,
-                      ],
                       [
                         "Add a skill",
                         "/admin/local?section=technologies&id=new",
@@ -303,7 +315,10 @@ export default async function LocalEditor({
                         : "project"}
                   </Link>
                 )}
-                <Link href={key ? sections[key][1] : "/projects"}>
+                <Link
+                  target="_blank"
+                  href={key ? sections[key][1] : "/projects"}
+                >
                   View page
                 </Link>
               </div>
@@ -329,6 +344,7 @@ export default async function LocalEditor({
                       className="rounded-lg border border-white/10 p-3 break-words aria-[current=page]:bg-emerald-900"
                     >
                       {x.title}
+                      {x.state === "draft" && <small> Hidden</small>}
                     </Link>
                   ))}
                 </div>
@@ -501,6 +517,16 @@ export default async function LocalEditor({
                           required={key === "socials"}
                           defaultValue={row?.url ?? ""}
                         />
+                      </label>
+                    )}
+                    {!single(key) && (
+                      <label className="check">
+                        <input
+                          type="checkbox"
+                          name="hidden"
+                          defaultChecked={row?.state === "draft"}
+                        />
+                        Hide from the portfolio
                       </label>
                     )}
                     <Save text="Save changes" />

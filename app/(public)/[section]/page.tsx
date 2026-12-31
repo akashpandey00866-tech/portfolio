@@ -50,7 +50,7 @@ export default async function Section({params,searchParams}:Props){
               )}
             </article>
           ))
-        ) : key === "profiles" ? (
+        ) : items ? (<p>No entries published yet.</p>) : key === "profiles" ? (
           <article>
             <h3>{siteConfig.name}</h3>
             <p>{siteConfig.role} · {siteConfig.location}</p>
@@ -76,7 +76,7 @@ export default async function Section({params,searchParams}:Props){
  case "resume":return chapter("resume","Resume","resumes");
  case "contact":return <ContactForm copy={content.contact?.[0]} status={(await searchParams).inquiry}/>;
  case "projects":return <Projects projects={projects}/>;
- case "skills":return <Constellation skills={skillMap(content.technologies??[],projects,await readMoons(content.site_settings))}/>;
+ case "skills":return <Constellation skills={skillMap(content.technologies??[],(await catalog()).skillProjects??projects,await readMoons(content.site_settings))}/>;
  default:notFound();
  }}
  return <ProfessionalPage section={section} sample={sample} links={profileLinks} title={section==="contact"?content.contact?.[0]?.title:undefined}><div className="portfolio-page"><Link className="orbit-back" href="/">&#8592; Back to orbit</Link>{await render()}</div></ProfessionalPage>

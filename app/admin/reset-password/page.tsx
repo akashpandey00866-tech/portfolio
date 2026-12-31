@@ -1,3 +1,4 @@
+import { requireReset } from "@/lib/supabase/recovery";
 import { Signal } from "../signal";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -7,8 +8,8 @@ import { SubmitButton } from "../login/submit-button";
 
 const notices: Record<string, string> = {
   mismatch: "New password and Confirm password do not match.",
-  format: "Password must be at least 5 characters long.",
-  weak: "Password was rejected by Supabase Auth (default minimum is 6 characters with letters & digits).",
+  format: "Password must be at least 12 characters long.",
+  weak: "Choose a stronger password with at least 12 characters.",
   failed: "Could not update password. Please request a fresh reset link.",
 };
 
@@ -25,6 +26,7 @@ export default async function ResetPasswordPage({
   if (!user || (await db.rpc("is_admin")).data !== true) {
     redirect("/admin/login?notice=failed");
   }
+  await requireReset(db);
   const { notice } = await searchParams;
   const errorText = notice ? notices[notice] ?? notices.failed : undefined;
 
@@ -59,11 +61,11 @@ export default async function ResetPasswordPage({
 
         <form action={updateRecoveredPassword} className="fields space-y-4">
           <label>
-            New Password (min 5 chars)
+            New Password (min 12 chars)
             <input
               name="password"
               type="password"
-              minLength={5}
+              minLength={12}
               maxLength={128}
               autoComplete="new-password"
               required
@@ -74,7 +76,7 @@ export default async function ResetPasswordPage({
             <input
               name="confirm_password"
               type="password"
-              minLength={5}
+              minLength={12}
               maxLength={128}
               autoComplete="new-password"
               required

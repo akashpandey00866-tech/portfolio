@@ -80,3 +80,15 @@ for (const symbol of ["planet", "asteroid", "black-hole"]) {
 }
 assert.equal(planetSchema.parse({...planetFor("legacy"), symbol: undefined}).symbol, "planet");
 assert.equal(planetSchema.safeParse({...planetFor("test"), symbol:"invalid"}).success, false);
+
+import { passwordChange } from "../src/lib/password-change.ts";
+const change = new FormData();
+change.set("password", "test-new-secret");
+change.set("confirm_password", "test-new-secret");
+assert.equal(passwordChange(change), null);
+change.set("current_password", "test-new-secret");
+assert.equal(passwordChange(change), null);
+change.set("current_password", "test-old");
+assert.deepEqual(passwordChange(change), {current_password:"test-old",password:"test-new-secret"});
+change.set("confirm_password", "not-matching");
+assert.equal(passwordChange(change), null);

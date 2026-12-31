@@ -23,6 +23,7 @@ type Row = Tables["profiles"] & {
   example?: string;
 };
 const fields = z.object({
+  hidden: z.boolean().optional(),
   resume: z.uuid().optional(),
   concepts: z.string().trim().max(1000).optional(),
   example: z.string().trim().max(1000).optional(),
@@ -99,6 +100,7 @@ export async function localContent(projects: Project[]) {
       index = list.findIndex((r) => r.id === id);
     const { title, body, url } = rows[i];
     const row = entry(id, title, body, url);
+    if (rows[i].hidden && !single(key)) row.state = "draft";
     if (key === "resumes" && rows[i].resume) row.path = rows[i].resume + ".pdf";
     if (key === "technologies") {
       row.concepts = rows[i].concepts;
@@ -130,6 +132,7 @@ export async function saveContent(
   if (!prior && (id !== "new" || single(key))) throw Error();
   const identity = prior?.identity ?? identityDefaults;
   const data = fields.parse({
+    hidden: !single(key) && form.has("hidden"),
     concepts:
       key === "technologies" ? (form.get("concepts") ?? undefined) : undefined,
     example:

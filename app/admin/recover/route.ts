@@ -1,3 +1,4 @@
+import { allowReset } from "@/lib/supabase/recovery";
 import { session, configured } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 export async function GET(req: Request) {
@@ -6,7 +7,9 @@ export async function GET(req: Request) {
   const tokenHash = params.get("token_hash");
   if (configured) {
     const db = await session();
-    if (code && !(await db.auth.exchangeCodeForSession(code)).error) {
+    const exchange = code ? await db.auth.exchangeCodeForSession(code) : null;
+    if (exchange && "redirectType" in exchange.data && exchange.data.redirectType === "recovery" && exchange.data.session) {
+      await allowReset(db);
       redirect("/admin/reset-password");
     }
     if (
@@ -18,6 +21,7 @@ export async function GET(req: Request) {
         })
       ).error
     ) {
+      await allowReset(db);
       redirect("/admin/reset-password");
     }
   }

@@ -1,8 +1,10 @@
+import { unstable_cache } from "next/cache";
+import {studioId,readStudio} from "./studio-home";
 import {skillGroups} from "./skills";
 import {localContent} from "./local-content";
 import {localProjects} from "./local-projects";
 import { cache } from "react";
-import { type Project } from "@/data/portfolio";
+import { projects as builtInProjects, type Project } from "@/data/portfolio";
 import { visitor, configured } from "./supabase/server";
 import type { Tables } from "./supabase/database";
 import { planetSchema, planetFor } from "./planet";
@@ -48,7 +50,7 @@ function project(row: Entry): Project {
     featured: !!row.featured,
     summary: row.body,
     tagline: row.body,
-    overview: [row.body],
+    overview: row.approach_summary ? [row.approach_summary] : [],
     year: row.created_at.slice(0, 4),
     role: row.role || "—",
     timeline: row.timeline || "—",
@@ -58,7 +60,7 @@ function project(row: Entry): Project {
     challenge: row.challenge || "—",
     problem: row.problem || "",
     solution: row.solution || "",
-    approachSummary: row.approach_summary || "",
+    approachSummary: "",
     process: row.process || "",
     challengeSolution: row.challenge_solution || "",
     dbArchitecture: row.db_architecture || "",
@@ -70,7 +72,7 @@ function project(row: Entry): Project {
     ),
     approach: row.project_features.map((f) => ({ title: f.title, detail: "" })),
     highlights: row.project_features.map((f) => f.title),
-    cover: media[0] || "/images/project-fallback.svg",
+    cover: media[0] || builtInProjects.find(p => p.slug === row.slug)?.cover || "/images/project-fallback.svg",
     metrics,
     accent: planet.land,
     accentSoft: planet.gold,
@@ -93,8 +95,14 @@ export const catalog = cache(async () => {
       Object.assign(content,await localContent());
       content.technologies ??= Object.values(skillGroups).flat().map(title=>({title,body:"",url:null,id:title} as Content));
     }
-    return {sample:false,content,projects};
+    return {sample:false,content,projects,skillProjects:content.home?[]:projects};
   }
+  return publicCatalog();
+});
+
+const publicCatalog = unstable_cache(async () => {
+  const sample = false;
+  const content: Record<string, Content[]> = {};
   const db = visitor();
   const chapters = Promise.all(
     [
@@ -122,9 +130,22 @@ export const catalog = cache(async () => {
     .order("title");
   const [{data,error}] = await Promise.all([projectQuery, chapters]);
   if (error) throw Error("Project catalog unavailable");
+  const settings=content.site_settings.find(r=>r.id===studioId);
+  content.site_settings=content.site_settings.filter(r=>r.id!==studioId);
+  const home=readStudio(settings?.body);
+  if(settings&&home){
+    const {brand,role,location,pitch}=home;
+    content.home=[{...settings,title:home.name,body:home.intro,identity:{brand,role,location,pitch,portrait:""}}];
+    content.contact=[{...settings,title:home.contact,body:home.message}];
+    content.socials=home.links.map(({label,url},i)=>({...settings,id:"social-"+i,title:label,url,body:""}));
+  }
   return {
     sample,
     content,
+    skillProjects: undefined,
     projects: (data as unknown as Entry[]).map(project),
   };
+}, ["portfolio-v2", process.env.NEXT_PUBLIC_SUPABASE_URL ?? ""], {
+  revalidate: 60,
+  tags: ["public-portfolio"],
 });

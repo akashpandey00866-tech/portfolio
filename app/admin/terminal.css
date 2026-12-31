@@ -1,0 +1,582 @@
+/* Portfolio Studio */
+.room:has(.studio-shell, .login-stage) {
+  --phosphor: #bbfa64;
+  --line: #28332a;
+  --dim: #a7b4aa;
+  --card: #101611;
+  background: #080e09;
+  color: #f3f8ed;
+  --primary: #c3fa68;
+}
+.room .studio-shell aside,
+.room .studio-shell header {
+  background: #0b110d;
+}
+.room .studio-shell .studio-brand {
+  font-weight: 500;
+}
+.room .studio-shell nav a {
+  color: #bcc8bd;
+}
+.room .studio-shell nav a[aria-current],
+.room .studio-shell [role="navigation"] a[aria-current] {
+  color: #d4ff94;
+  background: #233620;
+  border: 1px solid #445d34;
+  box-shadow: none;
+}
+.room .studio-shell [role="navigation"] a:hover,
+.room .studio-shell .studio-find a:hover {
+  background: #1d301e;
+}
+.room .studio-shell .welcome,
+.room .login-orbit {
+  background:
+    radial-gradient(
+      ellipse at 76% 45%,
+      #519917 0%,
+      #1b500c 29%,
+      #0e290e 53%,
+      #0b180d 78%
+    ),
+    #0e200d;
+  border: 1px solid #435d33;
+  border-radius: 12px;
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+}
+.room .studio-shell .welcome {
+  min-height: 320px;
+  display: flex;
+  align-items: center;
+  padding: clamp(24px, 3vw, 44px);
+}
+.room .welcome:before,
+.room .login-orbit:before {
+  background: radial-gradient(circle, #d9ff925c 0.7px, transparent 1px) 0 0/5px
+    5px;
+  mask-image: linear-gradient(115deg, transparent 12%, #0009 66%, transparent);
+}
+.studio-portrait {
+  position: absolute;
+  inset: 0 0 0 46%;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  mask-image: linear-gradient(
+    90deg,
+    transparent,
+    #000 14%,
+    #000 90%,
+    transparent
+  );
+}
+.studio-portrait img {
+  position: absolute;
+  top: 1%;
+  left: 50%;
+  transform: translateX(-50%);
+  height: 132%;
+  width: auto;
+  max-width: none;
+  filter: grayscale(1) contrast(1.4) brightness(0.8);
+  mask-image: linear-gradient(black 45%, transparent 76%);
+}
+.studio-portrait:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #75e83f;
+  mix-blend-mode: multiply;
+  z-index: 1;
+}
+.studio-portrait:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background:
+    repeating-linear-gradient(0deg, transparent 0 2px, #07170933 3px),
+    linear-gradient(90deg, transparent 49.9%, #dbff9755 50%, transparent 50.2%);
+}
+.studio-portrait .beam {
+  position: absolute;
+  top: 32%;
+  height: 11%;
+  width: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent 12%,
+    #9eff32aa 43%,
+    #74ff4044 67%,
+    transparent 88%
+  );
+  mix-blend-mode: screen;
+  z-index: 4;
+  box-shadow: 0 1px #d3ff5966;
+}
+.scope {
+  position: absolute;
+  top: 37.5%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 67px;
+  aspect-ratio: 1;
+  border: 1px solid #f9ffc578;
+  background: linear-gradient(#ddff5270, transparent);
+  z-index: 5;
+}
+.scope:before,
+.scope:after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  height: 1px;
+  width: 125%;
+  background: #edff90;
+}
+.scope:after {
+  transform: rotate(90deg);
+  width: 11px;
+  left: 42%;
+}
+.room .studio-shell .welcome > div:last-child {
+  width: 100%;
+}
+.room .studio-shell .welcome h2 {
+  font-size: clamp(38px, 4vw, 66px);
+  line-height: 0.98;
+  letter-spacing: -0.055em;
+  text-transform: uppercase;
+  font-weight: 400;
+  color: #eaffca;
+  margin: 17px 0;
+  max-width: 54%;
+}
+.room .welcome small,
+.room .login-stage .eyebrow {
+  color: var(--phosphor);
+}
+.room .welcome p {
+  color: #d1e0c7;
+  max-width: 48%;
+}
+.room .studio-shell .desk-heading span:before {
+  background: var(--phosphor);
+  box-shadow: 0 0 9px #caff5e88;
+}
+.room .studio-shell .studio-metrics svg:first-child {
+  background: #22321b;
+  border-radius: 9px;
+}
+.room .studio-shell .studio-metrics a,
+.room .studio-shell .shelf,
+.room .studio-shell .fields,
+.room .studio-shell [role="navigation"] {
+  border-radius: 12px;
+}
+.room .studio-shell .studio-metrics a:hover {
+  border-color: #7caa52;
+}
+.room .studio-shell :is(.shelf a, header a, .studio-find a):hover {
+  color: var(--phosphor);
+}
+.room
+  .studio-shell
+  :is(.studio-find, .studio-find > div, .frontend, .story-steps > div),
+.room .console .fields :is(input, textarea, select) {
+  background: #0b120e;
+  border-color: #334237;
+}
+.room .console :is(button, .controls a) {
+  background: #172019;
+  border-color: #38493b;
+  border-radius: 7px;
+  color: #e8f0e3;
+}
+.room .console :is(button, .controls a):hover {
+  background: #243b25;
+}
+.room .console .fields button:first-of-type,
+.room .welcome .controls a:first-child {
+  background: var(--phosphor);
+  color: #112009;
+  border-color: #e3ffa4;
+}
+.room .studio-shell .studio-find kbd {
+  font-size: 11px;
+  border: 1px solid #354738;
+  white-space: nowrap;
+  padding: 2px 5px;
+  border-radius: 4px;
+}
+.room .console button.pick-upload {
+  width: 100%;
+  display: flex;
+  justify-content: flex-start;
+  gap: 10px;
+  background: none;
+  border: 0;
+  border-top: 1px solid var(--line);
+  font-size: 15px;
+  padding: 15px 0;
+}
+.room .console button.pick-upload:hover {
+  color: var(--phosphor);
+}
+.pick-upload svg:last-child {
+  margin-left: auto;
+}
+.room .studio-shell dialog {
+  width: min(92vw, 510px);
+  max-height: 80svh;
+  overscroll-behavior: contain;
+  margin: auto;
+  background: #111b13;
+  color: white;
+  border: 1px solid #486444;
+  border-radius: 15px;
+  padding: 0 20px 20px;
+  box-shadow: 0 28px 100px #000b;
+}
+.room .studio-shell dialog::backdrop {
+  background: #020803c9;
+  backdrop-filter: blur(5px);
+}
+.room .studio-shell dialog a,
+.dialog-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #354435;
+  padding: 14px 6px;
+  color: #ebf8e2;
+  text-decoration: none;
+}
+.dialog-heading {
+  position: sticky;
+  top: 0;
+  background: #111b13;
+  font-size: 19px;
+}
+.room .studio-shell dialog a:hover {
+  color: var(--phosphor);
+}
+.room .studio-shell dialog dl {
+  padding: 5px 0 22px;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.room .studio-shell dialog dt {
+  font-size: 13px;
+  color: var(--phosphor);
+  margin: 14px 0 4px;
+}
+.room .studio-shell .savebar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.room .studio-shell .savebar button {
+  width: auto;
+}
+.edit-state {
+  font-size: 13px;
+  color: #e4ca8a;
+}
+.studio-menu {
+  display: none;
+}
+.room .login-orbit {
+  border-radius: 0;
+  background: radial-gradient(
+    ellipse at 45% 44%,
+    #6dae20,
+    #143507 56%,
+    #091809
+  );
+}
+.room .login-orbit .studio-portrait {
+  inset: 0;
+  mask-image: none;
+}
+.login-orbit .studio-portrait img {
+  height: min(125%, 104vw);
+  top: 6%;
+}
+.room .login-orbit > span {
+  position: absolute;
+  bottom: 8%;
+  left: 7%;
+  max-width: 75%;
+  line-height: 0.95;
+  text-transform: uppercase;
+  color: #dcffbc;
+  font-weight: 400;
+}
+.room .login-stage .signin-panel {
+  background: #0f1610;
+  border: 1px solid var(--line);
+  padding: clamp(22px, 3vw, 40px);
+}
+.room .login-stage .signin-panel .fields {
+  background: none;
+  border: 0;
+}
+@media (max-width: 960px) {
+  .room .studio-shell aside {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    gap: 10px;
+    overflow: visible;
+  }
+  .room .studio-shell aside nav {
+    display: none;
+  }
+  .studio-menu {
+    display: block;
+  }
+  .room .studio-shell aside button {
+    padding: 9px;
+    font-size: 13px;
+  }
+}
+@media (max-width: 700px) {
+  .room .studio-shell .welcome {
+    min-height: 0;
+  }
+  .room .studio-shell .welcome h2 {
+    font-size: clamp(29px, 7.5vw, 44px);
+    max-width: 70%;
+  }
+  .room .studio-shell .welcome p {
+    font-size: 13px;
+    max-width: 62%;
+  }
+  .welcome .studio-portrait {
+    inset: 0 -20% 0 30%;
+    opacity: 0.78;
+  }
+  .welcome .studio-portrait img {
+    height: 105%;
+  }
+  .room .studio-shell .welcome .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .room .welcome .controls a {
+    font-size: 12px;
+    padding: 11px;
+  }
+  .room .studio-shell .studio-brand {
+    font-size: 15px;
+  }
+  .room .studio-shell .studio-find kbd,
+  .room .studio-shell aside form svg {
+    display: none;
+  }
+  .room .login-orbit {
+    height: 26svh;
+  }
+  .login-orbit .studio-portrait img {
+    height: 130%;
+    top: 0;
+  }
+  .room .login-stage {
+    gap: 20px;
+    padding-bottom: 24px;
+  }
+  .room .login-stage .signin-panel {
+    width: 92%;
+  }
+}
+@media (max-width: 380px) {
+  .room .studio-shell .studio-brand span {
+    display: none;
+  }
+  .room .studio-shell aside {
+    padding: 0 9px;
+    gap: 4px;
+  }
+}
+
+.room .login-stage .console.signin-panel {
+  display: block;
+  min-height: 0;
+  max-width: 470px;
+  width: 94%;
+  margin: 32px auto;
+}
+.room .login-stage .signin-panel nav {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 5px;
+  background: #172017;
+  padding: 6px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  width: 100%;
+  position: static;
+  height: auto;
+}
+.room .login-stage .signin-panel nav a {
+  flex: 1;
+  min-width: 86px;
+  font-size: 13px;
+  justify-content: center;
+  text-align: center;
+  padding: 11px 4px;
+  color: #dbe8d7;
+}
+.room .login-stage .signin-panel nav a[aria-current] {
+  color: #112209;
+  background: var(--phosphor);
+}
+.room .login-stage .signin-panel header {
+  display: block;
+}
+.room .login-stage .signin-panel form.fields {
+  padding: 16px 0;
+  margin: 0;
+  gap: 17px;
+}
+.room .login-stage .signin-panel form.fields input {
+  height: 48px;
+}
+.room .login-stage .signin-panel form.fields button {
+  min-height: 46px;
+}
+.room .studio-shell .studio-brand {
+  white-space: nowrap;
+}
+.room .studio-shell aside nav {
+  position: static;
+  border: 0;
+  height: auto;
+  width: auto;
+}
+.room .cloud-studio main {
+  padding: 26px 4%;
+  min-width: 0;
+}
+.room .cloud-studio main > h1 {
+  font-size: clamp(26px, 3vw, 38px);
+  margin: 0 95px 24px 0;
+  text-transform: capitalize;
+}
+.room .cloud-studio main > h1 + form {
+  top: 24px;
+  right: 4%;
+}
+.room .cloud-studio main .fields {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 860px;
+  margin: 18px 0;
+}
+.room .cloud-studio .admin-grid {
+  margin: 18px 0;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.room .cloud-studio :is(.admin-grid article, .report-panel, main > details) {
+  background: #111912;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.room .cloud-studio .admin-grid :is(a, strong) {
+  color: var(--phosphor);
+  text-decoration: none;
+}
+.room .cloud-studio .link-fields {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 12px;
+}
+.room .cloud-studio .studio {
+  gap: 8px;
+}
+.room .cloud-studio .studio-find {
+  min-width: 0;
+}
+.room .studio-portrait:before {
+  background: radial-gradient(ellipse, #8df744 0%, #367910 62%, #12290c 95%);
+}
+.room .studio-shell .studio-portrait {
+  mask-image: linear-gradient(
+    90deg,
+    transparent,
+    #000 32%,
+    #000 83%,
+    transparent
+  );
+}
+.room .studio-shell .studio-portrait img {
+  height: 152%;
+  top: -5%;
+}
+.room .studio-shell .studio-portrait .beam {
+  top: 29%;
+}
+@media (max-width: 960px) {
+  .room .cloud-studio aside {
+    grid-template-columns: 1fr auto;
+  }
+}
+@media (max-width: 700px) {
+  .room .cloud-studio .admin-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .room .cloud-studio .link-fields {
+    grid-template-columns: 1fr;
+  }
+  .room .studio-shell .studio-brand {
+    font-size: 14px;
+    padding-left: 0;
+  }
+  .room .studio-shell aside {
+    gap: 4px;
+    padding: 0 10px;
+  }
+  .room .studio-shell .welcome .studio-portrait {
+    mask-image: linear-gradient(
+      90deg,
+      transparent 10%,
+      #000 59%,
+      #000 80%,
+      transparent
+    );
+  }
+  .room .studio-shell .welcome .studio-portrait img {
+    height: 130%;
+    top: 1%;
+  }
+  .room .studio-shell .welcome h2 {
+    max-width: 62%;
+  }
+  .room .studio-shell .welcome p {
+    max-width: 56%;
+  }
+  .room .studio-shell .welcome .controls a {
+    font-size: 12px;
+    padding: 10px;
+  }
+  .room .login-stage {
+    display: block;
+  }
+}
+
+.room .studio-shell .fields[aria-busy=true] button{pointer-events:none;opacity:.65}
+.room .studio-shell .fields [role=alert]{padding:14px;scroll-margin-top:80px}
+.room .studio-shell .fields [role=alert][hidden]{display:none}
+.room .cloud-studio .fields .savebar button[name=intent]{background:var(--phosphor);color:#112009}
+.room .cloud-studio .fields input[type=checkbox]{width:18px;display:inline-block;vertical-align:middle}
+
+.room .cloud-studio form[aria-busy=true] button{opacity:.55;pointer-events:none}
+.room .cloud-studio form[aria-busy=true]{cursor:progress}
+.room .cloud-studio .savebar:has(button[name=intent]) button:first-child{background:#1d2d21;color:white;border-color:#426247}
+.room .cloud-studio .fields [role=alert]:not([hidden]){display:block;border-radius:9px;padding:14px}

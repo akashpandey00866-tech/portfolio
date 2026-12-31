@@ -1,13 +1,16 @@
 "use server";
+import { passwordChange, verifiedChange } from "@/lib/password-change";
+import { requireReset } from "@/lib/supabase/recovery";
+import {projectSlug} from "@/lib/project-slug";
 import {localEnabled, signInLocal} from "@/lib/local-account";
-import { admin, configured, limited, session } from "@/lib/supabase/server";
+import { admin, configured, limited, session, visitor } from "@/lib/supabase/server";
 import { sections, section } from "@/lib/sections";
 import { siteConfig } from "@/data/portfolio";
 import { link } from "@/lib/validation";
 import { planetSchema } from "@/lib/planet";
 import { redirect } from "next/navigation";
-import { revalidatePath } from "next/cache";
-import { headers } from "next/headers";
+import { revalidatePath, updateTag } from "next/cache";
+
 import { z } from "zod";
 import { prepareUpload } from "@/lib/upload";
 
@@ -35,13 +38,6 @@ export async function login(f: FormData) {
   }
   redirect("/admin");
 }
-async function recoverUrl() {
-  const origin = (await headers()).get("origin");
-  if (origin && /^https:\/\/[a-z0-9.-]+$/i.test(origin)) {
-    return origin + "/admin/recover";
-  }
-  return siteConfig.url + "/admin/recover";
-}
 export async function requestResetLink(f: FormData) {
   const email = z.email().safeParse(f.get("email"));
   if (!email.success || !configured)
@@ -50,7 +46,7 @@ export async function requestResetLink(f: FormData) {
     redirect("/admin/login?mode=link&notice=limited");
   const db = await session();
   const { error } = await db.auth.resetPasswordForEmail(email.data, {
-    redirectTo: await recoverUrl(),
+    redirectTo: siteConfig.url + "/admin/recover",
   });
   if (error) {
     redirect("/admin/login?mode=link&notice=send-failed");
@@ -68,7 +64,7 @@ export async function requestOtp(f: FormData) {
     redirect("/admin/login?mode=otp&notice=limited");
   const db = await session();
   const { error } = await db.auth.resetPasswordForEmail(email.data, {
-    redirectTo: await recoverUrl(),
+    redirectTo: siteConfig.url + "/admin/recover",
   });
   if (error) {
     redirect("/admin/login?mode=otp&notice=send-failed");
@@ -86,8 +82,8 @@ export async function resetWithOtp(f: FormData) {
     .object({
       email: z.email(),
       otp: z.string().trim().regex(/^[0-9]{6,8}$/),
-      password: z.string().min(5).max(128),
-      confirm_password: z.string().min(5).max(128),
+      password: z.string().min(12).max(128),
+      confirm_password: z.string().min(12).max(128),
     })
     .safeParse({
       email: f.get("email"),
@@ -134,8 +130,8 @@ export async function updateRecoveredPassword(f: FormData) {
   const { db } = await admin();
   const parsed = z
     .object({
-      password: z.string().min(5).max(128),
-      confirm_password: z.string().min(5).max(128),
+      password: z.string().min(12).max(128),
+      confirm_password: z.string().min(12).max(128),
     })
     .safeParse({
       password: f.get("password"),
@@ -144,30 +140,22 @@ export async function updateRecoveredPassword(f: FormData) {
   if (!parsed.success) redirect("/admin/reset-password?notice=format");
   if (parsed.data.password !== parsed.data.confirm_password)
     redirect("/admin/reset-password?notice=mismatch");
+  await requireReset(db, true);
   const { error } = await db.auth.updateUser({ password: parsed.data.password });
-  if (error) {
-    const weak = /password|length|characters|weak/i.test(error.message);
-    redirect("/admin/reset-password?notice=" + (weak ? "weak" : "failed"));
-  }
+  if (error) redirect("/admin/login?mode=link&notice=failed");
   await db.auth.signOut({ scope: "local" });
   redirect("/admin/login?notice=reset-done");
 }
 export async function password(f: FormData) {
-  const { db } = await admin();
-  const parsed = z
-    .object({
-      password: z.string().min(5).max(128),
-      confirm_password: z.string().min(5).max(128),
-    })
-    .refine((v) => v.password === v.confirm_password)
-    .safeParse({
-      password: f.get("password"),
-      confirm_password: f.get("confirm_password"),
-    });
-  if (!parsed.success) redirect("/admin/account?notice=failed");
-  if ((await db.auth.updateUser({ password: parsed.data.password })).error)
-    redirect("/admin/account?notice=failed");
-  await logout();
+  const { db, user } = await admin();
+  const change = passwordChange(f);
+  if (!change) redirect("/admin/account?notice=format");
+  if (!(await limited("password-" + user.id, 5, 900)))
+    redirect("/admin/account?notice=limited");
+  if (!(await verifiedChange(visitor().auth, user, change)))
+    redirect("/admin/account?notice=password-error");
+  await db.auth.signOut({ scope: "global" });
+  redirect("/admin/login?notice=reset-done");
 }
 export async function cleanupOrphans() {
   const { db } = await admin();
@@ -188,6 +176,11 @@ const title = z.string().trim().min(1).max(150);
 const optionalUrl = z.union([link, z.literal("")]);
 const uuid = z.uuid();
 export async function save(f: FormData) {
+ const result=await saveEditor(f);
+ redirect(result.url);
+}
+
+export async function saveEditor(f:FormData) {
   const { db } = await admin();
   const area = String(f.get("area"));
   if (!section(area) || ["account", "activity"].includes(area))
@@ -211,9 +204,16 @@ export async function save(f: FormData) {
     const result = id
       ? await db.from(table).update(values).eq("id", id).select("id").single()
       : await db.from(table).insert(values).select("id").single();
-    if (result.error) throw Error("Write failed");
+    if (result.error) {databaseCode=result.error.code;throw Error("Write failed");}
   };
-  let failed = false;
+  let visibility = action==="delete"?"deleted":area==="inquiries"||area==="universe"?"saved":String(raw.state);
+  let publishedSlug="";
+  let field="title";
+  let databaseCode="";
+  function urlValue(name:string){
+    field=name;
+    return optionalUrl.parse(String(raw[name]??"").trim());
+  }
   try {
     if (action === "delete" && id && raw.confirm) {
       if (area === "projects") {
@@ -251,19 +251,18 @@ export async function save(f: FormData) {
       if (error) throw Error();
     } else if (area === "projects") {
       const duplicate = action === "duplicate";
-      const slug = z
-        .string()
-        .max(80)
-        .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/)
-        .parse(raw.slug);
+      const slug=projectSlug(String(raw.slug||""))||projectSlug(String(raw.title||""));
+      if(!slug)throw Error("Invalid slug");
+      if(action==="publish")raw.state="published";
+      if(action==="draft")raw.state="draft";
       const project = {
         ...fields(),
-        slug: duplicate ? slug + "-" + crypto.randomUUID().slice(0, 8) : slug,
+        slug: duplicate ? projectSlug(slug,71) + "-" + crypto.randomUUID().slice(0, 8) : slug,
         body: body(),
         featured: !!raw.featured,
         category_id: raw.category_id ? uuid.parse(raw.category_id) : null,
-        demo: optionalUrl.parse(raw.demo),
-        source: optionalUrl.parse(raw.source),
+        demo: urlValue("demo"),
+        source: urlValue("source"),
         ...z
           .object({
             seo: z.string().max(300),
@@ -281,7 +280,7 @@ export async function save(f: FormData) {
             future_improvements: z.string().max(4000).optional().default(""),
           })
           .parse(raw),
-        video_url: optionalUrl.parse(raw.video_url || ""),
+        video_url: urlValue("video_url"),
         metrics: lines("metrics").flatMap((line) => {
           const [value, ...rest] = line.split("|").map((x) => x.trim());
           return value && rest.length ? [{ value, label: rest.join(" | ") }] : [];
@@ -292,9 +291,11 @@ export async function save(f: FormData) {
           .filter((x) => /^[a-z0-9]+(-[a-z0-9]+)*$/.test(x)),
       };
       if (duplicate) project.state = "draft";
+      field="diagram";
       const edges = lines("diagram").map((s) =>
         z.tuple([title, title]).parse(s.split("->").map((x) => x.trim())),
       );
+      field="features";
       const { error } = await db.rpc("save_project", {
         entry: project,
         existing: duplicate ? null : id,
@@ -302,7 +303,9 @@ export async function save(f: FormData) {
         features: z.array(title).parse(lines("features")),
         edges,
       });
-      if (error) throw Error();
+      if(error){databaseCode=error.code; throw Error("Project write failed")}
+      visibility=project.state;
+      if(visibility==="published")publishedSlug=project.slug;
     } else if (area === "media" || area === "resume") {
       if (id) await store(fields());
       else {
@@ -334,11 +337,30 @@ export async function save(f: FormData) {
       const values = fields();
       if (area === "seo") values.title = "SEO";
       if (area === "settings" && values.title === "SEO") throw Error();
-      await store({ ...values, body: body(), url: optionalUrl.parse(raw.url) });
+      await store({ ...values, body: body(), url: urlValue("url") });
     }
-  } catch {
-    failed = true;
+  } catch (cause) {
+    let error="Could not save. Check your fields and try again.";
+    if (cause instanceof z.ZodError) {
+      const issue=cause.issues[0];
+      const key=String(issue.path[0]??field);
+      error=["source","demo","video_url","url"].includes(key)
+        ? "Use a full https:// address for "+key.replaceAll("_"," ")+", or leave it empty."
+        : key==="diagram"?"Use one connection per line, like Browser -> API. You can also leave this blank."
+        : "Check "+key.replaceAll("_"," ")+". "+issue.message;
+    } else if (cause instanceof Error && cause.message==="Invalid slug") error="Enter an English project URL, for example school-portal.";
+    else if(databaseCode){
+      console.error("Portfolio write failed",area,databaseCode);
+      error=area!=="projects"?"Database save failed ("+databaseCode+"). Check the entry and your admin permissions.":databaseCode==="23505"?"That project URL or a related entry already exists. Use a different URL and remove duplicate entries."
+        :databaseCode==="42501"?"Publishing permission was denied. Check your admin account."
+        :databaseCode==="PGRST202"?"The project save function is missing. Check the Supabase migrations."
+        :"The database could not save this project ("+databaseCode+").";
+    } else if(action==="delete")error="Confirm deletion and remove linked files before deleting.";
+    return {url:back+"?notice=failed",error};
   }
-  if (!failed) revalidatePath("/", "layout");
-  redirect(back + "?notice=" + (failed ? "failed" : "saved"));
+  updateTag("public-portfolio");
+  revalidatePath("/", "layout");
+  const status=new URLSearchParams({notice:visibility});
+  if(publishedSlug)status.set("slug",publishedSlug);
+  return {url:back+"?"+status.toString(),error:""};
 }

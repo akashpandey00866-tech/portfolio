@@ -1,7 +1,7 @@
 import { createServer, type IncomingMessage } from "node:http";
 import { readFile } from "node:fs/promises";
 import { z } from "zod";
-import { signInLocal, signedIn, endLocal } from "./account.ts";
+import { changeLocalPassword, signInLocal, signedIn, endLocal } from "./account.ts";
 import { localProjects, updateLocal } from "./projects.ts";
 import { localContent, saveContent } from "./content.ts";
 import { keys } from "../src/lib/local-sections.ts";
@@ -47,8 +47,17 @@ async function route(req: IncomingMessage) {
         return json(await signedIn(token));
       case "/projects":
         return json(await localProjects());
-      case "/content":
-        return json(await localContent(await localProjects()));
+      case "/content": {
+        const admin = await signedIn(token);
+        const projects = await localProjects();
+        const content = await localContent(
+          admin ? projects : projects.filter((p) => !p.hidden),
+        );
+        if (!admin)
+          for (const k of keys)
+            content[k] = content[k].filter((row) => row.state === "published");
+        return json(content);
+      }
       case "/moons":
         return json(await readMoons());
       case "/track":
@@ -74,7 +83,12 @@ async function route(req: IncomingMessage) {
       const id = path.slice(8);
       if (!z.uuid().safeParse(id).success) return missing();
       const { resumes } = await localContent(await localProjects());
-      if (!resumes.some((row) => row.path === id + ".pdf")) return missing();
+      if (
+        !resumes.some(
+          (row) => row.state === "published" && row.path === id + ".pdf",
+        )
+      )
+        return missing();
       const pdf = await readFile(".nexora-local/" + id + ".pdf");
       return new Response(new Uint8Array(pdf), {
         headers: {
@@ -102,6 +116,7 @@ async function route(req: IncomingMessage) {
       await receiveLocal(inquiry.parse(Object.fromEntries(await form(req)))),
     );
   if (!(await signedIn(token))) return new Response(null, { status: 401 });
+  if (path === "/password") return json(await changeLocalPassword(token, await form(req)));
   if (path === "/logout") {
     await endLocal();
     return json(true);
