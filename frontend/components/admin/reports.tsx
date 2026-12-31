@@ -81,7 +81,7 @@ const count = (s: Summary, k: string) =>
   s.groups.find((r) => r.category === "Events" && r.metric === k)?.amount ?? 0;
 const people = (s: Summary, k: string) =>
   s.groups.find((r) => r.category === "People" && r.metric === k)?.amount;
-function tiles(s: Summary) {
+function tiles(s: Summary, messages?: number | null) {
   return {
     "Page views": count(s, "page_view"),
     Sessions: s.sessions,
@@ -94,10 +94,12 @@ function tiles(s: Summary) {
     "Project views": count(s, "project_view"),
     "Demo launches": count(s, "demo"),
     "Resume downloads": count(s, "resume"),
-    Inquiries: count(s, "inquiry"),
+    Inquiries: messages === undefined ? count(s, "inquiry") : messages,
   };
 }
 export function Reports({
+  messages,
+  priorMessages,
   sample = false,
   enabled = true,
   current,
@@ -106,10 +108,12 @@ export function Reports({
   days,
   end,
 }: {
+  messages?: number | null;
+  priorMessages?: number | null;
   sample?: boolean;
   enabled?: boolean;
   current: Summary;
-  previous: Summary;
+  previous: Summary | null;
   tab: Tab;
   days: number;
   end: string;
@@ -117,8 +121,10 @@ export function Reports({
   const [q, set] = useState(""),
     [page, turn] = useState(0);
 
-  const before = tiles(previous);
-  const prev = rows(previous);
+  const before = previous
+    ? tiles(previous, priorMessages)
+    : ({} as Partial<ReturnType<typeof tiles>>);
+  const prev = previous ? rows(previous) : [];
   function priorMetric(category: string, metric: string) {
     if (category !== "Daily") return metric;
     return new Date(Date.parse(metric) - days * 86400000)
@@ -150,7 +156,7 @@ export function Reports({
   function download() {
     const csv = [
       ["Group", "Metric", "Current", "Previous"],
-      ...Object.entries(tiles(current)).map(([k, v]) => [
+      ...Object.entries(tiles(current, messages)).map(([k, v]) => [
         "Summary",
         k,
         v,
@@ -199,6 +205,9 @@ export function Reports({
           <strong>Sample data</strong> &middot; These charts use fictional
           visits. Portfolio totals above are live.
         </p>
+      )}
+      {!previous && (
+        <p role="alert">Previous period unavailable. Showing current data.</p>
       )}
       <div className="report-tabs">
         {Object.keys(tabs).map((k) => (
@@ -253,7 +262,7 @@ export function Reports({
           : ""}
       </p>
       <div className="signal-cards">
-        {Object.entries(tiles(current))
+        {Object.entries(tiles(current, messages))
           .filter(
             (_, i) =>
               tab === "reports" ||
@@ -295,6 +304,13 @@ export function Reports({
             );
           })}
       </div>
+      {!sample &&
+        (tab === "reports" || tab === "conversions" || tab === "projects") && (
+          <p>
+            Inquiries count inbox messages excluding spam. Funnel events count
+            only visits with consent.
+          </p>
+        )}
       {tab === "overview" && (
         <p>
           Visitor estimates require returning-visit consent.{" "}
@@ -394,7 +410,7 @@ export function Reports({
                   ? "Try another search."
                   : current.sessions
                     ? "Try another date range or report."
-                    : "Only visitors who opt in are counted. Admin pages are excluded. Signed-in public visits are off by default."}
+                    : "Only visitors who opt in are counted. Admin pages are excluded. Open the portfolio above to count your own visit."}
             </p>
           </div>
         )}

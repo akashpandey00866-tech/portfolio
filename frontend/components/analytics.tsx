@@ -30,7 +30,7 @@ function choose(value: string) {
       value +
       "; Path=/; SameSite=Lax; Max-Age=2592000" +
       (location.protocol === "https:" ? "; Secure" : "");
-    if (value === "off") document.cookie = "nx-owner-visits=off; Path=/; Max-Age=0; SameSite=Lax";
+    document.cookie = "nx-owner-visits=off; Path=/; Max-Age=0; SameSite=Lax";
     sessionStorage.removeItem("nx-session");
     localStorage.removeItem("nx-visitor");
   } finally {
@@ -64,12 +64,47 @@ function source(): Batch["source"] {
   if (/linkedin|instagram|facebook|twitter|^x\.com/.test(host)) return "Social";
   return "Referral";
 }
-function begin(page: string, permission: string) {
-  if (!crypto.randomUUID) return;
-  const [prev, stamp, ref] = JSON.parse(
-    sessionStorage.getItem("nx-session") || "[]",
+function notifyOwner(result: string) {
+  if (
+    !document.cookie.split("; ").includes("nx-owner-visits=on") ||
+    !("BroadcastChannel" in window)
+  )
+    return;
+  const channel = new BroadcastChannel("portfolio-visit");
+  channel.postMessage(result);
+  channel.close();
+}
+function stored(key: string): unknown[] {
+  try {
+    const store = key === "nx-session" ? sessionStorage : localStorage;
+    const data = JSON.parse(store.getItem(key) || "[]");
+    return Array.isArray(data) ? data : [];
+  } catch {
+    return [];
+  }
+}
+function validId(value: unknown): value is string {
+  return (
+    typeof value === "string" &&
+    /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
+      value,
+    )
   );
-  const reuse = prev && Date.now() - stamp < 1800000;
+}
+function validSource(value: unknown): value is Batch["source"] {
+  return (
+    typeof value === "string" &&
+    ["Direct", "Internal", "Search", "Social", "Referral"].includes(value)
+  );
+}
+function begin(page: string, permission: string) {
+  if (!crypto.randomUUID) return notifyOwner("failed");
+  const [prev, stamp, ref] = stored("nx-session");
+  const reuse =
+    validId(prev) &&
+    typeof stamp === "number" &&
+    Date.now() - stamp < 1800000 &&
+    validSource(ref);
   const batch: Batch = {
     sid: reuse ? prev : crypto.randomUUID(),
     visitor: null,
@@ -79,22 +114,32 @@ function begin(page: string, permission: string) {
       innerWidth < 640 ? "Mobile" : innerWidth < 1024 ? "Tablet" : "Desktop",
   };
   let lastSent = Date.now();
-  const remember = () =>
-    sessionStorage.setItem(
-      "nx-session",
-      JSON.stringify([batch.sid, Date.now(), batch.source]),
-    );
+  const remember = () => {
+    try {
+      sessionStorage.setItem(
+        "nx-session",
+        JSON.stringify([batch.sid, Date.now(), batch.source]),
+      );
+    } catch {
+      /* Keep the current in-memory session. */
+    }
+  };
   remember();
   if (permission === "returning") {
-    const [id, expires] = JSON.parse(
-      localStorage.getItem("nx-visitor") || "[]",
-    );
-    batch.visitor = expires > Date.now() ? id : crypto.randomUUID();
+    const [id, expires] = stored("nx-visitor");
+    batch.visitor =
+      validId(id) && typeof expires === "number" && expires > Date.now()
+        ? id
+        : crypto.randomUUID();
     if (batch.visitor !== id)
-      localStorage.setItem(
-        "nx-visitor",
-        JSON.stringify([batch.visitor, Date.now() + 2592000000]),
-      );
+      try {
+        localStorage.setItem(
+          "nx-visitor",
+          JSON.stringify([batch.visitor, Date.now() + 2592000000]),
+        );
+      } catch {
+        batch.visitor = null;
+      }
   }
   let stopped = false,
     seconds = 0,
@@ -103,6 +148,7 @@ function begin(page: string, permission: string) {
     if (choice() !== permission || !batch.events.length) return;
     if (Date.now() - lastSent >= 1800000) batch.sid = crypto.randomUUID();
     lastSent = Date.now();
+    const view = batch.events.slice(0, 25).some((e) => e.kind === "page_view");
     const payload = JSON.stringify({
       ...batch,
       events: batch.events.splice(0, 25),
@@ -113,7 +159,14 @@ function begin(page: string, permission: string) {
       body: payload,
       referrerPolicy: "origin",
       keepalive: true,
-    }).catch(() => {});
+    })
+      .then((response) => {
+        if (view)
+          notifyOwner(response.headers.get("X-Analytics-Result") || "failed");
+      })
+      .catch(() => {
+        if (view) notifyOwner("failed");
+      });
     try {
       remember();
     } catch {}
@@ -184,7 +237,14 @@ function begin(page: string, permission: string) {
 let measured = false;
 export function Analytics() {
   const page = usePathname(),
-    permission = useSyncExternalStore(subscribe, choice, () => "");
+    permission = useSyncExternalStore(
+      subscribe,
+      () =>
+        document.cookie.split("; ").includes("nx-owner-visits=off")
+          ? "off"
+          : choice(),
+      () => "",
+    );
   const [enabled, enable] = useState(false);
   useEffect(() => {
     if (
@@ -194,13 +254,19 @@ export function Analytics() {
       return;
     fetch("/api/events", { referrerPolicy: "no-referrer" })
       .then((r) => r.json())
-      .then((d) => enable(d.enabled === true))
-      .catch(() => {});
+      .then((d) => {
+        enable(d.enabled === true);
+        if (!d.enabled) notifyOwner("disabled");
+      })
+      .catch(() => notifyOwner("failed"));
   }, []);
   useEffect(() => {
     if (!enabled || !permission || permission === "off") return;
     try {
-      const stop = begin(page.startsWith("/skills/") ? "/skills" : page, permission);
+      const stop = begin(
+        page.startsWith("/skills/") ? "/skills" : page,
+        permission,
+      );
       if (!measured) {
         measured = true;
         const initial = page;
@@ -227,6 +293,7 @@ export function Analytics() {
       }
       return stop;
     } catch {
+      notifyOwner("failed");
       return;
     }
   }, [enabled, page, permission]);

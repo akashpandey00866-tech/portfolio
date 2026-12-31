@@ -20,7 +20,11 @@ export async function GET() {
   );
 }
 export async function POST(req: NextRequest) {
-  const done = (status = 204) => new NextResponse(null, { status });
+  const done = (status = 204, result = status === 204 ? "skipped" : "failed") =>
+    new NextResponse(null, {
+      status,
+      headers: { "X-Analytics-Result": result, "Cache-Control": "no-store" },
+    });
   const consent = req.cookies.get("nx-consent")?.value;
   const ua = req.headers.get("user-agent") || "";
   if (
@@ -30,10 +34,7 @@ export async function POST(req: NextRequest) {
     req.headers.get("sec-gpc") === "1" ||
     !ua ||
     /bot|spider|crawler|headless|preview/i.test(ua) ||
-    (req.cookies.get("nx-owner-visits")?.value !== "on" &&
-      req.cookies
-        .getAll()
-        .some((c) => c.name.startsWith("sb-") && c.name.includes("auth-token")))
+    req.cookies.get("nx-owner-visits")?.value === "off"
   )
     return done();
   if (
@@ -102,7 +103,19 @@ export async function POST(req: NextRequest) {
       ({ error } = await db.rpc("analytics_ingest", { batch: compatible }));
     }
     if (error) console.error("Analytics write failed", error.code);
-    const res = done(error ? 503 : 204);
+    if (error) return done(503);
+    const view = batch.find((e) => e.kind === "page_view");
+    if (view && req.cookies.get("nx-owner-visits")?.value === "on") {
+      const check = await db
+        .from("analytics_events")
+        .select("id")
+        .eq("id", view.id)
+        .eq("sid", sid)
+        .maybeSingle();
+      if (check.error) return done(503);
+      if (!check.data) return done();
+    }
+    const res = done(204, batch.length ? "saved" : "skipped");
     if (!error && receipt && events.some((e) => e.kind === "inquiry"))
       res.cookies.delete("nx-received");
     return res;

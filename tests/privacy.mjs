@@ -17,6 +17,9 @@ export async function privacy(browser, origin) {
   await p.getByText("Decline", { exact: true }).click();
   await p.waitForTimeout(450);
   assert.equal(batches.length, 0);
+  await p.evaluate(() => {
+    sessionStorage.setItem("nx-session", "bad-json");
+  });
   await p.getByText("Session only", { exact: true }).click();
   await p
     .waitForRequest(
@@ -33,6 +36,15 @@ export async function privacy(browser, origin) {
       ...batches[0],
       events: [{ ...batches[0].events[0], page: "/privacy?secret" }],
     }).success,
+  );
+  await p.evaluate(() => {
+    sessionStorage.setItem("nx-session", "bad-json");
+  });
+  await p.reload();
+  await p.waitForTimeout(700);
+  assert.ok(
+    batches.length >= 2,
+    "Corrupt session must not block a consented page view",
   );
   await p.getByText("Allow returning visits", { exact: true }).click();
   await p.waitForTimeout(500);

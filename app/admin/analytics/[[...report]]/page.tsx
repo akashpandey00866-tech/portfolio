@@ -69,19 +69,38 @@ export default async function AnalyticsDashboard({
       : today;
   const sample = q.sample === "1";
   const period = range(days, new Date(Date.parse(end) + 86400000));
-  const [settings, current, previous, inbox, projects, skills, messages] =
-    await Promise.all([
-      db.from("analytics_settings").select("*").single(),
-      db.rpc("analytics_summary", period),
-      db.rpc("analytics_summary", range(days, new Date(period.since))),
-      db
-        .from("client_inquiries")
-        .select("id", { head: true, count: "exact" })
-        .eq("status", "new"),
-      db.from("projects").select("id", { head: true, count: "exact" }),
-      db.from("technologies").select("id", { head: true, count: "exact" }),
-      db.from("client_inquiries").select("id", { head: true, count: "exact" }),
-    ]);
+  const priorPeriod = range(days, new Date(period.since));
+  const inquiryCount = (dates: typeof period) =>
+    db
+      .from("client_inquiries")
+      .select("id", { head: true, count: "exact" })
+      .neq("status", "spam")
+      .gte("created_at", dates.since)
+      .lt("created_at", dates.until_at);
+  const [
+    settings,
+    current,
+    previous,
+    inbox,
+    projects,
+    skills,
+    messages,
+    received,
+    priorReceived,
+  ] = await Promise.all([
+    db.from("analytics_settings").select("*").single(),
+    db.rpc("analytics_summary", period),
+    db.rpc("analytics_summary", priorPeriod),
+    db
+      .from("client_inquiries")
+      .select("id", { head: true, count: "exact" })
+      .eq("status", "new"),
+    db.from("projects").select("id", { head: true, count: "exact" }),
+    db.from("technologies").select("id", { head: true, count: "exact" }),
+    db.from("client_inquiries").select("id", { head: true, count: "exact" }),
+    inquiryCount(period),
+    inquiryCount(priorPeriod),
+  ]);
   return (
     <div className="console studio-shell cloud-studio analytics-studio">
       <StudioNav active="analytics" />
@@ -143,7 +162,14 @@ export default async function AnalyticsDashboard({
           ) : (
             <>
               {settings.data?.enabled && <VisitControl />}
-              {settings.error || current.error || previous.error ? (
+              <p role="status">
+                Inbox messages in this period (excluding spam) &middot;{" "}
+                {received.count ?? "Unavailable"}{" "}
+                {end !== today && (
+                  <Link href="/admin/analytics">Show latest visits</Link>
+                )}
+              </p>
+              {settings.error || current.error || !current.data ? (
                 <p role="alert">
                   Reports unavailable. Check the analytics migration and
                   permissions.
@@ -199,7 +225,9 @@ export default async function AnalyticsDashboard({
                     enabled={settings.data.enabled}
                     tab={tab}
                     current={current.data}
-                    previous={previous.data}
+                    previous={previous.data ?? null}
+                    messages={received.count}
+                    priorMessages={priorReceived.count}
                     days={days}
                     end={end}
                   />

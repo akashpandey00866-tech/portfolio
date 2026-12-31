@@ -10,7 +10,9 @@ export function Refresh({ seconds = 30 }: { seconds?: number }) {
       if (
         !document.hidden &&
         !document.querySelector(
-          "form:focus-within, details[open], form[data-edited]",
+          document.querySelector(".analytics-studio")
+            ? ".telemetry-settings form[data-edited]"
+            : "form:focus-within, details[open], form[data-edited]",
         )
       )
         start(() => router.refresh());
@@ -21,10 +23,14 @@ export function Refresh({ seconds = 30 }: { seconds?: number }) {
         field.closest("form")?.setAttribute("data-edited", "true");
     };
     document.addEventListener("input", markEdited);
-    window.addEventListener("focus",refresh);
+    window.addEventListener("focus", refresh);
+    document.addEventListener("visibilitychange", refresh);
+    window.addEventListener("nx:visit-saved", refresh);
     const timer = setInterval(refresh, seconds * 1000);
     return () => {
-      window.removeEventListener("focus",refresh);
+      window.removeEventListener("focus", refresh);
+      document.removeEventListener("visibilitychange", refresh);
+      window.removeEventListener("nx:visit-saved", refresh);
       clearInterval(timer);
       document.removeEventListener("input", markEdited);
     };
