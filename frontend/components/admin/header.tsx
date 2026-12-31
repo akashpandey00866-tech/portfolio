@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ExternalLink } from "lucide-react";
-import { Find } from "../../../app/admin/local/tools";
+import { Find } from "./editor-tools";
 import { adminLinks } from "./sidebar";
 export function AdminHeader() {
   return (

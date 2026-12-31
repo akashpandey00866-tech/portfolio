@@ -10,17 +10,40 @@ const bundle = await build({
     resolveDir: process.cwd(),
     contents: `
 import {createRoot} from "react-dom/client"
-import {Sidebar} from "./frontend/components/admin/sidebar"
+import {StudioNav} from "./frontend/components/admin/studio-nav"
 import {AdminHeader} from "./frontend/components/admin/header"
 import {Overview,resources} from "./frontend/components/admin/overview"
 import {Reports} from "./frontend/components/admin/reports"
 const empty={groups:[],sessions:0,active:0,engagement:null,arrivals:0,interested:0,launched:0,contacted:0}
+const sample={...empty,groups:[...[3,7,5,12,8,17,12].map((amount,i)=>({category:"Daily",metric:"2026-12-"+(24+i),amount})),{category:"Events",metric:"page_view",amount:64}],sessions:27,active:2,engagement:58}
 const report=window.location.pathname==="/reports"
-createRoot(document.getElementById("root")).render(<div className="console"><Sidebar active={report?"analytics":""}/><div className="min-w-0"><AdminHeader/><main className="p-5 lg:p-10"><h1>{report?"Analytics":"Overview"}</h1><p>Isolated component preview · Empty workspace</p>{report?<Reports current={empty} previous={empty} tab="overview" days={7} end={new Date().toISOString().slice(0,10)}/>:<Overview counts={Object.keys(resources).map(table=>({table,count:0}))}/>}</main></div></div>)
+createRoot(document.getElementById("root")).render(<div className="room"><div className={"console studio-shell cloud-studio"+(report?" analytics-studio":"")}><StudioNav active={report?"analytics":""}/><div className="min-w-0"><AdminHeader/><main className="p-5 lg:p-10"><h1>{report?"Analytics":"Overview"}</h1><p>Isolated component preview</p>{report?<Reports current={sample} previous={empty} tab="overview" days={7} end={new Date().toISOString().slice(0,10)}/>:<Overview counts={Object.keys(resources).map(table=>({table,count:0}))}/>}</main></div></div></div>)
 `,
   },
   jsx: "automatic",
   bundle: true,
+  // Resolve Next's CommonJS default exports in this standalone ESM preview.
+  plugins: [
+    {
+      name: "next-component-interop",
+      setup(build) {
+        build.onResolve({ filter: /^next\/(image|link)$/ }, ({ path }) => ({
+          path,
+          namespace: "next-component",
+        }));
+        build.onLoad(
+          { filter: /.*/, namespace: "next-component" },
+          ({ path }) => ({
+            contents:
+              'const component = require("' +
+              path +
+              '.js"); export default component.default ?? component;',
+            resolveDir: process.cwd(),
+          }),
+        );
+      },
+    },
+  ],
   write: false,
   define: {
     "process.env.NODE_ENV": '"production"',
@@ -36,7 +59,8 @@ const b = await chromium.launch({
 });
 try {
   const page = await b.newPage();
-  page.on("pageerror", (e) => console.log(e.message));
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
   await page.route("**/*", (route) => {
     const p = new URL(route.request().url()).pathname;
     if (/^\/fonts\/[a-z0-9-]+\.woff2$/.test(p))
@@ -54,10 +78,15 @@ try {
         'window.process={env:{NODE_ENV:"production"}};' +
         bundle.outputFiles[0].text,
     });
-    await page.locator("main").waitFor({ timeout: 15000 });
+    await page
+      .locator("main")
+      .waitFor({ timeout: 15000 })
+      .catch((err) => {
+        throw Error(errors.join("\n") || err.message);
+      });
     for (const width of [1440, 390]) {
       await page.setViewportSize({ width, height: 950 });
-      await page.waitForTimeout(200);
+      await page.waitForTimeout(450);
       await page.screenshot({
         path: "test-output/" + view + "-component-" + width + ".png",
         fullPage: true,
@@ -70,6 +99,15 @@ try {
       );
     }
   }
+  const search = page.getByRole("textbox", { name: "Search metrics" });
+  await search.fill("page_view");
+  await page.locator("tbody tr").first().waitFor();
+  assert.equal(await page.locator("tbody tr").count(), 1);
+  await search.fill("");
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Export CSV" }).click();
+  assert.match((await download).suggestedFilename(), /overview\.csv$/);
+  assert.deepEqual(errors, []);
   console.log("Isolated studio and reports desktop/mobile layouts passed");
 } finally {
   await b.close();

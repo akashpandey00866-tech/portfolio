@@ -1,34 +1,9 @@
-import { redirect } from "next/navigation";
-import { revalidatePath, updateTag } from "next/cache";
-import { admin } from "@/lib/supabase/server";
+import {publishHome} from "./actions/home";
 import { identityDefaults } from "@/lib/local-sections";
 import { siteConfig } from "@/data/portfolio";
-import { studioId, studioSchema, readStudio } from "@/lib/studio-home";
-import { Save } from "./local/tools";
+import { readStudio } from "@/lib/studio-home";
+import { Save } from "@/components/admin/save-controls";
 
-async function publish(form: FormData) {
-  "use server";
-  const { db } = await admin();
-  const urls = form.getAll("url");
-  const links = form
-    .getAll("label")
-    .map((label, i) => ({ label, url: urls[i] }))
-    .filter((r) => r.label || r.url);
-  const result = studioSchema.safeParse({ ...Object.fromEntries(form), links });
-  if (!result.success) redirect("/admin/home?notice=invalid");
-  const { error } = await db
-    .from("site_settings")
-    .upsert({
-      id: studioId,
-      title: "Portfolio homepage",
-      body: JSON.stringify(result.data),
-      state: "published",
-    });
-  if (error) redirect("/admin/home?notice=error");
-  updateTag("public-portfolio");
-  revalidatePath("/", "layout");
-  redirect("/admin/home?notice=saved");
-}
 export function CloudHome({ body }: { body?: string }) {
   const current = readStudio(body) ?? {
     ...identityDefaults,
@@ -39,7 +14,7 @@ export function CloudHome({ body }: { body?: string }) {
     links: siteConfig.socials.map((s) => ({ label: s.label, url: s.href })),
   };
   return (
-    <form action={publish} className="fields cloud-home">
+    <form action={publishHome} className="fields cloud-home">
       <h2>Homepage</h2>
       {(
         [

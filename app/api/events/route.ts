@@ -1,3 +1,6 @@
+import { submissionOrigin } from "@/lib/request-origin";
+import { legacyPage } from "@/lib/report-path";
+import { serverConfig } from "@/config/server";
 import { batchSchema } from "@/lib/analytics";
 import { verifyReceipt } from "@/lib/receipt";
 import { configured, limited, visitor } from "@/lib/supabase/server";
@@ -6,7 +9,7 @@ import { NextRequest, NextResponse } from "next/server";
 export async function GET() {
   let enabled = false;
   try {
-    if (configured && process.env.SUPABASE_SERVICE_ROLE_KEY)
+    if (configured && serverConfig.serviceKey)
       enabled =
         (await visitor().from("analytics_settings").select("enabled").single())
           .data?.enabled === true;
@@ -23,7 +26,7 @@ export async function POST(req: NextRequest) {
   if (
     !configured ||
     !["session", "returning"].includes(consent || "") ||
-    req.headers.get("origin") !== new URL(siteConfig.url).origin ||
+    !submissionOrigin(req.headers, siteConfig.url) ||
     req.headers.get("sec-gpc") === "1" ||
     !ua ||
     /bot|spider|crawler|headless|preview/i.test(ua) ||
@@ -66,13 +69,13 @@ export async function POST(req: NextRequest) {
           : /Safari/.test(ua)
             ? "Safari"
             : "Other";
-    const code = process.env.TRUSTED_COUNTRY_HEADER
-      ? req.headers.get(process.env.TRUSTED_COUNTRY_HEADER)
+    const code = serverConfig.trustedCountryHeader
+      ? req.headers.get(serverConfig.trustedCountryHeader)
       : null;
     const country = code && /^[A-Z]{2}$/.test(code) ? code : "Unknown";
     const receipt = verifyReceipt(
       req.cookies.get("nx-received")?.value || "",
-      process.env.SUPABASE_SERVICE_ROLE_KEY!,
+      serverConfig.serviceKey!,
     );
     const batch = events
       .filter((e) => e.kind !== "inquiry" || receipt)
@@ -86,9 +89,20 @@ export async function POST(req: NextRequest) {
         browser,
         country,
       }));
-    const { error } = await db.rpc("analytics_ingest", { batch });
+    let { error } = await db.rpc("analytics_ingest", { batch });
+    if (
+      error?.code === "23514" &&
+      error.message.includes("analytics_events_page_check")
+    ) {
+      const compatible = batch.map((event) => ({
+        ...event,
+        page: legacyPage(event.page),
+      }));
+      ({ error } = await db.rpc("analytics_ingest", { batch: compatible }));
+    }
+    if (error) console.error("Analytics write failed", error.code);
     const res = done(error ? 503 : 204);
-    if (receipt && events.some((e) => e.kind === "inquiry"))
+    if (!error && receipt && events.some((e) => e.kind === "inquiry"))
       res.cookies.delete("nx-received");
     return res;
   } catch {

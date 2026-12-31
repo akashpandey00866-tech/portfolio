@@ -9,6 +9,7 @@ export async function analytics(db, admin) {
   await db.exec(
     readFileSync("supabase/migrations/202612280003_hardening.sql", "utf8"),
   );
+  await db.exec(readFileSync("supabase/migrations/202612310002_public_pages.sql","utf8"));
   const sid = randomUUID();
   const batch = ["page_view", "project_view", "demo", "active", "LCP"].map(
     (kind, i) => ({
@@ -91,6 +92,7 @@ export async function analytics(db, admin) {
   const freshBatch = [
     {
       ...batch[0],
+      page: '/contact',
       id: randomUUID(),
     },
   ];

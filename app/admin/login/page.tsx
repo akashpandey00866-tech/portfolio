@@ -1,8 +1,8 @@
-import { Portrait } from "../portrait";
+import { Portrait } from "@/components/admin/portrait";
 import Link from "next/link";
 import { localEnabled, signedIn } from "@/lib/local-account";
 import { redirect } from "next/navigation";
-import { login, requestOtp, requestResetLink, resetWithOtp } from "../actions";
+import { login, requestOtp, requestResetLink, resetWithOtp } from "../actions/auth";
 import { configured } from "@/lib/supabase/server";
 import { SubmitButton } from "./submit-button";
 

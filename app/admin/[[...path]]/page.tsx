@@ -1,11 +1,11 @@
+import {StudioNav} from "@/components/admin/studio-nav";
+import {Refresh} from "@/components/admin/refresh";
 import { PasswordForm } from "../password-form";
 import {EditorForm,ProjectName} from "../editor-form";
 import {CloudHome} from "../cloud-home";
 import {studioId} from "@/lib/studio-home";
 import {moonSettingsId} from "@/lib/moons";
-import {Menu} from "../local/interactive";
-import {Save} from "../local/tools";
-import {adminLinks} from "@/components/admin/sidebar";
+import {Save} from "@/components/admin/save-controls";
 import {signedIn as localSession} from "@/lib/local-account";
 import {redirect as redirectLocal} from "next/navigation";
 import {
@@ -17,10 +17,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { admin } from "@/lib/supabase/server";
 import { section, sections } from "@/lib/sections";
-import { Sidebar } from "@/components/admin/sidebar";
 import { AdminHeader } from "@/components/admin/header";
 import { PlanetEditor } from "@/components/planet-editor";
-import { save, password, logout, cleanupOrphans } from "../actions";
+import {save,cleanupOrphans} from "../actions/content";
+import {password,logout} from "../actions/auth";
 import type { Tables } from "@/lib/supabase/database";
 import { z } from "zod";
 
@@ -221,6 +221,7 @@ export default async function Dashboard({
       const total = count ?? entries.length;
       return (
         <>
+          <div className="inbox-live"><span>{total} {total===1?"message":"messages"} &middot; Auto-refresh every 30s</span><Refresh/></div>
           <form className="fields">
             <Field name="q" label="Search inbox" value={query.q} />
             <select
@@ -242,7 +243,7 @@ export default async function Dashboard({
           <a download href="/admin/export">
             Export inbox CSV
           </a>
-          {!entries.length && <p>No inquiries match this filter.</p>}
+          {!entries.length && <p>No messages here yet. Check your filters or use the public contact form.</p>}
           {entries.map((r) => (
             <article key={r.id}>
               <h2>{r.name}</h2>
@@ -576,7 +577,7 @@ export default async function Dashboard({
   }
   return (
     <div className="console studio-shell cloud-studio">
-      <aside><Link href="/admin" className="studio-brand"><span aria-hidden="true">{"///"}</span>Portfolio Studio</Link><Menu active={adminLinks.find(l=>l.href==="/admin/"+area)?.label??"Overview"} links={adminLinks.map(l=>[l.label,l.href])}/><Sidebar active={area} /></aside>
+      <StudioNav active={area ?? ""}/>
       <div className="min-w-0">
         <AdminHeader />
         <main className="p-5 lg:p-10">

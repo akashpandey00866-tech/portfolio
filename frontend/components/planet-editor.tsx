@@ -3,7 +3,7 @@ import { useState } from "react";
 import type { Tables } from "@/lib/supabase/database";
 import { planetSchema, planetFor, type Planet } from "@/lib/planet";
 import { UniverseCanvas } from "./three/UniverseCanvas";
-import { save } from "../../app/admin/actions";
+import { save } from "../../app/admin/actions/content";
 export function PlanetEditor({
   projects,
   configs,

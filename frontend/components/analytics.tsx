@@ -199,7 +199,7 @@ export function Analytics() {
   useEffect(() => {
     if (!enabled || !permission || permission === "off") return;
     try {
-      const stop = begin(page, permission);
+      const stop = begin(page.startsWith("/skills/") ? "/skills" : page, permission);
       if (!measured) {
         measured = true;
         const initial = page;

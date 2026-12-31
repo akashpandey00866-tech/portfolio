@@ -1,5 +1,19 @@
 "use client";
-import { useState, useEffect } from "react";
+import Link from "next/link";
+import { useState } from "react";
+import { reportLabel } from "@/lib/report-path";
+import {
+  Activity,
+  Clock3,
+  Users,
+  Eye,
+  ArrowDownRight,
+  ArrowUpRight,
+  Download,
+  Printer,
+  Search,
+  Radio,
+} from "lucide-react";
 import {
   ResponsiveContainer,
   AreaChart,
@@ -54,12 +68,12 @@ export const tabs = {
 export type Tab = keyof typeof tabs;
 function rows(s: Summary) {
   return [
-    ...s.groups,
+    ...s.groups.map((r) => ({ ...r, metric: reportLabel(r.metric) })),
     ...Object.entries({
       "1 · Visits": s.arrivals,
       "2 · Viewed a project": s.interested,
       "3a · Opened demo": s.launched,
-      "3b · Sent inquiry": s.contacted,
+      "3b · Sent inquiry": count(s, "inquiry"),
     }).map(([metric, amount]) => ({ category: "Funnel", metric, amount })),
   ];
 }
@@ -84,12 +98,14 @@ function tiles(s: Summary) {
   };
 }
 export function Reports({
+  enabled = true,
   current,
   previous,
   tab,
   days,
   end,
 }: {
+  enabled?: boolean;
   current: Summary;
   previous: Summary;
   tab: Tab;
@@ -98,15 +114,15 @@ export function Reports({
 }) {
   const [q, set] = useState(""),
     [page, turn] = useState(0);
-  useEffect(() => {
-    if (tab !== "realtime") return;
-    const timer = setInterval(() => {
-      if (!document.hidden) location.reload();
-    }, 60000);
-    return () => clearInterval(timer);
-  }, [tab]);
+
   const before = tiles(previous);
   const prev = rows(previous);
+  function priorMetric(category: string, metric: string) {
+    if (category !== "Daily") return metric;
+    return new Date(Date.parse(metric) - days * 86400000)
+      .toISOString()
+      .slice(0, 10);
+  }
   const data = rows(current)
     .filter(
       (row) =>
@@ -119,7 +135,9 @@ export function Reports({
     .map((r) => ({
       ...r,
       prior: prev.find(
-        (p) => p.category === r.category && p.metric === r.metric,
+        (p) =>
+          p.category === r.category &&
+          p.metric === priorMetric(r.category, r.metric),
       )?.amount,
     }));
   const graph = data.filter((r) => r.category === tabs[tab][0]);
@@ -155,16 +173,19 @@ export function Reports({
       <XAxis
         dataKey="metric"
         tick={{ fontSize: 11, fill: "#b0c4c1" }}
-        tickFormatter={(x) => String(x).slice(0, 16)}
+        tickFormatter={(x) =>
+          daily ? String(x).slice(5) : String(x).slice(0, 16)
+        }
+        minTickGap={16}
       />
-      <YAxis width={45} />
+      <YAxis width={36} tick={{ fontSize: 12, fill: "#aac5b6" }} />
       <Tooltip
         contentStyle={{ background: "#090e12", borderColor: "#25443d" }}
       />
     </>
   );
   return (
-    <section className="reports">
+    <section className="reports telemetry">
       <div className="report-tabs">
         {Object.keys(tabs).map((k) => (
           <a
@@ -179,68 +200,97 @@ export function Reports({
               end
             }
           >
-            {k}
+            {k === "realtime" ? "Live" : k}
           </a>
         ))}
       </div>
-      <form className="controls">
+      <form className="controls date-controls">
         <label>
           Period
           <select name="days" defaultValue={days}>
             {[1, 7, 14, 30].map((d) => (
               <option value={d} key={d}>
-                {d} days
+                {d} {d === 1 ? "day" : "days"}
               </option>
             ))}
           </select>
         </label>
-        <label>
-          Through (UTC)
-          <input type="date" name="end" defaultValue={end} />
-        </label>
+        {tab !== "realtime" && (
+          <label>
+            Through (UTC)
+            <input type="date" name="end" defaultValue={end} />
+          </label>
+        )}
         <button>Apply</button>
         <button type="button" onClick={download}>
-          Export CSV
+          <Download size={15} /> Export CSV
         </button>
         <button type="button" onClick={() => window.print()}>
-          Print
+          <Printer size={15} /> Print
         </button>
       </form>
       <p>
         {days} days through {end} UTC · Previous period uses available retained
         data only.{" "}
         {tab === "realtime"
-          ? "Active in the last five minutes. Refreshes every minute."
+          ? "Active in the last five minutes. Updates every 15 seconds."
           : ""}
       </p>
-      <div
-        className={
-          tab === "overview" ? "admin-grid admin-grid--six" : "admin-grid"
-        }
-      >
+      <div className="signal-cards">
         {Object.entries(tiles(current))
           .filter(
-            (_, index) =>
+            (_, i) =>
               tab === "reports" ||
-              (tab === "projects" || tab === "conversions"
-                ? index >= 6
-                : tab === "overview"
-                  ? index < 6
-                  : index < 4),
+              (tab === "projects" || tab === "conversions" ? i >= 6 : i < 4),
           )
-          .map(([k, v]) => (
-            <article key={k}>
-              <span>{k}</span>
-              <strong>{v ?? "—"}</strong>
-              <small>Previous {before[k as keyof typeof before] ?? "—"}</small>
-            </article>
-          ))}
+          .map(([name, value], i) => {
+            const last = before[name as keyof typeof before];
+            const Icon = [Eye, Users, Activity, Clock3][i % 4];
+            const delta =
+              typeof value === "number" && typeof last === "number"
+                ? value - last
+                : null;
+            return (
+              <article key={name}>
+                <span>
+                  <Icon size={16} />
+                  {name === "Active sec / session" ? "Avg. active time" : name}
+                </span>
+                <strong>
+                  {value == null ? "--" : value.toLocaleString()}
+                  {name === "Active sec / session" && value != null ? "s" : ""}
+                </strong>
+                <small>
+                  Previous {last ?? "--"}
+                  {delta !== null && delta !== 0 && (
+                    <em className={delta < 0 ? "down" : ""}>
+                      {delta < 0 ? (
+                        <ArrowDownRight size={14} />
+                      ) : (
+                        <ArrowUpRight size={14} />
+                      )}
+                      {Math.abs(delta).toLocaleString(undefined, {
+                        maximumFractionDigits: 1,
+                      })}
+                    </em>
+                  )}
+                </small>
+              </article>
+            );
+          })}
       </div>
-      <p>
-        Visitor estimates require returning-visit consent. Returning means
-        multiple sessions in this period. Conversions count consented actions
-        only.
-      </p>
+      {tab === "overview" && (
+        <p>
+          Visitor estimates require returning-visit consent.{" "}
+          <Link href="/admin/analytics/reports">See all metrics</Link>
+        </p>
+      )}
+      {tab === "conversions" && (
+        <p>
+          Only consented actions appear here.{" "}
+          <Link href="/admin/inquiries">Open the inbox for all messages</Link>
+        </p>
+      )}
       {tab === "performance" && (
         <p>75th percentile · LCP and INP in milliseconds, CLS is unitless.</p>
       )}
@@ -248,33 +298,81 @@ export function Reports({
         <p>Project views, demo opens and active seconds per engaged session.</p>
       )}
       <div className="report-panel">
-        <h2>{tabs[tab][0]}</h2>
+        <h2>
+          <Activity size={19} />
+          {daily ? "Daily page views" : tabs[tab][0]}
+          <small>{tab === "realtime" ? "LAST 5 MIN" : "UTC"}</small>
+        </h2>
         {current.sessions && chart.length ? (
           <ResponsiveContainer width="100%" height={245}>
             {daily ? (
-              <AreaChart data={chart}>
+              <AreaChart
+                data={chart}
+                margin={{ left: 0, right: 24, top: 10, bottom: 4 }}
+              >
+                <defs>
+                  <linearGradient id="pulse-fill" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#a1ff6a" stopOpacity={0.5} />
+                    <stop
+                      offset="100%"
+                      stopColor="#67ff9a"
+                      stopOpacity={0.01}
+                    />
+                  </linearGradient>
+                </defs>
                 {axes}
                 <Area
+                  isAnimationActive={false}
                   type="monotone"
                   name="Views"
                   dataKey="amount"
-                  stroke="#00d9a3"
-                  fill="#064e3b"
+                  stroke="#acfa76"
+                  strokeWidth={2.5}
+                  fill="url(#pulse-fill)"
                   dot
                 />
               </AreaChart>
             ) : (
-              <BarChart data={chart}>
+              <BarChart
+                data={chart}
+                margin={{ left: 0, right: 24, top: 10, bottom: 4 }}
+              >
                 {axes}
-                <Bar dataKey="amount" fill="#00d9a3" radius={[5, 5, 0, 0]} />
+                <Bar
+                  isAnimationActive={false}
+                  dataKey="amount"
+                  fill="#acfa76"
+                  radius={[5, 5, 0, 0]}
+                />
               </BarChart>
             )}
           </ResponsiveContainer>
         ) : (
-          <p>No matching measurements in this period.</p>
+          <div className="no-signal">
+            <Radio size={30} />
+            <strong>
+              {!enabled
+                ? "Collection paused"
+                : q
+                  ? "No matching metrics"
+                  : current.sessions
+                    ? "No activity for this report"
+                    : "Waiting for visits"}
+            </strong>
+            <p>
+              {!enabled
+                ? "Enable collection in settings above."
+                : q
+                  ? "Try another search."
+                  : current.sessions
+                    ? "Try another date range or report."
+                    : "Only visitors who opt in are counted. Signed-in admin visits are excluded."}
+            </p>
+          </div>
         )}
       </div>
-      <div className="controls">
+      <div className="controls metric-search">
+        <Search size={16} />
         <input
           aria-label="Search metrics"
           placeholder="Search metrics"
@@ -285,26 +383,28 @@ export function Reports({
           }}
         />
       </div>
-      <table>
-        <thead>
-          <tr>
-            <th>Group</th>
-            <th>Metric</th>
-            <th>Current</th>
-            <th>Previous</th>
-          </tr>
-        </thead>
-        <tbody>
-          {data.slice(page * 10, page * 10 + 10).map((r) => (
-            <tr key={r.category + r.metric}>
-              <td>{r.category}</td>
-              <td>{r.metric}</td>
-              <td>{r.amount}</td>
-              <td>{r.prior ?? "—"}</td>
+      <div className="metric-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Group</th>
+              <th>Metric</th>
+              <th>Current</th>
+              <th>Previous</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {data.slice(page * 10, page * 10 + 10).map((r) => (
+              <tr key={r.category + r.metric}>
+                <td>{r.category}</td>
+                <td>{r.metric}</td>
+                <td>{r.amount}</td>
+                <td>{r.prior ?? "—"}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
       <div className="controls">
         <button disabled={!page} onClick={() => turn(page - 1)}>
           Previous

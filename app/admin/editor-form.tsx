@@ -1,6 +1,14 @@
 "use client";
-import { useState, useTransition, useRef, type ReactNode } from "react";
-import { save, saveEditor } from "./actions";
+import { projectNameReducer } from "@/lib/admin/project-name";
+import {
+  useReducer,
+  useState,
+  useTransition,
+  useRef,
+  type ReactNode,
+} from "react";
+import { EditorPending } from "@/components/admin/save-controls";
+import { save, saveEditor } from "./actions/content";
 import { projectSlug } from "@/lib/project-slug";
 
 export function EditorForm({ children }: { children: ReactNode }) {
@@ -54,7 +62,9 @@ export function EditorForm({ children }: { children: ReactNode }) {
       <p tabIndex={-1} role="alert" ref={message} hidden={!error}>
         {error}
       </p>
-      {children}
+      <EditorPending.Provider value={pending}>
+        {children}
+      </EditorPending.Provider>
       {pending && <p role="status">Saving changes...</p>}
     </form>
   );
@@ -67,9 +77,10 @@ export function ProjectName({
   title?: string;
   slug?: string;
 }) {
-  const [name, setName] = useState(title);
-  const [address, setAddress] = useState(slug);
-  const [custom, setCustom] = useState(Boolean(slug));
+  const [{ title: name, slug: address }, dispatch] = useReducer(
+    projectNameReducer,
+    { title, slug, custom: Boolean(slug) },
+  );
   const path = projectSlug(address) || projectSlug(name);
   return (
     <>
@@ -80,10 +91,7 @@ export function ProjectName({
           required
           maxLength={150}
           value={name}
-          onChange={(e) => {
-            setName(e.target.value);
-            if (!custom) setAddress(projectSlug(e.target.value));
-          }}
+          onChange={(e) => dispatch({ type: "title", value: e.target.value })}
         />
       </label>
       <label>
@@ -92,11 +100,8 @@ export function ProjectName({
           name="slug"
           placeholder="school-portal"
           value={address}
-          onChange={(e) => {
-            setCustom(!!e.target.value);
-            setAddress(e.target.value);
-          }}
-          onBlur={() => setAddress(path)}
+          onChange={(e) => dispatch({ type: "slug", value: e.target.value })}
+          onBlur={() => dispatch({ type: "blur" })}
         />
       </label>
       <small>/projects/{path || "your-project"}</small>

@@ -100,8 +100,9 @@ try {
   assert.match(p.url(), /admin\/login/);
   await field("email").fill(email);
   await field("password").fill(password);
-  await click("Sign in");
-  await p.getByRole("link", { name: "Upload frontend" }).click();
+  await click("Login");
+  await p.waitForURL("**/admin/local");
+  await p.goto("/admin/local?project=school-portal");
   await p.locator("#frontend").waitFor();
   const slug = new URL(p.url()).searchParams.get("project");
   assert(slug);

@@ -1,3 +1,4 @@
+import { InputError } from "../src/lib/input-error.ts";
 import { newProject } from "../src/lib/blank-project.ts";
 import { link } from "../src/lib/validation.ts";
 
@@ -147,7 +148,7 @@ export async function updateLocal(form: FormData) {
     (f): f is File => f instanceof File && f.size > 0,
   );
   if (uploads.reduce((n, f) => n + f.size, 0) > 5242880)
-    throw Error("Upload too large");
+    throw new InputError("Upload too large");
   const prepared = [];
   for (const upload of uploads) {
     const bytes = await prepareUpload(upload, "media");

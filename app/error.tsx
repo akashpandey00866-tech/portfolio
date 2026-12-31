@@ -14,7 +14,7 @@ export default function GlobalError({
   reset: () => void;
 }) {
   useEffect(() => {
-    console.error("NEXORA: unexpected application error", error);
+    console.error("Portfolio page failed", error.digest ?? error.name);
   }, [error]);
 
   return (
@@ -26,13 +26,12 @@ export default function GlobalError({
         >
           <TriangleAlert className="size-6" />
         </span>
-        <p className="eyebrow mt-7 before:hidden">Turbulence detected</p>
+        <p className="eyebrow mt-7 before:hidden">Page unavailable</p>
         <h1 className="mt-4 font-display text-[clamp(2rem,5vw,3rem)] leading-[1.02] font-semibold tracking-[-0.04em] text-foreground">
-          A micrometeorite hit this page.
+          We could not load this page.
         </h1>
         <p className="mx-auto mt-4 max-w-md text-base leading-relaxed text-muted-foreground">
-          Something went wrong while rendering this view. Your data is safe —
-          try re-entering orbit, or head back to the home page.
+          Try again or return home. If you were saving changes, check the entry before submitting again.
         </p>
         {error.digest ? (
           <p className="mt-4 font-mono text-[0.6rem] tracking-[0.16em] text-muted-foreground/55 uppercase">

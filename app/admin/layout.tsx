@@ -1,6 +1,7 @@
 import "./room.css";
 import "./studio-shell.css";
 import "./terminal.css";
+import "./analytics.css";
 export const metadata = {
   robots: { index: false, follow: false },
   title: "Portfolio Studio",

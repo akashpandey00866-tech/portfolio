@@ -1,14 +1,13 @@
 import Link from "next/link";
 import {redirect} from "next/navigation";
-import {revalidatePath, updateTag} from "next/cache";
+import {invalidatePortfolio} from "@/lib/portfolio-cache";
 import {adminMoons,saveMoons} from "@/lib/moon-store";
 
 async function update(form:FormData){
   "use server";
   const saved=await saveMoons(form);
   if(saved){
-    updateTag("public-portfolio");
-    revalidatePath("/");
+    invalidatePortfolio();
   }
   redirect("/admin/moons?status="+(saved?"saved":"error"));
 }

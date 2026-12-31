@@ -1,3 +1,4 @@
+import { publicConfig } from "../config/public.ts";
 export type SocialKind = "github" | "linkedin" | "x";
 
 export interface SocialLink {
@@ -106,7 +107,7 @@ export const siteConfig = {
   timezone: "",
   availability: "My portfolio",
   responseTime: "",
-  url: process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3300",
+  url: publicConfig.siteUrl,
   description: "Akash Pandey’s software projects and case studies. Second-year B.Tech student at AKTU, based in Ghaziabad.",
   socials: [
     { kind: "github", label: "GitHub", href: "https://github.com/akashpandey00866-tech" },

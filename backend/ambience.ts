@@ -1,3 +1,4 @@
+import { InputError } from "../src/lib/input-error.ts";
 import { stat, rename, writeFile, unlink } from "node:fs/promises";
 import { randomUUID } from "node:crypto";
 
@@ -26,7 +27,7 @@ function mp3Header(bytes: Buffer) {
 
 export async function validatedTrack(upload: FormDataEntryValue | null) {
   if (!(upload instanceof File) || upload.size > 5 * 1024 * 1024 || upload.size < 44)
-    throw Error("Audio size");
+    throw new InputError("Audio size");
   const bytes = Buffer.from(await upload.arrayBuffer());
   const wav = /\.wav$/i.test(upload.name) &&
     ["audio/wav", "audio/x-wav", "audio/wave", "audio/vnd.wave"].includes(upload.type) &&
@@ -36,7 +37,7 @@ export async function validatedTrack(upload: FormDataEntryValue | null) {
     bytes.includes("fmt ", 12) && bytes.includes("data", 12);
   const mp3 = /\.mp3$/i.test(upload.name) &&
     ["audio/mpeg", "audio/mp3"].includes(upload.type) && mp3Header(bytes);
-  if (!wav && !mp3) throw Error("Audio format");
+  if (!wav && !mp3) throw new InputError("Audio format");
   return bytes;
 }
 

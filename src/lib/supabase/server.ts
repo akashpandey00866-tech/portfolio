@@ -1,12 +1,14 @@
+import { serverConfig } from "@/config/server";
+import { publicConfig } from "@/config/public";
 import "server-only";
 import { createServerClient } from "@supabase/ssr";
 import { createClient } from "@supabase/supabase-js";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createHmac } from "node:crypto";
-const url = process.env.NEXT_PUBLIC_SUPABASE_URL,
-  key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
-  secret = process.env.SUPABASE_SERVICE_ROLE_KEY;
+const url = publicConfig.supabaseUrl,
+  key = publicConfig.anonKey,
+  secret = serverConfig.serviceKey;
 export const configured = !!(url && key);
 const options = {
   auth: { autoRefreshToken: false, persistSession: false },
@@ -46,8 +48,8 @@ export async function admin() {
 export async function limited(scope: string, max: number, windowSeconds = 600) {
   if (!configured || !secret) return null;
   const h = await headers(),
-    rawIp = process.env.TRUSTED_IP_HEADER
-      ? h.get(process.env.TRUSTED_IP_HEADER)
+    rawIp = serverConfig.trustedIpHeader
+      ? h.get(serverConfig.trustedIpHeader)
       : null;
   const ip = rawIp?.split(",")[0]?.trim() || null;
   const bucket_id = createHmac("sha256", secret)

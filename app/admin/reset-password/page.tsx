@@ -3,7 +3,7 @@ import { Signal } from "../signal";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { session, configured } from "@/lib/supabase/server";
-import { logout, updateRecoveredPassword } from "../actions";
+import { logout, updateRecoveredPassword } from "../actions/auth";
 import { SubmitButton } from "../login/submit-button";
 
 const notices: Record<string, string> = {

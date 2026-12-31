@@ -1,3 +1,6 @@
+import { frontendAddress } from "@/config/local";
+import { serverConfig } from "@/config/server";
+import { publicConfig } from "@/config/public";
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { projects } from "@/data/portfolio";
@@ -7,8 +10,8 @@ export async function proxy(req: NextRequest) {
     let res = NextResponse.next({ request: req });
     if (configured) {
       const client = createServerClient(
-        process.env.NEXT_PUBLIC_SUPABASE_URL!,
-        process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+        publicConfig.supabaseUrl!,
+        publicConfig.anonKey!,
         {
           cookies: {
             getAll: () => req.cookies.getAll(),
@@ -42,10 +45,10 @@ export async function proxy(req: NextRequest) {
       found = !!data;
     } else
       found =
-        process.env.NEXT_PUBLIC_SAMPLE_MODE !== "false" &&
+        publicConfig.sampleMode &&
         (projects.some((p) => p.slug === slug) ||
-         (process.env.NEXORA_LOOPBACK === "1" &&
-          req.headers.get("host") === "127.0.0.1:3310" &&
+         (serverConfig.loopback &&
+          req.headers.get("host") === frontendAddress &&
           /^work-[a-f0-9-]{36}$/.test(slug)));
       // The project page checks the local catalog and returns notFound for unknown IDs.
   }

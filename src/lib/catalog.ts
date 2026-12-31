@@ -1,3 +1,5 @@
+import {portfolioTag} from "./portfolio-cache";
+import { publicConfig } from "@/config/public";
 import { unstable_cache } from "next/cache";
 import {studioId,readStudio} from "./studio-home";
 import {skillGroups} from "./skills";
@@ -87,7 +89,7 @@ function project(row: Entry): Project {
   };
 }
 export const catalog = cache(async () => {
-  const sample = !configured && process.env.NEXT_PUBLIC_SAMPLE_MODE !== "false";
+  const sample = !configured && publicConfig.sampleMode;
   const content: Record<string, Content[]> = {};
   if (!configured) {
     const projects=sample?(await localProjects()).filter(p=>!p.hidden):[];
@@ -145,7 +147,7 @@ const publicCatalog = unstable_cache(async () => {
     skillProjects: undefined,
     projects: (data as unknown as Entry[]).map(project),
   };
-}, ["portfolio-v2", process.env.NEXT_PUBLIC_SUPABASE_URL ?? ""], {
+}, ["portfolio-v2", publicConfig.supabaseUrl ?? ""], {
   revalidate: 60,
-  tags: ["public-portfolio"],
+  tags: [portfolioTag],
 });

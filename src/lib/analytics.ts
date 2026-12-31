@@ -46,7 +46,7 @@ export const batchSchema = z.strictObject({
       z
         .strictObject({
           id: z.uuidv4(),
-          page: z.string().regex(/^\/(privacy|projects\/[a-z0-9-]{1,100})?$/),
+          page: z.string().regex(/^\/(privacy|about|skills|projects|experience|services|ideas|resume|contact|projects\/[a-z0-9]+(?:-[a-z0-9]+)*)?$/).max(110),
           kind: z.enum(kinds),
           detail: z.enum(details),
           value: z.number().min(0).max(600000),

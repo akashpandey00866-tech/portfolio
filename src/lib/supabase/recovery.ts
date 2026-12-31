@@ -1,3 +1,4 @@
+import { serverConfig } from "@/config/server";
 import "server-only";
 import { createHmac } from "node:crypto";
 import { cookies } from "next/headers";
@@ -9,7 +10,7 @@ const path = "/admin/reset-password";
 const ttl = 600;
 
 async function proof(db: SupabaseClient, expires: number) {
-  const secret = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const secret = serverConfig.serviceKey;
   const id = (await db.auth.getClaims()).data?.claims.session_id;
   if (!secret || !id) redirect("/admin/login?notice=failed");
   return createHmac("sha256", secret).update("reset:" + id + ":" + expires).digest("hex");
@@ -20,7 +21,7 @@ export async function allowReset(db: SupabaseClient) {
   const signature = await proof(db, expires);
   (await cookies()).set(key, expires + "." + signature, {
     path, httpOnly: true, sameSite: "lax", maxAge: ttl,
-    secure: process.env.NODE_ENV === "production",
+    secure: serverConfig.production,
   });
 }
 

@@ -1,3 +1,4 @@
+import { frontendAddress } from "@/config/local";
 import "server-only";
 import { cookies, headers } from "next/headers";
 import { api } from "./api";
@@ -12,7 +13,7 @@ export async function signedIn() {
 export async function signInLocal(form: FormData) {
   if (
     !(await localEnabled()) ||
-    (await headers()).get("origin") !== "http://127.0.0.1:3310"
+    (await headers()).get("origin") !== "http://" + frontendAddress
   )
     return false;
   const token = await api<string | false>("/login", form);

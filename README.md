@@ -2,6 +2,8 @@
 
 Next.js App Router portfolio with a Three.js universe, professional browsing mode and a private Supabase content console. This is a server-rendered application. Use a Node host that supports Next.js proxy, server actions and route handlers. A static file host cannot run these features.
 
+See the [architecture guide](docs/architecture.md) for module responsibilities, setup modes, API conventions and verification.
+
 ## Run the local portfolio in two terminals
 
 Use Node 24 and npm. Install dependencies once with `npm ci` from the repository root on a fresh checkout. Use `node scripts/local-user.mjs` once if you have no local account. Keep the existing `.nexora-local` folder private. Leave Supabase settings unset for this local mode.

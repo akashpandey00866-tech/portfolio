@@ -1,8 +1,10 @@
+import {save, signOut} from "../actions/local";
 import { guides } from "@/lib/skills";
 import Image from "next/image";
-import { Find, Steps, Save } from "./tools";
-import { Menu, UploadPicker } from "./interactive";
-import { Portrait } from "../portrait";
+import { Find, Steps } from "@/components/admin/editor-tools";
+import {Save} from "@/components/admin/save-controls";
+import { Menu, UploadPicker } from "@/components/admin/studio-widgets";
+import { Portrait } from "@/components/admin/portrait";
 import { identityDefaults } from "@/lib/local-sections";
 import {
   LayoutDashboard,
@@ -30,44 +32,16 @@ import {
 import Link from "next/link";
 import { FrontendUpload } from "./frontend-upload";
 import { redirect } from "next/navigation";
-import { revalidatePath } from "next/cache";
-import { signedIn, endLocal } from "@/lib/local-account";
-import { localProjects, updateLocal } from "@/lib/local-projects";
+import { signedIn } from "@/lib/local-account";
+import { localProjects, newProject } from "@/lib/local-projects";
 
-import { newProject } from "@/lib/local-projects";
 import {
   keys,
   sections,
   single,
   localContent,
-  saveContent,
-  type Section,
 } from "@/lib/local-content";
 
-function section(value: unknown): Section | undefined {
-  return keys.find((k) => k === value);
-}
-async function save(form: FormData) {
-  "use server";
-  if (!(await signedIn())) redirect("/admin/login");
-  const key = section(form.get("section"));
-  let id = String(form.get(key ? "id" : "slug"));
-  const path = key
-    ? "/admin/local?section=" + key + "&id="
-    : "/admin/local?project=";
-  try {
-    id = key ? await saveContent(form) : await updateLocal(form);
-  } catch {
-    redirect(path + encodeURIComponent(id) + "&error=1");
-  }
-  revalidatePath("/", "layout");
-  redirect(path + encodeURIComponent(id) + "&saved=1");
-}
-async function signOut() {
-  "use server";
-  await endLocal();
-  redirect("/admin/login");
-}
 type Query = {
   section?: string;
   id?: string;
@@ -84,19 +58,13 @@ export default async function LocalEditor({
   const { section: requested, id, project, saved, error } = await searchParams;
   const [list, content] = await Promise.all([localProjects(), localContent()]);
   const identity = content.home[0]?.identity ?? identityDefaults;
-  const key = section(requested);
+  const key = keys.find(k => k === requested);
   const editing = project !== undefined;
   const p =
     project === "new"
       ? newProject("new")
       : (list.find((item) => item.slug === project) ?? list[0]);
-  const symbol =
-    p.planet?.symbol ??
-    (p.slug === "orbit-analytics"
-      ? "black-hole"
-      : p.slug === "lumen-commerce"
-        ? "asteroid"
-        : "planet");
+  const symbol = p.planet?.symbol ?? "planet";
   const rows = key ? content[key] : [];
   const row =
     id === "new" && key && !single(key)

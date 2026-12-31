@@ -1,4 +1,4 @@
-import { Portrait } from "../../../app/admin/portrait";
+import { Portrait } from "./portrait";
 import Link from "next/link";
 export const resources = {
   projects: ["Projects", "projects"],

@@ -1,0 +1,290 @@
+.room .analytics-studio main {
+  background:
+    radial-gradient(ellipse at 75% 0%, #17492947, transparent 45%),
+    linear-gradient(90deg, #94ff9005 1px, transparent 1px),
+    linear-gradient(#94ff9005 1px, transparent 1px), #070e0b;
+  background-size:
+    auto,
+    42px 42px,
+    42px 42px,
+    auto;
+  min-height: 100svh;
+}
+.room .signal-strip,
+.room .inbox-live {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  color: #c3d9cc;
+  font:
+    13px ui-monospace,
+    monospace;
+  margin-bottom: 14px;
+}
+.room .signal-strip span {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #acfa76;
+}
+.room .signal-strip .off,
+.room .telemetry .down {
+  color: #ff8188;
+}
+.signal-strip span:before {
+  content: "";
+  display: block;
+  width: 7px;
+  height: 7px;
+  background: currentColor;
+  border-radius: 50%;
+  box-shadow: 0 0 11px currentColor;
+}
+.room .signal-strip a,
+.room .telemetry > p a {
+  color: #b4fb90;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.room :is(.inbox-live, .signal-strip) button {
+  margin-left: auto;
+}
+.room .analytics-studio main > details.telemetry-settings {
+  padding: 11px 15px;
+  background: #0e1b14;
+  border: 1px solid #2b4936;
+  color: #c2d7cb;
+  font-size: 14px;
+}
+.room .telemetry-settings summary {
+  cursor: pointer;
+}
+.room .telemetry {
+  min-width: 0;
+  margin-top: 22px;
+  display: block;
+}
+.room .telemetry .report-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #2c4738;
+}
+.room .telemetry .report-tabs a {
+  background: transparent;
+  border: 1px solid transparent;
+  color: #c1d3c6;
+  font-size: 13px;
+  border-radius: 6px;
+  text-transform: capitalize;
+  padding: 9px 11px;
+  white-space: nowrap;
+  text-decoration: none;
+}
+.room .telemetry .report-tabs a:hover {
+  background: #1b3023;
+}
+.room .telemetry .report-tabs a[aria-current] {
+  color: #c5ff98;
+  background: #1d361e;
+  border-color: #527e3e;
+}
+.room .telemetry .report-tabs a:nth-child(2):before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #ff6978;
+  margin: 0 7px 2px 0;
+}
+.room .telemetry .controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 16px 0;
+}
+.room .telemetry .date-controls {
+  align-items: end;
+}
+.room .telemetry label {
+  font-size: 13px;
+  display: grid;
+  gap: 6px;
+  color: #b7ccbd;
+}
+.room .telemetry :is(input, select),
+.room :is(.telemetry, .inbox-live, .signal-strip) button {
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: 1px solid #34533c;
+  background: #0f1e15;
+  color: #d8e9da;
+  padding: 8px 13px;
+  border-radius: 7px;
+  font-size: 14px;
+  cursor: pointer;
+}
+.room .telemetry .date-controls button:first-of-type {
+  background: #b4f77b;
+  color: #101f14;
+  font-weight: 600;
+}
+.room :is(.telemetry, .inbox-live, .signal-strip) button:hover {
+  border-color: #9de87f;
+}
+.room .telemetry .signal-cards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin: 20px 0 10px;
+}
+.room .telemetry .signal-cards article,
+.room .telemetry .report-panel,
+.room .metric-scroll {
+  background: #0c1812;
+  border: 1px solid #264534;
+  border-radius: 12px;
+  overflow: hidden;
+  min-width: 0;
+  padding: 18px;
+  margin: 0;
+}
+.room .telemetry .signal-cards article {
+  background: linear-gradient(120deg, #112419, #0a140f);
+  display: grid;
+  gap: 12px;
+}
+.room .signal-cards :is(span, small, em),
+.room .telemetry .report-panel h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.room .signal-cards span {
+  color: #d1e1d3;
+  font-size: 14px;
+}
+.room .signal-cards span svg,
+.room .signal-cards em,
+.room .telemetry h2 svg {
+  color: #aafa78;
+}
+.room .signal-cards strong {
+  font:
+    500 clamp(24px, 2.5vw, 36px) ui-monospace,
+    monospace;
+  color: #eefff2;
+}
+.room .signal-cards small,
+.room .telemetry .report-panel h2 small {
+  color: #99b7a5;
+  font:
+    12px ui-monospace,
+    monospace;
+  flex-wrap: wrap;
+}
+.room .signal-cards em,
+.room .telemetry .report-panel h2 small {
+  margin-left: auto;
+}
+.room .telemetry .report-panel {
+  margin: 18px 0;
+  background: linear-gradient(180deg, #11251966, transparent), #09140f;
+}
+.room .telemetry .report-panel h2 {
+  font-size: 18px;
+  margin: 0 0 20px;
+  font-weight: 500;
+}
+.room .telemetry .no-signal {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 9px;
+  text-align: center;
+  min-height: 190px;
+  color: #b0f28d;
+  background: repeating-linear-gradient(#31463855 0 1px, transparent 1px 38px);
+  border-radius: 8px;
+}
+.room .telemetry .no-signal p {
+  color: #afc6b8;
+  max-width: 42ch;
+  margin: 0;
+}
+.room .metric-scroll {
+  overflow-x: auto;
+  padding: 0;
+}
+.room .metric-scroll table {
+  min-width: 520px;
+  margin: 0;
+}
+.room .metric-scroll :is(th, td) {
+  padding: 13px 16px;
+  overflow-wrap: anywhere;
+  border-color: #263b30;
+}
+.room .metric-scroll th {
+  color: #bbdbca;
+  background: #14281d;
+}
+.room .metric-scroll td:nth-child(3) {
+  color: #acfa76;
+  font-family: monospace;
+}
+.room .telemetry input {
+  max-width: 90%;
+  cursor: text;
+}
+@media (max-width: 1150px) {
+  .room .telemetry .signal-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 620px) {
+  .room .telemetry .signal-cards {
+    gap: 8px;
+  }
+  .room .telemetry .signal-cards article {
+    padding: 13px;
+  }
+  .room .signal-cards span {
+    font-size: 12px;
+  }
+  .room .telemetry .report-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+  .room .telemetry .report-panel {
+    padding: 12px;
+  }
+  .room .telemetry .date-controls label {
+    max-width: 52%;
+  }
+  .room .telemetry .date-controls input {
+    max-width: 100%;
+  }
+  .room .signal-strip {
+    gap: 12px;
+  }
+  .room .signal-strip button {
+    margin-left: 0;
+  }
+}
+@media print {
+  .analytics-studio
+    :is(aside, header, button, .report-tabs, .controls, .telemetry-settings) {
+    display: none !important;
+  }
+  .analytics-studio {
+    display: block !important;
+  }
+}

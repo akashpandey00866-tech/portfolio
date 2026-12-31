@@ -1,3 +1,4 @@
+import { InputError } from "../src/lib/input-error.ts";
 import { prepareUpload } from "../src/lib/upload.ts";
 import { identityDefaults, type Identity } from "../src/lib/local-sections.ts";
 import {
@@ -129,7 +130,7 @@ export async function saveContent(
 ) {
   const rows = (await localContent(projects))[key];
   const prior = rows.find((r) => r.id === id);
-  if (!prior && (id !== "new" || single(key))) throw Error();
+  if (!prior && (id !== "new" || single(key))) throw new InputError();
   const identity = prior?.identity ?? identityDefaults;
   const data = fields.parse({
     hidden: !single(key) && form.has("hidden"),
@@ -151,17 +152,17 @@ export async function saveContent(
     body: form.get("body") ?? "",
     url: form.get("url") ?? "",
   });
-  if (key === "socials" && !data.url) throw Error();
-  if (key === "site_settings" && data.title === "SEO") throw Error();
+  if (key === "socials" && !data.url) throw new InputError();
+  if (key === "site_settings" && data.title === "SEO") throw new InputError();
   if (key === "technologies") {
     if (prior?.id.startsWith("tech-") && prior.title !== data.title)
-      throw Error();
+      throw new InputError();
     const skills = skillMap([...rows.filter((r) => r !== prior), data], [], []);
     if (
       skills.length !== rows.length + Number(!prior) ||
       new Set(skills.map((x) => x.slug)).size !== skills.length
     )
-      throw Error();
+      throw new InputError();
   }
   const photo = form.get("portrait");
   if (data.identity && photo instanceof File && photo.size) {
