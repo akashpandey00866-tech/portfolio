@@ -20,6 +20,7 @@ export async function verifiedChange(
   auth: PasswordClient,
   user: { id: string; email?: string },
   change: NonNullable<ReturnType<typeof passwordChange>>,
+  active: Pick<PasswordClient,"updateUser"> = auth,
 ) {
   if (!user.email) return false;
   const { data, error } = await auth.signInWithPassword({
@@ -29,7 +30,7 @@ export async function verifiedChange(
   if (error || !data.session) return false;
   try {
     if (data.user?.id !== user.id) return false;
-    return !(await auth.updateUser(change)).error;
+    return !(await active.updateUser(change)).error;
   } finally {
     await auth.signOut({scope: "local"});
   }

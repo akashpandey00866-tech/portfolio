@@ -5,7 +5,7 @@ import { createServerClient } from "@supabase/ssr";
 import { createClient } from "@supabase/supabase-js";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { createHmac } from "node:crypto";
+import { rateBuckets } from "../rate-buckets";
 const url = publicConfig.supabaseUrl,
   key = publicConfig.anonKey,
   secret = serverConfig.serviceKey;
@@ -35,31 +35,54 @@ export async function session() {
     },
   });
 }
+export async function requireSecondFactor(
+  db: Awaited<ReturnType<typeof session>>,
+  user: import("@supabase/supabase-js").User,
+  recovery = false,
+) {
+  if (
+    !user.factors?.some(
+      (f) => f.status === "verified" && f.factor_type === "totp",
+    )
+  )
+    return;
+  const { data } = await db.auth.getClaims();
+  if (data?.claims.aal !== "aal2")
+    redirect("/admin/verify" + (recovery ? "?reset=1" : ""));
+}
 export async function admin() {
   if (!configured) redirect("/admin/login");
   const db = await session();
   const {
     data: { user },
   } = await db.auth.getUser();
+  if (user) await requireSecondFactor(db, user);
   if (!user || (await db.rpc("is_admin")).data !== true)
     redirect("/admin/login");
   return { db, user };
 }
-export async function limited(scope: string, max: number, windowSeconds = 600) {
+export async function limited(
+  scope: string,
+  max: number,
+  windowSeconds = 600,
+  account?: string,
+) {
   if (!configured || !secret) return null;
   const h = await headers(),
     rawIp = serverConfig.trustedIpHeader
       ? h.get(serverConfig.trustedIpHeader)
       : null;
-  const ip = rawIp?.split(",")[0]?.trim() || null;
-  const bucket_id = createHmac("sha256", secret)
-    .update(scope + ":" + windowSeconds + ":" + (ip || "shared"))
-    .digest("hex");
   const db = createClient(url!, secret, options);
-  const { data } = await db.rpc("consume", {
-    bucket_id,
-    maximum: max,
-    window_seconds: windowSeconds,
-  });
-  return data === true ? db : null;
+  for (const bucket of rateBuckets(
+    secret,
+    scope,
+    windowSeconds,
+    max,
+    rawIp,
+    account,
+  )) {
+    const { data, error } = await db.rpc("consume", bucket);
+    if (error || data !== true) return null;
+  }
+  return db;
 }

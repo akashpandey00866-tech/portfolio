@@ -54,7 +54,7 @@ Create the case study in /admin/projects. Upload screenshots in /admin/media. Nu
 ### Manual setup
 
 1. Install Docker and use the project CLI through npx. From this directory run `supabase start`. The included supabase/config.toml binds API port 54321, Studio 54323 and local mail 54324. Check `supabase migration list --local`. Apply any pending migrations with `supabase migration up --local`. Never point isolated tests at production.
-2. Copy .env.example to .env.local. Use the local API URL, anon key and service_role key from `supabase status` for NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY and SUPABASE_SERVICE_ROLE_KEY respectively. Keep the last key on the server. Use NEXT_PUBLIC_SITE_URL=http://localhost:3300 without a trailing slash. TRUSTED_IP_HEADER must remain empty unless a trusted proxy strips incoming copies and sets a single client IP. Empty means each rate limit is shared by all clients.
+2. Copy .env.example to .env.local. Use the local API URL, anon key and service_role key from `supabase status` for NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY and SUPABASE_SERVICE_ROLE_KEY respectively. Keep the last key on the server. Use NEXT_PUBLIC_SITE_URL=http://localhost:3300 without a trailing slash. TRUSTED_IP_HEADER must remain empty unless a trusted proxy strips incoming copies and sets a single client IP. Without this header authentication still has account-specific limits and a shared aggregate cap. Other traffic uses shared limits.
 3. Create a confirmed user in Studio under Authentication, Users. From Studio SQL editor, insert that user's UUID with the following statement after replacing the placeholder.
 
    ```sql
@@ -339,18 +339,9 @@ Preloaded in `app/layout.tsx` via `react-dom` `preload`.
 
 ## 📦 Assets
 
-### Project Cover SVGs (public/images/projects/)
+### Project covers
 
-Six hand-authored local SVGs (not `next/image` optimized):
-
-- `aether-studio.svg`
-- `lumen-commerce.svg`
-- `orbit-analytics.svg`
-- `sonic-atlas.svg`
-- `relay-queue.svg`
-- `paperplane.svg`
-
-These use `loading="eager"`, `fetchPriority="high"`, and `unoptimized` (was `priority` which triggered LCP warnings — fixed).
+School Portal and Lost and Found use local SVG covers under `public/images/`. Other projects use uploaded images or the shared fallback.
 
 ### Font Files
 
@@ -515,3 +506,7 @@ This is Part 1 of a four-part process. Future parts will address:
 ## Portfolio video
 
 See [the Nexora launch video brief](BRAG.md) for a reusable Codex prompt and a 20-second storyboard.
+
+### Two-step verification for cloud admins
+
+Deploy the updated sign-in and verification pages before applying `supabase/migrations/202701010001_admin_mfa.sql` to an existing installation. The migration requires Supabase Auth and the original administrator roles table. Enable TOTP enrollment and verification in Supabase Auth. Use Admin > Account > Set up authenticator, save the setup key in a trusted authenticator app and verify its six-digit code. Enrollment stays disabled until the database role check is installed. Existing admins without verified factors can still use their password. Verified admins need a second factor for dashboard access and recovery. Keep a secure recovery plan with the project owner. This flow applies to cloud accounts only.

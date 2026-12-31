@@ -77,7 +77,6 @@ npm start          # runs next start on port 3300
 - `src/components/providers/experience-provider.tsx` — motion store via `useSyncExternalStore`
 - `src/styles/globals.css` — design system, hero breakpoints, smooth scroll, reveal/motion rules
 - `src/data/portfolio.ts` — sample content, site configuration, lookup helpers
-- `public/images/projects/` — six hand‑authored cover SVGs
 - `README.md` — full features, limitations, setup, and verification notes
 
 ---

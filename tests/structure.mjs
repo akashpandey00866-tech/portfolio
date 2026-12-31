@@ -100,3 +100,23 @@ for (const page of [
     }).success,
   );
 }
+
+// Account limits must remain independent of the client network.
+const { rateBuckets } = await import("../src/lib/rate-buckets.ts");
+const buckets = (ip, email) => rateBuckets("test", "login", 900, 10, ip, email);
+const first = buckets(null, "One@example.org");
+assert.equal(first[1].maximum, 10);
+assert.equal(
+  first[1].bucket_id,
+  buckets("192.0.2.1", "one@example.org")[1].bucket_id,
+);
+assert.notEqual(
+  first[1].bucket_id,
+  buckets(null, "two@example.org")[1].bucket_id,
+);
+assert.equal(
+  first[0].bucket_id,
+  buckets("invalid", "one@example.org")[0].bucket_id,
+);
+assert.equal(buckets("192.0.2.1", "one@example.org")[0].maximum, 10);
+assert.equal(rateBuckets("test", "analytics", 600, 300, null).length, 1);

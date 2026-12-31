@@ -140,6 +140,20 @@ for (const table of [
   assert.equal((await rows("select * from " + table)).length, 0);
 }
 await analytics(db, id);
+await db.exec(`reset role;
+create table auth.mfa_factors(user_id uuid, status text, factor_type text);
+create function auth.jwt() returns jsonb language sql as $$select jsonb_build_object('aal',current_setting('test.aal',true))$$;`);
+await db.exec(readFileSync("supabase/migrations/202701010001_admin_mfa.sql","utf8"));
+await db.exec(`set test.uid='${id}'; set test.aal='aal1'; set role authenticated;`);
+const allowed=async()=> (await rows("select public.is_admin() ok"))[0].ok;
+assert.equal(await allowed(),true);
+await db.exec(`reset role; insert into auth.mfa_factors values ('${id}','verified','totp');set role authenticated;`);
+assert.equal(await allowed(),false);
+await db.exec("set test.aal='aal2'");
+assert.equal(await allowed(),true);
+await db.exec("set test.uid=''");
+assert.equal(await allowed(),false);
+console.log("Admin MFA role checks passed");
 await db.close();
 console.log(
   "Postgres migration, role checks, CRUD, publication, storage visibility, inquiry and rate limit passed",

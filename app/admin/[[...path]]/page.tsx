@@ -1,3 +1,4 @@
+import { Authenticator } from "../authenticator";
 import {StudioNav} from "@/components/admin/studio-nav";
 import {Refresh} from "@/components/admin/refresh";
 import { PasswordForm } from "../password-form";
@@ -177,7 +178,8 @@ export default async function Dashboard({
     if (!section(area) || (key && area !== "projects")) notFound();
     if (area === "account")
       return (
-        <PasswordForm email={user.email ?? ""} password={password} />
+        <><PasswordForm email={user.email ?? ""} password={password} />
+        <Authenticator enabled={!!user.factors?.some(f=>f.status==="verified"&&f.factor_type==="totp")} /></>
       );
     if (area === "activity") {
       const ascending = query.sort === "oldest";

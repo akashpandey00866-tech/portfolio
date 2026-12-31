@@ -1,3 +1,4 @@
+import { headers } from "next/headers";
 import {ProfessionalPage,ModeLabel} from "@/components/professional-page";
 import type { CSSProperties } from "react";
 import type { Metadata } from "next";
@@ -73,6 +74,7 @@ export async function generateMetadata({
 }
 
 export default async function ProjectPage({ params }: ProjectPageProps) {
+  const nonce = (await headers()).get("x-nonce") ?? undefined;
   const { slug } = await params;
   const { projects } = await catalog();
   const project = projects.find((p) => p.slug === slug);
@@ -137,7 +139,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
         } as CSSProperties
       }
     >
-      <script
+      <script nonce={nonce}
         type="application/ld+json"
         // Content is static, bundled data — safe to serialise for search engines.
         dangerouslySetInnerHTML={{

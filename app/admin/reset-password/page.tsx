@@ -2,7 +2,7 @@ import { requireReset } from "@/lib/supabase/recovery";
 import { Signal } from "../signal";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { session, configured } from "@/lib/supabase/server";
+import { session, configured,requireSecondFactor } from "@/lib/supabase/server";
 import { logout, updateRecoveredPassword } from "../actions/auth";
 import { SubmitButton } from "../login/submit-button";
 
@@ -23,6 +23,7 @@ export default async function ResetPasswordPage({
   const {
     data: { user },
   } = await db.auth.getUser();
+  if(user)await requireSecondFactor(db,user,true);
   if (!user || (await db.rpc("is_admin")).data !== true) {
     redirect("/admin/login?notice=failed");
   }

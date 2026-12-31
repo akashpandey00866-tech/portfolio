@@ -1,3 +1,4 @@
+import { headers } from "next/headers";
 import type { Metadata, Viewport } from "next";
 import { preload } from "react-dom";
 
@@ -69,7 +70,8 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const nonce = (await headers()).get("x-nonce") ?? undefined;
   preload("/fonts/manrope-latin-var.woff2", {
     as: "font",
     type: "font/woff2",
@@ -89,7 +91,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className="h-full"
     >
       <body className="flex min-h-full flex-col">
-        <script dangerouslySetInnerHTML={{ __html: bootScript }} />
+        <script
+          nonce={nonce}
+          dangerouslySetInnerHTML={{ __html: bootScript }}
+        />
         <ExperienceProvider>{children}</ExperienceProvider>
       </body>
     </html>
