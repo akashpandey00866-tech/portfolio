@@ -140,6 +140,8 @@ export async function updateRecoveredPassword(f: FormData) {
   if (!parsed.success) redirect("/admin/reset-password?notice=format");
   if (parsed.data.password !== parsed.data.confirm_password)
     redirect("/admin/reset-password?notice=mismatch");
+  if (!(await limited("reset_password", 10, 900)))
+    redirect("/admin/login?notice=limited");
   await requireReset(db, true);
   const { error } = await db.auth.updateUser({ password: parsed.data.password });
   if (error) redirect("/admin/login?mode=link&notice=failed");

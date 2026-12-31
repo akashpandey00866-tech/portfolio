@@ -67,6 +67,7 @@ async function route(req: IncomingMessage) {
         const bytes = await readFile(file);
         return new Response(new Uint8Array(bytes), {
           headers: {
+            "X-Content-Type-Options": "nosniff",
             "Content-Type":
               bytes.toString("ascii", 0, 4) === "RIFF"
                 ? "audio/wav"
@@ -92,6 +93,7 @@ async function route(req: IncomingMessage) {
       const pdf = await readFile(".nexora-local/" + id + ".pdf");
       return new Response(new Uint8Array(pdf), {
         headers: {
+          "X-Content-Type-Options": "nosniff",
           "Content-Type": "application/pdf",
           "Content-Disposition": 'attachment; filename="resume.pdf"',
         },
@@ -103,7 +105,7 @@ async function route(req: IncomingMessage) {
       if (z.uuid().safeParse(id).success && (await isPublishedImage(id, src))) {
         const bytes = await readFile(".nexora-local/" + id + ".webp");
         return new Response(new Uint8Array(bytes), {
-          headers: { "Content-Type": "image/webp" },
+          headers: { "Content-Type": "image/webp", "X-Content-Type-Options": "nosniff" },
         });
       }
     }

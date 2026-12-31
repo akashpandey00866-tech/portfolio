@@ -92,3 +92,29 @@ change.set("current_password", "test-old");
 assert.deepEqual(passwordChange(change), {current_password:"test-old",password:"test-new-secret"});
 change.set("confirm_password", "not-matching");
 assert.equal(passwordChange(change), null);
+
+import { validatedTrack } from "../backend/ambience.ts";
+assert.deepEqual(inquiry.parse({...example, role:"test", isAdmin:true, credits:1}), example);
+for (const filename of ["file", "photo.jpg", "photo.txt"]) {
+  await assert.rejects(prepareUpload(new File([png], filename, { type: "image/png" }), "media"));
+}
+const pdf = new File(["%PDF-1.7\n%%EOF"], "resume.txt", {type:"application/pdf"});
+await assert.rejects(prepareUpload(pdf, "resume"));
+const wav = Buffer.alloc(48);
+wav.write("RIFF");
+wav.writeUInt32LE(40, 4);
+wav.write("WAVEfmt ", 8);
+wav.writeUInt32LE(16, 16);
+wav.writeUInt16LE(1, 20);
+wav.writeUInt16LE(1, 22);
+wav.writeUInt32LE(8000, 24);
+wav.writeUInt32LE(16000, 28);
+wav.writeUInt16LE(2, 32);
+wav.writeUInt16LE(16, 34);
+wav.write("data", 36);
+wav.writeUInt32LE(4, 40);
+assert.deepEqual(await validatedTrack(new File([wav], "test.WAV", {type:"audio/wav"})), wav);
+await assert.rejects(validatedTrack(new File([wav], "test.mp3", {type:"audio/wav"})));
+await assert.rejects(validatedTrack(new File([wav], "test.wav", {type:"audio/mpeg"})));
+await assert.rejects(validatedTrack(new File([Buffer.alloc(64)], "test.mp3", {type:"audio/mpeg"})));
+console.log("Allowed inquiry fields and upload metadata checks passed");

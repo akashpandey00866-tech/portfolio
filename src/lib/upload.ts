@@ -2,6 +2,10 @@ import sharp from "sharp";
 export async function prepareUpload(file: File, kind: "media" | "resume") {
   if (!(file instanceof File) || file.size > 5242880 || !file.size)
     throw Error("File size");
+  const suffix = /\.([a-z0-9]+)$/i.exec(file.name)?.[1].toLowerCase();
+  if (!suffix || /[\x00-\x1f\x7f]/.test(file.name)) throw Error("File name");
+  if (kind === "resume" ? suffix !== "pdf" : !["jpg","jpeg","png","webp"].includes(suffix))
+    throw Error("File extension");
   const bytes = Buffer.from(await file.arrayBuffer());
   if (kind === "resume") {
     if (
@@ -17,6 +21,7 @@ export async function prepareUpload(file: File, kind: "media" | "resume") {
   if (
     !format ||
     !["jpeg", "webp", "png"].includes(format) ||
+    (suffix === "jpg" ? "jpeg" : suffix) !== format ||
     file.type !== "image/" + format ||
     (pages ?? 1) > 1
   )
